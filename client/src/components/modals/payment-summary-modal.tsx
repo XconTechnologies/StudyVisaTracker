@@ -3,9 +3,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useQuery } from "@tanstack/react-query";
 import { format } from "date-fns";
-import { Building2, CreditCard, Users, Calculator, ArrowRight, Download } from "lucide-react";
+import { Building2, CreditCard, Users, Calculator, ArrowRight, Download, FileText, Table } from "lucide-react";
+import { exportToExcel, exportToPDF } from "@/lib/export-utils";
 
 interface PaymentSummaryModalProps {
   isOpen: boolean;
@@ -267,28 +269,24 @@ export default function PaymentSummaryModal({ isOpen, onClose, payment }: Paymen
               Payment ID: {payment.id} • Created: {format(new Date(payment.createdAt), 'PPp')}
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => {
-                // Export this payment summary
-                const summaryData = {
-                  payment,
-                  university: university?.name,
-                  bank: bank?.name,
-                  studentCommissions,
-                  ledgerEntries: relatedLedgerEntries
-                };
-                const blob = new Blob([JSON.stringify(summaryData, null, 2)], { type: 'application/json' });
-                const url = URL.createObjectURL(blob);
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = `payment-summary-${payment.id}-${format(new Date(), 'yyyy-MM-dd')}.json`;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                URL.revokeObjectURL(url);
-              }}>
-                <Download className="h-4 w-4 mr-2" />
-                Export Summary
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline">
+                    <Download className="h-4 w-4 mr-2" />
+                    Export Summary
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem onClick={() => handleExport('pdf')}>
+                    <FileText className="h-4 w-4 mr-2" />
+                    Export as PDF
+                  </DropdownMenuItem>
+                  <DropdownMenuItem onClick={() => handleExport('excel')}>
+                    <Table className="h-4 w-4 mr-2" />
+                    Export as Excel
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               <Button onClick={onClose}>Close</Button>
             </div>
           </div>
