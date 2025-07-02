@@ -69,14 +69,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
     queryKey: ["/api/students"],
   });
 
-  const { data: currentExchangeRate } = useQuery({
-    queryKey: ['/api/exchange-rates/current'],
-    queryFn: async () => {
-      const response = await fetch('/api/exchange-rates/current?from=GBP&to=PKR');
-      if (!response.ok) throw new Error('Failed to fetch current rate');
-      return response.json();
-    },
-  });
+
 
   // Watch form values for calculations
   const totalAmountPKR = form.watch("totalAmountPKR");
@@ -89,26 +82,12 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
     : 0;
   const netAmountPKR = totalAmountPKR ? parseFloat(totalAmountPKR) - taxAmount : 0;
   
-  // Use current exchange rate from system or calculate from entered amounts
-  const systemExchangeRate = currentExchangeRate?.rate ? parseFloat(currentExchangeRate.rate) : null;
-  const calculatedExchangeRate = netAmountPKR && totalAmountGBP && parseFloat(totalAmountGBP) > 0
+  // Calculate exchange rate from manually entered amounts
+  const exchangeRate = netAmountPKR && totalAmountGBP && parseFloat(totalAmountGBP) > 0
     ? netAmountPKR / parseFloat(totalAmountGBP)
     : 0;
-  const exchangeRate = systemExchangeRate || calculatedExchangeRate;
 
-  // Auto-calculate GBP amount when PKR amount changes and system exchange rate is available
-  useEffect(() => {
-    if (systemExchangeRate && totalAmountPKR && !totalAmountGBP) {
-      const pkr = parseFloat(totalAmountPKR);
-      const tax = (pkr * parseFloat(taxPercentage || "0")) / 100;
-      const netPKR = pkr - tax;
-      const calculatedGBP = netPKR / systemExchangeRate;
-      
-      if (!isNaN(calculatedGBP) && calculatedGBP > 0) {
-        form.setValue("totalAmountGBP", calculatedGBP.toFixed(2));
-      }
-    }
-  }, [totalAmountPKR, taxPercentage, systemExchangeRate, totalAmountGBP, form]);
+
 
   // Create payment mutation
   const createPaymentMutation = useMutation({
@@ -227,20 +206,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-            {/* Current Exchange Rate Info */}
-            {currentExchangeRate && (
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <div className="flex items-center gap-2">
-                  <div className="h-2 w-2 bg-green-500 rounded-full animate-pulse"></div>
-                  <span className="text-sm font-medium text-blue-800">
-                    Current System Exchange Rate: {parseFloat(currentExchangeRate.rate).toFixed(2)} PKR per GBP
-                  </span>
-                </div>
-                <p className="text-xs text-blue-600 mt-1">
-                  This rate will be used for automatic GBP calculations when you enter PKR amounts
-                </p>
-              </div>
-            )}
+
 
             {/* Payment Details */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -381,10 +347,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
                   <span className="absolute right-3 top-2.5 text-gray-500 text-sm">PKR/GBP</span>
                 </div>
                 <p className="mt-1 text-xs text-gray-500">
-                  {systemExchangeRate 
-                    ? "Auto-detected from current system rate" 
-                    : "Auto-calculated: Net PKR ÷ GBP Amount"
-                  }
+                  Calculated: Net PKR ÷ GBP Amount
                 </p>
               </div>
 
