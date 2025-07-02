@@ -1,6 +1,6 @@
 import {
   users, universities, banks, branches, vendors, headOffice, students, invoices, commissionPayments,
-  studentCommissions, ledgerEntries,
+  studentCommissions, ledgerEntries, exchangeRates,
   type User, type InsertUser,
   type University, type InsertUniversity,
   type Bank, type InsertBank,
@@ -11,7 +11,8 @@ import {
   type Invoice, type InsertInvoice,
   type CommissionPayment, type InsertCommissionPayment,
   type StudentCommission, type InsertStudentCommission,
-  type LedgerEntry, type InsertLedgerEntry
+  type LedgerEntry, type InsertLedgerEntry,
+  type ExchangeRate, type InsertExchangeRate
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, like, sql } from "drizzle-orm";

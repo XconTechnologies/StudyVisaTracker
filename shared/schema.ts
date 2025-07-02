@@ -117,6 +117,17 @@ export const studentCommissions = pgTable("student_commissions", {
   intake: text("intake"),
 });
 
+export const exchangeRates = pgTable("exchange_rates", {
+  id: serial("id").primaryKey(),
+  fromCurrency: text("from_currency").notNull().default("GBP"),
+  toCurrency: text("to_currency").notNull().default("PKR"),
+  rate: decimal("rate", { precision: 10, scale: 4 }).notNull(),
+  effectiveDate: timestamp("effective_date").defaultNow().notNull(),
+  isActive: boolean("is_active").notNull().default(true),
+  createdBy: integer("created_by"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const ledgerEntries = pgTable("ledger_entries", {
   id: serial("id").primaryKey(),
   entityType: text("entity_type").notNull(), // student, university, bank, head_office, branch, vendor
@@ -124,6 +135,7 @@ export const ledgerEntries = pgTable("ledger_entries", {
   type: text("type").notNull(), // debit, credit
   amountGBP: decimal("amount_gbp", { precision: 15, scale: 2 }),
   amountPKR: decimal("amount_pkr", { precision: 15, scale: 2 }),
+  exchangeRate: decimal("exchange_rate", { precision: 10, scale: 4 }),
   description: text("description").notNull(),
   referenceType: text("reference_type"), // invoice, commission_payment, expense, transfer
   referenceId: integer("reference_id"),
@@ -200,6 +212,13 @@ export const studentCommissionsRelations = relations(studentCommissions, ({ one 
   }),
 }));
 
+export const exchangeRatesRelations = relations(exchangeRates, ({ one }) => ({
+  createdByUser: one(users, {
+    fields: [exchangeRates.createdBy],
+    references: [users.id],
+  }),
+}));
+
 export const ledgerEntriesRelations = relations(ledgerEntries, ({ one }) => ({
   branch: one(branches, {
     fields: [ledgerEntries.branchId],
@@ -264,6 +283,13 @@ export const insertStudentCommissionSchema = createInsertSchema(studentCommissio
   paymentId: z.number().optional(),
 });
 
+export const insertExchangeRateSchema = createInsertSchema(exchangeRates).omit({
+  id: true,
+  createdAt: true,
+}).extend({
+  effectiveDate: z.coerce.date(),
+});
+
 export const insertLedgerEntrySchema = createInsertSchema(ledgerEntries).omit({
   id: true,
   createdAt: true,
@@ -299,6 +325,9 @@ export type InsertCommissionPayment = z.infer<typeof insertCommissionPaymentSche
 
 export type StudentCommission = typeof studentCommissions.$inferSelect;
 export type InsertStudentCommission = z.infer<typeof insertStudentCommissionSchema>;
+
+export type ExchangeRate = typeof exchangeRates.$inferSelect;
+export type InsertExchangeRate = z.infer<typeof insertExchangeRateSchema>;
 
 export type LedgerEntry = typeof ledgerEntries.$inferSelect;
 export type InsertLedgerEntry = z.infer<typeof insertLedgerEntrySchema>;
