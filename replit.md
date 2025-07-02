@@ -110,10 +110,46 @@ The application is designed for deployment on Replit with the following build pr
 - `NODE_ENV`: Environment flag for development/production
 - Session configuration for secure authentication
 
+## Entity Mapping & Ledger System
+
+The system now supports comprehensive entity management and financial tracking across five key entity types:
+
+### Entity Types
+1. **Students**: Individual clients seeking study visas
+2. **Branches**: Regional offices (Lahore, Karachi, Islamabad, Faisalabad, Rawalpindi)
+3. **Universities**: Partner institutions providing education services
+4. **Vendors**: Service providers (legal, marketing, IT, translation, office supplies)
+5. **Head Office**: Central administration and coordination
+
+### Advanced Ledger Features
+- **Double-entry bookkeeping**: All transactions create proper debit/credit entries
+- **Multi-entity transactions**: Track financial flows between different entity types
+- **Branch-wise accounting**: Each transaction can be attributed to specific branches
+- **Vendor expense tracking**: Monitor payments to service providers
+- **Inter-branch transfers**: Record fund movements between offices
+- **Real-time balancing**: Automatic calculation of entity balances
+
+### Transaction Types
+- Commission payments (student ↔ university)
+- Operational expenses (branch ↔ vendor)
+- Inter-branch transfers
+- Head office expenses
+- Tax deductions and calculations
+
+### Entity Mapping Dashboard
+- Entity overview with financial summaries
+- Real-time transaction monitoring
+- Relationship mapping visualization
+- Balance tracking per entity type
+- Transaction history and patterns
+
 ## Changelog
 
 Changelog:
-- July 02, 2025. Initial setup
+- July 02, 2025. Initial setup with invoice and commission management
+- July 02, 2025. Enhanced entity mapping system with branches, vendors, head office
+- July 02, 2025. Comprehensive ledger system with multi-entity double-entry bookkeeping
+- July 02, 2025. Added Entity Mapping dashboard for relationship visualization
 
 ## User Preferences
 

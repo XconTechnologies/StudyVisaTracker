@@ -19,7 +19,7 @@ const navigation = [
   { name: "Dashboard", href: "/", icon: Home },
   { name: "Invoice Management", href: "/invoices", icon: FileText },
   { name: "Commission Payments", href: "/commission-payments", icon: CreditCard },
-  { name: "Student Mapping", href: "/students", icon: Users },
+  { name: "Entity Mapping", href: "/entity-mapping", icon: Users },
   { name: "Reports & Analytics", href: "/reports", icon: TrendingUp },
   { name: "Ledger", href: "/ledger", icon: BookOpen },
 ];

@@ -7,6 +7,7 @@ import Dashboard from "@/pages/dashboard";
 import Invoices from "@/pages/invoices";
 import CommissionPayments from "@/pages/commission-payments";
 import Reports from "@/pages/reports";
+import EntityMapping from "@/pages/entity-mapping";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -15,6 +16,7 @@ function Router() {
       <Route path="/" component={Dashboard} />
       <Route path="/invoices" component={Invoices} />
       <Route path="/commission-payments" component={CommissionPayments} />
+      <Route path="/entity-mapping" component={EntityMapping} />
       <Route path="/reports" component={Reports} />
       <Route component={NotFound} />
     </Switch>
