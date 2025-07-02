@@ -224,7 +224,40 @@ export class DatabaseStorage implements IStorage {
 
   async createCommissionPayment(insertPayment: InsertCommissionPayment): Promise<CommissionPayment> {
     const [payment] = await db.insert(commissionPayments).values(insertPayment).returning();
+    
+    // Automatically create ledger entries for the payment
+    await this.createPaymentLedgerEntries(payment);
+    
     return payment;
+  }
+
+  // Create comprehensive ledger entries for commission payments
+  private async createPaymentLedgerEntries(payment: CommissionPayment): Promise<void> {
+    // 1. Create university debit entry (money going out)
+    await this.createLedgerEntry({
+      entityType: "university",
+      entityId: payment.universityId,
+      type: "debit",
+      amountGBP: payment.totalAmountGBP.toString(),
+      amountPKR: payment.totalAmountPKR.toString(),
+      description: "Commission payment made",
+      referenceType: "commission_payment",
+      referenceId: payment.id,
+      branchId: null
+    });
+
+    // 2. Create bank credit entry (money coming in)
+    await this.createLedgerEntry({
+      entityType: "bank",
+      entityId: payment.bankId,
+      type: "credit",
+      amountGBP: null,
+      amountPKR: payment.totalAmountPKR.toString(),
+      description: "Commission payment received",
+      referenceType: "commission_payment",
+      referenceId: payment.id,
+      branchId: null
+    });
   }
 
   async getStudentCommissions(paymentId: number): Promise<StudentCommission[]> {
@@ -234,6 +267,20 @@ export class DatabaseStorage implements IStorage {
 
   async createStudentCommission(insertCommission: InsertStudentCommission): Promise<StudentCommission> {
     const [commission] = await db.insert(studentCommissions).values(insertCommission).returning();
+    
+    // Automatically create student ledger entry for commission received
+    await this.createLedgerEntry({
+      entityType: "student",
+      entityId: commission.studentId,
+      type: "credit",
+      amountGBP: commission.amountGBP.toString(),
+      amountPKR: commission.amountPKR.toString(),
+      description: "Commission payment received",
+      referenceType: "commission_payment",
+      referenceId: commission.paymentId,
+      branchId: null
+    });
+    
     return commission;
   }
 

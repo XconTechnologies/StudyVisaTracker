@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import LedgerAdjustmentInfo from "@/components/ledger-adjustment-info";
 import Sidebar from "@/components/layout/sidebar";
 import Header from "@/components/layout/header";
 import PaymentModal from "@/components/modals/payment-modal";
