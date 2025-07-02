@@ -135,39 +135,23 @@ export default function ReportModal({ isOpen, onClose }: ReportModalProps) {
   }, {} as Record<string, { credits: number; debits: number; count: number }>);
 
   const exportReport = () => {
-    const reportData = {
-      reportType,
-      selectedEntity,
-      selectedPeriod,
-      generatedAt: new Date().toISOString(),
-      summary: {
-        totalCredits,
-        totalDebits,
-        netBalance,
-        transactionCount: filteredEntries.length
-      },
-      entityTypeSummary: Object.entries(entityTypeSummary).map(([type, data]) => ({
-        entityType: type,
-        ...data,
-        uniqueEntities: data.entities.size
-      })),
-      branchSummary,
-      transactionTypeSummary,
-      transactions: filteredEntries.map(entry => ({
-        ...entry,
-        entityName: getEntityName(entry.entityType, entry.entityId)
-      }))
-    };
+    const enrichedEntries = filteredEntries.map(entry => ({
+      ...entry,
+      entityName: getEntityName(entry.entityType, entry.entityId),
+      formattedDate: format(new Date(entry.createdAt), 'PPP'),
+      formattedAmount: `PKR ${parseFloat(entry.amountPKR || "0").toLocaleString()}`
+    }));
 
-    const blob = new Blob([JSON.stringify(reportData, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `financial-report-${format(new Date(), 'yyyy-MM-dd')}.json`;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    exportLedgerEntries(
+      enrichedEntries,
+      students as Student[],
+      universities as University[],
+      [],
+      branches as Branch[],
+      vendors as Vendor[],
+      headOffice as HeadOffice[],
+      exportFormat
+    );
   };
 
   return (
