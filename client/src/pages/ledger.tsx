@@ -420,6 +420,12 @@ export default function Ledger() {
           </div>
         </main>
       </div>
+
+      {/* Report Modal */}
+      <ReportModal 
+        isOpen={isReportModalOpen} 
+        onClose={() => setIsReportModalOpen(false)} 
+      />
     </div>
   );
 }
