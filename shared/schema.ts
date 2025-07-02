@@ -86,7 +86,9 @@ export const invoices = pgTable("invoices", {
   amountGBP: decimal("amount_gbp", { precision: 15, scale: 2 }),
   amountPKR: decimal("amount_pkr", { precision: 15, scale: 2 }),
   invoiceDate: timestamp("invoice_date").notNull(),
-  status: text("status").notNull().default("pending"), // pending, partially_paid, paid
+  dueDate: timestamp("due_date"),
+  status: text("status").notNull().default("pending"), // pending, partially_paid, paid, overdue, cancelled
+  paymentStatus: text("payment_status").notNull().default("awaiting"), // awaiting, received, delayed, adjusted
   attachmentPath: text("attachment_path"),
   remarks: text("remarks"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -104,8 +106,17 @@ export const commissionPayments = pgTable("commission_payments", {
   totalAmountGBP: decimal("total_amount_gbp", { precision: 15, scale: 2 }).notNull(),
   exchangeRate: decimal("exchange_rate", { precision: 10, scale: 4 }).notNull(),
   paymentDate: timestamp("payment_date").notNull(),
+  status: text("status").notNull().default("pending"), // pending, partially_paid, paid, delayed, adjusted
+  distributionStatus: text("distribution_status").notNull().default("not_distributed"), // not_distributed, partially_distributed, fully_distributed
+  headOfficeAmount: decimal("head_office_amount", { precision: 15, scale: 2 }),
+  branchAmount: decimal("branch_amount", { precision: 15, scale: 2 }),
+  distributionDate: timestamp("distribution_date"),
+  adjustmentAmount: decimal("adjustment_amount", { precision: 15, scale: 2 }),
+  adjustmentReason: text("adjustment_reason"),
+  adjustmentDate: timestamp("adjustment_date"),
   remarks: text("remarks"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 export const studentCommissions = pgTable("student_commissions", {
@@ -141,6 +152,21 @@ export const ledgerEntries = pgTable("ledger_entries", {
   referenceId: integer("reference_id"),
   branchId: integer("branch_id").references(() => branches.id), // Track which branch the transaction belongs to
   createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const commissionLifecycle = pgTable("commission_lifecycle", {
+  id: serial("id").primaryKey(),
+  invoiceId: integer("invoice_id").references(() => invoices.id),
+  paymentId: integer("payment_id").references(() => commissionPayments.id),
+  stage: text("stage").notNull(), // invoice_sent, payment_expected, payment_received, payment_distributed, final_adjustment
+  status: text("status").notNull(), // pending, in_progress, completed, delayed, adjusted
+  expectedDate: timestamp("expected_date"),
+  actualDate: timestamp("actual_date"),
+  assignedTo: integer("assigned_to").references(() => users.id),
+  notes: text("notes"),
+  metadata: jsonb("metadata"), // Additional stage-specific data
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
 // Relations
@@ -226,6 +252,21 @@ export const ledgerEntriesRelations = relations(ledgerEntries, ({ one }) => ({
   }),
 }));
 
+export const commissionLifecycleRelations = relations(commissionLifecycle, ({ one }) => ({
+  invoice: one(invoices, {
+    fields: [commissionLifecycle.invoiceId],
+    references: [invoices.id],
+  }),
+  payment: one(commissionPayments, {
+    fields: [commissionLifecycle.paymentId],
+    references: [commissionPayments.id],
+  }),
+  assignedUser: one(users, {
+    fields: [commissionLifecycle.assignedTo],
+    references: [users.id],
+  }),
+}));
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -295,6 +336,15 @@ export const insertLedgerEntrySchema = createInsertSchema(ledgerEntries).omit({
   createdAt: true,
 });
 
+export const insertCommissionLifecycleSchema = createInsertSchema(commissionLifecycle).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+}).extend({
+  expectedDate: z.coerce.date().optional(),
+  actualDate: z.coerce.date().optional(),
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -331,3 +381,6 @@ export type InsertExchangeRate = z.infer<typeof insertExchangeRateSchema>;
 
 export type LedgerEntry = typeof ledgerEntries.$inferSelect;
 export type InsertLedgerEntry = z.infer<typeof insertLedgerEntrySchema>;
+
+export type CommissionLifecycle = typeof commissionLifecycle.$inferSelect;
+export type InsertCommissionLifecycle = z.infer<typeof insertCommissionLifecycleSchema>;
