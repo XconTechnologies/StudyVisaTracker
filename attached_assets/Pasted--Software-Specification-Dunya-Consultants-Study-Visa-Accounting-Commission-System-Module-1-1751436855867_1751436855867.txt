@@ -1,0 +1,182 @@
+💻 Software Specification: Dunya Consultants – Study Visa Accounting & Commission System
+🔹 Module 1: Invoice Management (University → Dunya Consultants)
+✨ Feature: Email Invoice Record Tracker
+Allow admins to manually enter invoices received from universities.
+
+Fields to include:
+
+University Name
+
+Invoice Amount (PKR or GBP)
+
+Date of Invoice
+
+Invoice Number (Optional)
+
+Attached Invoice File (PDF/Image)
+
+Remarks
+
+✅ Additional Functions:
+Invoice Status: Pending, Partially Paid, Paid
+
+Reminder Dashboard Card:
+“You have 3 unpaid invoices. Confirm if payments are received.”
+
+Optional Link to Payment Entry: When payment is later received → Mark invoice as paid.
+
+🔹 Module 2: Commission Payment Entry – From University
+📦 Entry Form Launch:
+On Dashboard:
+
+Button: “Payment Received from University”
+
+Opens dedicated entry form only for commission-related bank transfers.
+
+🧾 Payment Entry Form Fields:
+Total Amount Received (PKR)
+
+Example: 2,000,000 PKR
+
+Tax Deduction (%)
+
+Enter manually (e.g., 1%)
+
+System calculates deducted amount and net received PKR
+
+Total Net PKR Received After Tax
+
+Total Amount in GBP
+
+Example: 5,000 GBP
+
+Exchange Rate (Auto-calculated)
+
+Formula:
+
+Net PKR Received
+÷
+GBP Received
+=
+Exchange Rate
+Net PKR Received÷GBP Received=Exchange Rate
+Select Bank
+
+Drop-down with pre-added banks (e.g., Meezan Bank, Bank Alfalah)
+
+Admins can add/manage banks in settings
+
+Student Mapping Section
+
+For each student:
+
+Select student name (autocomplete dropdown)
+
+Amount in GBP (e.g., Ali → £500)
+
+Optional: Select intake/term
+
+System validates that total mapped GBP matches total received GBP
+
+🧾 Example Payment Entry Flow:
+✅ 2,000,000 PKR received
+✅ 1% tax = 20,000 PKR
+✅ Net = 1,980,000 PKR
+✅ GBP received = £5,000
+✅ Exchange rate = 1,980,000 ÷ 5,000 = PKR 396/GBP
+
+Student Name	GBP Received
+Ali	£500
+Bashir	£200
+Nazir	£400
+...	...
+Total	£5,000
+
+📤 Summary & Print Sheet (After Entry)
+After submitting the form, the system should generate a printable summary document with:
+
+📌 University Name
+
+📅 Date of Transfer
+
+💰 Total PKR Received
+
+💷 Total GBP
+
+🔢 Exchange Rate (after-tax)
+
+🧾 Tax Deducted
+
+🧑‍🎓 Student List with Commission Allocation
+
+🖨 Print Button:
+
+Generates a PDF with the breakdown
+
+Printable from browser or stored in system
+
+🔁 Ledger Adjustments (Auto)
+Upon saving the entry:
+
+Student Ledger:
+
+Each student gets a credit entry for their commission in both GBP and PKR (based on exchange rate).
+
+University Ledger:
+
+Debit record showing full commission paid for all mapped students.
+
+Bank Ledger:
+
+Entry showing which bank received the money.
+
+Head Office / Branch Split (Optional):
+
+If enabled, system applies 25% Head Office / 75% Branch split (configured from Admin Panel)
+
+📊 Admin Reports & Filters
+View all payments by:
+
+University
+
+Date
+
+Intake
+
+Student
+
+Bank
+
+Export to Excel / PDF
+
+Filter by unpaid invoices, partially paid, overpaid
+
+🔐 Roles & Permissions
+Role	Permissions
+Admin	Full access to everything
+Accounts	Can enter payments, view ledgers
+Branch Staff	View branch-related data only
+Counselor	View students assigned to them only
+
+🧱 Optional Backend Setup (Technical Suggestion)
+Frontend: React (e.g., Vite + Tailwind + Formik)
+
+Backend: Node.js or Laravel
+
+Database: PostgreSQL or MySQL
+
+File Storage: AWS S3 or local folder
+
+Currency API (optional): Integrate for real-time FX rate (if needed)
+
+Would you like me to now provide:
+
+✅ A sample Excel upload format
+
+✅ A wireframe or UI layout
+
+✅ A sample database table schema
+
+✅ Full payment entry form with validation in React
+
+Let me know what step you want next.
