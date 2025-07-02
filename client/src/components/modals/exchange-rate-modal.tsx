@@ -239,7 +239,7 @@ export default function ExchangeRateModal({ isOpen, onClose }: ExchangeRateModal
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {exchangeRates && exchangeRates.length > 0 ? (
+                    {Array.isArray(exchangeRates) && exchangeRates.length > 0 ? (
                       exchangeRates.map((rate: any) => (
                         <TableRow key={rate.id}>
                           <TableCell>
