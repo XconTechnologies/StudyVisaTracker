@@ -147,10 +147,7 @@ export default function CommissionLifecycle() {
   // Update status mutations
   const updateLifecycleStatus = useMutation({
     mutationFn: async ({ id, status, actualDate }: { id: number, status: string, actualDate?: string }) => {
-      return await apiRequest(`/api/commission-lifecycle/${id}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ status, actualDate }),
-      });
+      return await apiRequest("PATCH", `/api/commission-lifecycle/${id}/status`, { status, actualDate });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/commission-lifecycle"] });
@@ -159,10 +156,7 @@ export default function CommissionLifecycle() {
 
   const updateInvoiceStatus = useMutation({
     mutationFn: async ({ id, status, paymentStatus }: { id: number, status: string, paymentStatus?: string }) => {
-      return await apiRequest(`/api/invoices/${id}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ status, paymentStatus }),
-      });
+      return await apiRequest("PATCH", `/api/invoices/${id}/status`, { status, paymentStatus });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/invoices"] });
@@ -171,10 +165,7 @@ export default function CommissionLifecycle() {
 
   const updatePaymentStatus = useMutation({
     mutationFn: async ({ id, status, distributionStatus }: { id: number, status: string, distributionStatus?: string }) => {
-      return await apiRequest(`/api/commission-payments/${id}/status`, {
-        method: "PATCH",
-        body: JSON.stringify({ status, distributionStatus }),
-      });
+      return await apiRequest("PATCH", `/api/commission-payments/${id}/status`, { status, distributionStatus });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/commission-payments"] });
