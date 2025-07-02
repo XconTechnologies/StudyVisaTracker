@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { Download, Calendar, TrendingUp, TrendingDown, PieChart } from "lucide-react";
 import { format } from "date-fns";
+import { exportLedgerEntries } from "@/lib/export-utils";
 import type { LedgerEntry, Student, University, Branch, Vendor, HeadOffice } from "@shared/schema";
 
 interface ReportModalProps {
@@ -19,6 +20,7 @@ export default function ReportModal({ isOpen, onClose }: ReportModalProps) {
   const [reportType, setReportType] = useState<string>("entity-summary");
   const [selectedEntity, setSelectedEntity] = useState<string>("all");
   const [selectedPeriod, setSelectedPeriod] = useState<string>("all");
+  const [exportFormat, setExportFormat] = useState<'csv' | 'json' | 'excel' | 'pdf'>('pdf');
 
   // Fetch all data
   const { data: ledgerEntries = [], isLoading } = useQuery({
@@ -412,9 +414,20 @@ export default function ReportModal({ isOpen, onClose }: ReportModalProps) {
               Report generated on {format(new Date(), "PPP")}
             </div>
             <div className="flex gap-2">
+              <Select value={exportFormat} onValueChange={(value: 'csv' | 'json' | 'excel' | 'pdf') => setExportFormat(value)}>
+                <SelectTrigger className="w-32">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="csv">CSV</SelectItem>
+                  <SelectItem value="excel">Excel</SelectItem>
+                  <SelectItem value="pdf">PDF</SelectItem>
+                  <SelectItem value="json">JSON</SelectItem>
+                </SelectContent>
+              </Select>
               <Button variant="outline" onClick={exportReport}>
                 <Download className="h-4 w-4 mr-2" />
-                Export JSON
+                Export Report
               </Button>
               <Button onClick={onClose}>Close</Button>
             </div>
