@@ -18,8 +18,11 @@ import {
   FolderOutput,
   CreditCard,
   ArrowUp,
-  TrendingUp
+  TrendingUp,
+  Download
 } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { exportDashboardStats } from "@/lib/export-utils";
 
 export default function Dashboard() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
