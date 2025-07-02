@@ -1,4 +1,4 @@
-import { format } from "date-fns";
+import { format as formatDate } from "date-fns";
 
 // Generic export functions for different data types
 export const exportToCSV = (data: any[], filename: string, headers?: string[]) => {
@@ -52,6 +52,56 @@ export const exportToExcel = (data: any[], filename: string) => {
   downloadFile(htmlContent, filename, 'application/vnd.ms-excel');
 };
 
+export const exportToPDF = (data: any[], filename: string, title: string) => {
+  // Create a printable HTML document that can be saved as PDF
+  if (!data.length) return;
+  
+  const headers = Object.keys(data[0]);
+  const htmlContent = `
+    <!DOCTYPE html>
+    <html>
+    <head>
+      <title>${title}</title>
+      <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        h1 { color: #333; text-align: center; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 12px; }
+        th { background-color: #f2f2f2; font-weight: bold; }
+        tr:nth-child(even) { background-color: #f9f9f9; }
+        .date { text-align: center; margin-top: 20px; color: #666; }
+        @media print { body { margin: 0; } }
+      </style>
+    </head>
+    <body>
+      <h1>${title}</h1>
+      <table>
+        <thead>
+          <tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>
+        </thead>
+        <tbody>
+          ${data.map(row => 
+            `<tr>${headers.map(h => `<td>${row[h] || ''}</td>`).join('')}</tr>`
+          ).join('')}
+        </tbody>
+      </table>
+      <div class="date">Report generated on ${formatDate(new Date(), 'MMMM dd, yyyy')}</div>
+    </body>
+    </html>
+  `;
+
+  // Open in new window for printing/saving as PDF
+  const printWindow = window.open('', '_blank');
+  if (printWindow) {
+    printWindow.document.write(htmlContent);
+    printWindow.document.close();
+    printWindow.focus();
+    setTimeout(() => {
+      printWindow.print();
+    }, 250);
+  }
+};
+
 const downloadFile = (content: string, filename: string, mimeType: string) => {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
@@ -65,20 +115,20 @@ const downloadFile = (content: string, filename: string, mimeType: string) => {
 };
 
 // Specific export functions for different sections
-export const exportInvoices = (invoices: any[], universities: any[], format: 'csv' | 'json' | 'excel') => {
+export const exportInvoices = (invoices: any[], universities: any[], exportFormat: 'csv' | 'json' | 'excel' | 'pdf') => {
   const enrichedData = invoices.map(invoice => ({
     'Invoice Number': invoice.invoiceNumber,
     'University': universities.find(u => u.id === invoice.universityId)?.name || 'Unknown',
     'Amount GBP': invoice.amountGBP,
     'Amount PKR': invoice.amountPKR,
     'Status': invoice.status,
-    'Date Issued': format(new Date(invoice.dateIssued), 'yyyy-MM-dd'),
-    'Due Date': format(new Date(invoice.dueDate), 'yyyy-MM-dd'),
+    'Date Issued': formatDate(new Date(invoice.dateIssued), 'yyyy-MM-dd'),
+    'Due Date': formatDate(new Date(invoice.dueDate), 'yyyy-MM-dd'),
     'Description': invoice.description || '',
-    'Created At': format(new Date(invoice.createdAt), 'yyyy-MM-dd HH:mm:ss')
+    'Created At': formatDate(new Date(invoice.createdAt), 'yyyy-MM-dd HH:mm:ss')
   }));
 
-  const filename = `invoices-export-${format(new Date(), 'yyyy-MM-dd')}`;
+  const filename = `invoices-export-${formatDate(new Date(), 'yyyy-MM-dd')}`;
   
   switch (exportFormat) {
     case 'csv':
@@ -90,28 +140,31 @@ export const exportInvoices = (invoices: any[], universities: any[], format: 'cs
     case 'excel':
       exportToExcel(enrichedData, `${filename}.xls`);
       break;
+    case 'pdf':
+      exportToPDF(enrichedData, filename, 'Invoices Report');
+      break;
   }
 };
 
-export const exportCommissionPayments = (payments: any[], universities: any[], banks: any[], format: 'csv' | 'json' | 'excel') => {
+export const exportCommissionPayments = (payments: any[], universities: any[], banks: any[], exportFormat: 'csv' | 'json' | 'excel' | 'pdf') => {
   const enrichedData = payments.map(payment => ({
     'Payment ID': payment.id,
     'University': universities.find(u => u.id === payment.universityId)?.name || 'Unknown',
     'Bank': banks.find(b => b.id === payment.bankId)?.name || 'Unknown',
-    'Amount GBP': payment.amountGBP,
-    'Amount PKR': payment.amountPKR,
+    'Total Amount GBP': payment.totalAmountGBP,
+    'Total Amount PKR': payment.totalAmountPKR,
+    'Net Amount PKR': payment.netAmountPKR,
+    'Tax Amount PKR': payment.taxAmountPKR,
+    'Tax Percentage': payment.taxPercentage + '%',
     'Exchange Rate': payment.exchangeRate,
-    'Tax Deducted PKR': payment.taxDeductedPKR,
-    'Tax Rate': `${payment.taxRate}%`,
-    'Payment Date': format(new Date(payment.paymentDate), 'yyyy-MM-dd'),
-    'Reference Number': payment.referenceNumber || '',
-    'Notes': payment.notes || '',
-    'Created At': format(new Date(payment.createdAt), 'yyyy-MM-dd HH:mm:ss')
+    'Payment Date': formatDate(new Date(payment.paymentDate), 'yyyy-MM-dd'),
+    'Remarks': payment.remarks || '',
+    'Created At': formatDate(new Date(payment.createdAt), 'yyyy-MM-dd HH:mm:ss')
   }));
 
-  const filename = `commission-payments-export-${format(new Date(), 'yyyy-MM-dd')}`;
+  const filename = `commission-payments-export-${formatDate(new Date(), 'yyyy-MM-dd')}`;
   
-  switch (format) {
+  switch (exportFormat) {
     case 'csv':
       exportToCSV(enrichedData, `${filename}.csv`);
       break;
@@ -120,6 +173,9 @@ export const exportCommissionPayments = (payments: any[], universities: any[], b
       break;
     case 'excel':
       exportToExcel(enrichedData, `${filename}.xls`);
+      break;
+    case 'pdf':
+      exportToPDF(enrichedData, filename, 'Commission Payments Report');
       break;
   }
 };
@@ -130,86 +186,30 @@ export const exportEntityMapping = (
   universities: any[], 
   vendors: any[], 
   headOffice: any[], 
-  ledgerEntries: any[], 
-  format: 'csv' | 'json' | 'excel'
+  exportFormat: 'csv' | 'json' | 'excel' | 'pdf'
 ) => {
-  const entitySummary = {
-    students: students.map(s => ({
-      'Entity Type': 'Student',
-      'ID': s.id,
-      'Name': s.name,
-      'Email': s.email,
-      'University': universities.find(u => u.id === s.universityId)?.name || 'Not Assigned',
-      'Intake': s.intake || 'Not Specified',
-      'Status': s.status || 'Active'
-    })),
-    branches: branches.map(b => ({
-      'Entity Type': 'Branch',
-      'ID': b.id,
-      'Name': b.name,
-      'Location': b.location,
-      'Contact': b.contactPerson || '',
-      'Phone': b.phone || '',
-      'Status': 'Active'
-    })),
-    universities: universities.map(u => ({
-      'Entity Type': 'University',
-      'ID': u.id,
-      'Name': u.name,
-      'Country': u.country,
-      'Commission Rate': `${u.commissionRate}%`,
-      'Contact Email': u.contactEmail || '',
-      'Status': 'Active'
-    })),
-    vendors: vendors.map(v => ({
-      'Entity Type': 'Vendor',
-      'ID': v.id,
-      'Name': v.name,
-      'Type': v.type,
-      'Contact': v.contactPerson || '',
-      'Email': v.email || '',
-      'Status': 'Active'
-    })),
-    headOffice: headOffice.map(h => ({
-      'Entity Type': 'Head Office',
-      'ID': h.id,
-      'Name': h.name,
-      'Address': h.address || '',
-      'Contact': h.contactPerson || '',
-      'Status': 'Active'
-    }))
-  };
+  const enrichedData = [
+    ...students.map(s => ({ Type: 'Student', Name: s.name, Details: s.email, University: universities.find(u => u.id === s.universityId)?.name || 'N/A' })),
+    ...branches.map(b => ({ Type: 'Branch', Name: b.name, Details: b.location, University: 'N/A' })),
+    ...universities.map(u => ({ Type: 'University', Name: u.name, Details: u.country, University: 'N/A' })),
+    ...vendors.map(v => ({ Type: 'Vendor', Name: v.name, Details: v.type, University: 'N/A' })),
+    ...headOffice.map(h => ({ Type: 'Head Office', Name: h.name, Details: h.type || 'Main Office', University: 'N/A' }))
+  ];
 
-  const filename = `entity-mapping-export-${format(new Date(), 'yyyy-MM-dd')}`;
+  const filename = `entity-mapping-export-${formatDate(new Date(), 'yyyy-MM-dd')}`;
   
-  switch (format) {
+  switch (exportFormat) {
     case 'csv':
-      // Combine all entities into one CSV
-      const allEntities = [
-        ...entitySummary.students,
-        ...entitySummary.branches,
-        ...entitySummary.universities,
-        ...entitySummary.vendors,
-        ...entitySummary.headOffice
-      ];
-      exportToCSV(allEntities, `${filename}.csv`);
+      exportToCSV(enrichedData, `${filename}.csv`);
       break;
     case 'json':
-      exportToJSON({ 
-        entityMapping: entitySummary, 
-        ledgerSummary: ledgerEntries.length,
-        exportedAt: new Date().toISOString() 
-      }, `${filename}.json`);
+      exportToJSON({ entities: enrichedData, exportedAt: new Date().toISOString() }, `${filename}.json`);
       break;
     case 'excel':
-      const allEntities2 = [
-        ...entitySummary.students,
-        ...entitySummary.branches,
-        ...entitySummary.universities,
-        ...entitySummary.vendors,
-        ...entitySummary.headOffice
-      ];
-      exportToExcel(allEntities2, `${filename}.xls`);
+      exportToExcel(enrichedData, `${filename}.xls`);
+      break;
+    case 'pdf':
+      exportToPDF(enrichedData, filename, 'Entity Mapping Report');
       break;
   }
 };
@@ -218,101 +218,98 @@ export const exportLedgerEntries = (
   ledgerEntries: any[], 
   students: any[], 
   universities: any[], 
+  banks: any[], 
   branches: any[], 
   vendors: any[], 
   headOffice: any[], 
-  format: 'csv' | 'json' | 'excel'
+  exportFormat: 'csv' | 'json' | 'excel' | 'pdf'
 ) => {
   const getEntityName = (entityType: string, entityId: number) => {
     switch (entityType) {
-      case "student":
-        return students.find(s => s.id === entityId)?.name || `Student ${entityId}`;
-      case "university":
-        return universities.find(u => u.id === entityId)?.name || `University ${entityId}`;
-      case "branch":
-        return branches.find(b => b.id === entityId)?.name || `Branch ${entityId}`;
-      case "vendor":
-        return vendors.find(v => v.id === entityId)?.name || `Vendor ${entityId}`;
-      case "head_office":
-        return headOffice.find(h => h.id === entityId)?.name || `Head Office ${entityId}`;
+      case 'student':
+        return students.find(s => s.id === entityId)?.name || 'Unknown Student';
+      case 'university':
+        return universities.find(u => u.id === entityId)?.name || 'Unknown University';
+      case 'bank':
+        return banks.find(b => b.id === entityId)?.name || 'Unknown Bank';
+      case 'branch':
+        return branches.find(b => b.id === entityId)?.name || 'Unknown Branch';
+      case 'vendor':
+        return vendors.find(v => v.id === entityId)?.name || 'Unknown Vendor';
+      case 'head_office':
+        return headOffice.find(h => h.id === entityId)?.name || 'Unknown Head Office';
       default:
-        return `${entityType} ${entityId}`;
+        return 'Unknown Entity';
     }
   };
 
   const enrichedData = ledgerEntries.map(entry => ({
-    'Transaction ID': entry.id,
-    'Date': format(new Date(entry.createdAt), 'yyyy-MM-dd HH:mm:ss'),
-    'Entity Type': entry.entityType.replace('_', ' ').toUpperCase(),
+    'Entry ID': entry.id,
+    'Entity Type': entry.entityType.charAt(0).toUpperCase() + entry.entityType.slice(1),
     'Entity Name': getEntityName(entry.entityType, entry.entityId),
-    'Transaction Type': entry.type.toUpperCase(),
-    'Amount PKR': entry.amountPKR || '0',
-    'Amount GBP': entry.amountGBP || '',
+    'Transaction Type': entry.type.charAt(0).toUpperCase() + entry.type.slice(1),
+    'Amount GBP': entry.amountGBP || '0.00',
+    'Amount PKR': entry.amountPKR || '0.00',
     'Description': entry.description,
-    'Reference Type': entry.referenceType,
+    'Reference Type': entry.referenceType || '',
     'Reference ID': entry.referenceId || '',
-    'Branch': entry.branchId ? branches.find(b => b.id === entry.branchId)?.name || `Branch ${entry.branchId}` : 'N/A'
+    'Branch': entry.branchId ? branches.find(b => b.id === entry.branchId)?.name || 'Unknown Branch' : 'N/A',
+    'Date': formatDate(new Date(entry.createdAt), 'yyyy-MM-dd HH:mm:ss')
   }));
 
-  const filename = `ledger-entries-export-${format(new Date(), 'yyyy-MM-dd')}`;
+  const filename = `ledger-entries-export-${formatDate(new Date(), 'yyyy-MM-dd')}`;
   
-  switch (format) {
+  switch (exportFormat) {
     case 'csv':
       exportToCSV(enrichedData, `${filename}.csv`);
       break;
     case 'json':
-      exportToJSON({ 
-        ledgerEntries: enrichedData, 
-        summary: {
-          totalEntries: enrichedData.length,
-          totalCredits: ledgerEntries.filter(e => e.type === 'credit').reduce((sum, e) => sum + parseFloat(e.amountPKR || '0'), 0),
-          totalDebits: ledgerEntries.filter(e => e.type === 'debit').reduce((sum, e) => sum + parseFloat(e.amountPKR || '0'), 0)
-        },
-        exportedAt: new Date().toISOString() 
-      }, `${filename}.json`);
+      exportToJSON({ ledgerEntries: enrichedData, exportedAt: new Date().toISOString() }, `${filename}.json`);
       break;
     case 'excel':
       exportToExcel(enrichedData, `${filename}.xls`);
+      break;
+    case 'pdf':
+      exportToPDF(enrichedData, filename, 'Ledger Entries Report');
       break;
   }
 };
 
 export const exportDashboardStats = (
-  stats: any,
-  invoices: any[],
-  payments: any[],
-  students: any[],
-  format: 'csv' | 'json' | 'excel'
+  stats: any, 
+  invoices: any[], 
+  universities: any[], 
+  exportFormat: 'csv' | 'json' | 'excel' | 'pdf'
 ) => {
-  const dashboardData = {
-    summary: {
-      'Total Invoices': stats.totalInvoices,
-      'Commission Received PKR': stats.commissionReceived,
-      'Pending Payments PKR': stats.pendingPayments,
-      'Active Students': stats.activeStudents,
-      'Unpaid Invoices': stats.unpaidInvoicesCount
-    },
-    details: {
-      invoicesCount: invoices.length,
-      paymentsCount: payments.length,
-      studentsCount: students.length,
-      generatedAt: format(new Date(), 'yyyy-MM-dd HH:mm:ss')
-    }
-  };
+  const summaryData = [
+    { Metric: 'Total Invoices', Value: stats.totalInvoices },
+    { Metric: 'Commission Received (PKR)', Value: stats.commissionReceived },
+    { Metric: 'Pending Payments (PKR)', Value: stats.pendingPayments },
+    { Metric: 'Active Students', Value: stats.activeStudents },
+    { Metric: 'Unpaid Invoices', Value: stats.unpaidInvoicesCount }
+  ];
 
-  const filename = `dashboard-export-${format(new Date(), 'yyyy-MM-dd')}`;
+  const filename = `dashboard-stats-export-${formatDate(new Date(), 'yyyy-MM-dd')}`;
   
-  switch (format) {
+  switch (exportFormat) {
     case 'csv':
-      const csvData = Object.entries(dashboardData.summary).map(([key, value]) => ({ Metric: key, Value: value }));
-      exportToCSV(csvData, `${filename}.csv`);
+      exportToCSV(summaryData, `${filename}.csv`);
       break;
     case 'json':
-      exportToJSON(dashboardData, `${filename}.json`);
+      exportToJSON({ 
+        summary: summaryData, 
+        invoices: invoices.map(inv => ({
+          ...inv,
+          university: universities.find(u => u.id === inv.universityId)?.name
+        })),
+        exportedAt: new Date().toISOString() 
+      }, `${filename}.json`);
       break;
     case 'excel':
-      const excelData = Object.entries(dashboardData.summary).map(([key, value]) => ({ Metric: key, Value: value }));
-      exportToExcel(excelData, `${filename}.xls`);
+      exportToExcel(summaryData, `${filename}.xls`);
+      break;
+    case 'pdf':
+      exportToPDF(summaryData, filename, 'Dashboard Statistics Report');
       break;
   }
 };
