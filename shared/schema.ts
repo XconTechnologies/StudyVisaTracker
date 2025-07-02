@@ -29,6 +29,43 @@ export const banks = pgTable("banks", {
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
+export const branches = pgTable("branches", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  location: text("location").notNull(),
+  managerName: text("manager_name"),
+  contactPhone: text("contact_phone"),
+  contactEmail: text("contact_email"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const vendors = pgTable("vendors", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  type: text("type").notNull(), // service_provider, consultant, contractor, etc.
+  contactPerson: text("contact_person"),
+  contactPhone: text("contact_phone"),
+  contactEmail: text("contact_email"),
+  address: text("address"),
+  taxId: text("tax_id"),
+  paymentTerms: text("payment_terms"),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
+export const headOffice = pgTable("head_office", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull().default("Dunya Consultants Head Office"),
+  address: text("address").notNull(),
+  phone: text("phone"),
+  email: text("email"),
+  taxId: text("tax_id"),
+  registrationNumber: text("registration_number"),
+  bankAccountDetails: text("bank_account_details"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 export const students = pgTable("students", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
@@ -82,14 +119,15 @@ export const studentCommissions = pgTable("student_commissions", {
 
 export const ledgerEntries = pgTable("ledger_entries", {
   id: serial("id").primaryKey(),
-  entityType: text("entity_type").notNull(), // student, university, bank, head_office, branch
+  entityType: text("entity_type").notNull(), // student, university, bank, head_office, branch, vendor
   entityId: integer("entity_id").notNull(),
   type: text("type").notNull(), // debit, credit
   amountGBP: decimal("amount_gbp", { precision: 15, scale: 2 }),
   amountPKR: decimal("amount_pkr", { precision: 15, scale: 2 }),
   description: text("description").notNull(),
-  referenceType: text("reference_type"), // invoice, commission_payment
+  referenceType: text("reference_type"), // invoice, commission_payment, expense, transfer
   referenceId: integer("reference_id"),
+  branchId: integer("branch_id").references(() => branches.id), // Track which branch the transaction belongs to
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
@@ -106,6 +144,18 @@ export const universitiesRelations = relations(universities, ({ many }) => ({
 
 export const banksRelations = relations(banks, ({ many }) => ({
   commissionPayments: many(commissionPayments),
+}));
+
+export const branchesRelations = relations(branches, ({ many }) => ({
+  ledgerEntries: many(ledgerEntries),
+}));
+
+export const vendorsRelations = relations(vendors, ({ many }) => ({
+  // Can add vendor transactions here later
+}));
+
+export const headOfficeRelations = relations(headOffice, ({ many }) => ({
+  // Can add head office transactions here later
 }));
 
 export const studentsRelations = relations(students, ({ one, many }) => ({
@@ -150,6 +200,13 @@ export const studentCommissionsRelations = relations(studentCommissions, ({ one 
   }),
 }));
 
+export const ledgerEntriesRelations = relations(ledgerEntries, ({ one }) => ({
+  branch: one(branches, {
+    fields: [ledgerEntries.branchId],
+    references: [branches.id],
+  }),
+}));
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -162,6 +219,21 @@ export const insertUniversitySchema = createInsertSchema(universities).omit({
 });
 
 export const insertBankSchema = createInsertSchema(banks).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertBranchSchema = createInsertSchema(branches).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertVendorSchema = createInsertSchema(vendors).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertHeadOfficeSchema = createInsertSchema(headOffice).omit({
   id: true,
   createdAt: true,
 });
@@ -206,6 +278,15 @@ export type InsertUniversity = z.infer<typeof insertUniversitySchema>;
 
 export type Bank = typeof banks.$inferSelect;
 export type InsertBank = z.infer<typeof insertBankSchema>;
+
+export type Branch = typeof branches.$inferSelect;
+export type InsertBranch = z.infer<typeof insertBranchSchema>;
+
+export type Vendor = typeof vendors.$inferSelect;
+export type InsertVendor = z.infer<typeof insertVendorSchema>;
+
+export type HeadOffice = typeof headOffice.$inferSelect;
+export type InsertHeadOffice = z.infer<typeof insertHeadOfficeSchema>;
 
 export type Student = typeof students.$inferSelect;
 export type InsertStudent = z.infer<typeof insertStudentSchema>;
