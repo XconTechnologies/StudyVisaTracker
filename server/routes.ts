@@ -1,0 +1,206 @@
+import type { Express } from "express";
+import { createServer, type Server } from "http";
+import { storage } from "./storage";
+import { 
+  insertInvoiceSchema, 
+  insertCommissionPaymentSchema, 
+  insertStudentCommissionSchema,
+  insertLedgerEntrySchema 
+} from "@shared/schema";
+import { z } from "zod";
+
+export async function registerRoutes(app: Express): Promise<Server> {
+  
+  // Dashboard stats
+  app.get("/api/dashboard/stats", async (req, res) => {
+    try {
+      const stats = await storage.getDashboardStats();
+      res.json(stats);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch dashboard stats" });
+    }
+  });
+
+  // Universities
+  app.get("/api/universities", async (req, res) => {
+    try {
+      const universities = await storage.getUniversities();
+      res.json(universities);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch universities" });
+    }
+  });
+
+  // Banks
+  app.get("/api/banks", async (req, res) => {
+    try {
+      const banks = await storage.getBanks();
+      res.json(banks);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch banks" });
+    }
+  });
+
+  // Students
+  app.get("/api/students", async (req, res) => {
+    try {
+      const { search } = req.query;
+      let students;
+      
+      if (search && typeof search === 'string') {
+        students = await storage.searchStudents(search);
+      } else {
+        students = await storage.getStudents();
+      }
+      
+      res.json(students);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch students" });
+    }
+  });
+
+  // Invoices
+  app.get("/api/invoices", async (req, res) => {
+    try {
+      const invoices = await storage.getInvoices();
+      res.json(invoices);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch invoices" });
+    }
+  });
+
+  app.post("/api/invoices", async (req, res) => {
+    try {
+      const validatedData = insertInvoiceSchema.parse(req.body);
+      const invoice = await storage.createInvoice(validatedData);
+      res.status(201).json(invoice);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create invoice" });
+      }
+    }
+  });
+
+  app.patch("/api/invoices/:id/status", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status } = req.body;
+      
+      if (!status || !['pending', 'partially_paid', 'paid'].includes(status)) {
+        return res.status(400).json({ message: "Invalid status" });
+      }
+
+      const invoice = await storage.updateInvoiceStatus(id, status);
+      res.json(invoice);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update invoice status" });
+    }
+  });
+
+  // Commission Payments
+  app.get("/api/commission-payments", async (req, res) => {
+    try {
+      const payments = await storage.getCommissionPayments();
+      res.json(payments);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch commission payments" });
+    }
+  });
+
+  app.post("/api/commission-payments", async (req, res) => {
+    try {
+      const { payment, studentCommissions } = req.body;
+      
+      // Validate payment data
+      const validatedPayment = insertCommissionPaymentSchema.parse(payment);
+      
+      // Validate student commissions
+      const validatedCommissions = studentCommissions.map((commission: any) => 
+        insertStudentCommissionSchema.parse(commission)
+      );
+
+      // Create the commission payment
+      const createdPayment = await storage.createCommissionPayment(validatedPayment);
+
+      // Create student commissions
+      const createdCommissions = [];
+      for (const commission of validatedCommissions) {
+        const commissionWithPaymentId = {
+          ...commission,
+          paymentId: createdPayment.id,
+        };
+        const createdCommission = await storage.createStudentCommission(commissionWithPaymentId);
+        createdCommissions.push(createdCommission);
+      }
+
+      // Create ledger entries
+      // Credit entries for students
+      for (const commission of createdCommissions) {
+        await storage.createLedgerEntry({
+          entityType: 'student',
+          entityId: commission.studentId,
+          type: 'credit',
+          amountGBP: commission.amountGBP,
+          amountPKR: commission.amountPKR,
+          description: `Commission payment received`,
+          referenceType: 'commission_payment',
+          referenceId: createdPayment.id,
+        });
+      }
+
+      // Debit entry for university
+      await storage.createLedgerEntry({
+        entityType: 'university',
+        entityId: createdPayment.universityId,
+        type: 'debit',
+        amountGBP: createdPayment.totalAmountGBP,
+        amountPKR: createdPayment.netAmountPKR,
+        description: `Commission payment made`,
+        referenceType: 'commission_payment',
+        referenceId: createdPayment.id,
+      });
+
+      // Credit entry for bank
+      await storage.createLedgerEntry({
+        entityType: 'bank',
+        entityId: createdPayment.bankId,
+        type: 'credit',
+        amountPKR: createdPayment.netAmountPKR,
+        description: `Commission payment received`,
+        referenceType: 'commission_payment',
+        referenceId: createdPayment.id,
+      });
+
+      res.status(201).json({
+        payment: createdPayment,
+        studentCommissions: createdCommissions,
+      });
+    } catch (error) {
+      console.error('Commission payment creation error:', error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create commission payment" });
+      }
+    }
+  });
+
+  // Ledger entries
+  app.get("/api/ledger", async (req, res) => {
+    try {
+      const { entityType, entityId } = req.query;
+      const entries = await storage.getLedgerEntries(
+        entityType as string,
+        entityId ? parseInt(entityId as string) : undefined
+      );
+      res.json(entries);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch ledger entries" });
+    }
+  });
+
+  const httpServer = createServer(app);
+  return httpServer;
+}

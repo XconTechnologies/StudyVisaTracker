@@ -1,0 +1,235 @@
+import {
+  users, universities, banks, students, invoices, commissionPayments,
+  studentCommissions, ledgerEntries,
+  type User, type InsertUser,
+  type University, type InsertUniversity,
+  type Bank, type InsertBank,
+  type Student, type InsertStudent,
+  type Invoice, type InsertInvoice,
+  type CommissionPayment, type InsertCommissionPayment,
+  type StudentCommission, type InsertStudentCommission,
+  type LedgerEntry, type InsertLedgerEntry
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, and, like, sql } from "drizzle-orm";
+
+export interface IStorage {
+  // Users
+  getUser(id: number): Promise<User | undefined>;
+  getUserByUsername(username: string): Promise<User | undefined>;
+  createUser(user: InsertUser): Promise<User>;
+
+  // Universities
+  getUniversities(): Promise<University[]>;
+  getUniversity(id: number): Promise<University | undefined>;
+  createUniversity(university: InsertUniversity): Promise<University>;
+
+  // Banks
+  getBanks(): Promise<Bank[]>;
+  getBank(id: number): Promise<Bank | undefined>;
+  createBank(bank: InsertBank): Promise<Bank>;
+
+  // Students
+  getStudents(): Promise<Student[]>;
+  getStudent(id: number): Promise<Student | undefined>;
+  searchStudents(query: string): Promise<Student[]>;
+  createStudent(student: InsertStudent): Promise<Student>;
+
+  // Invoices
+  getInvoices(): Promise<Invoice[]>;
+  getInvoicesByUniversity(universityId: number): Promise<Invoice[]>;
+  getInvoice(id: number): Promise<Invoice | undefined>;
+  createInvoice(invoice: InsertInvoice): Promise<Invoice>;
+  updateInvoiceStatus(id: number, status: string): Promise<Invoice>;
+
+  // Commission Payments
+  getCommissionPayments(): Promise<CommissionPayment[]>;
+  getCommissionPayment(id: number): Promise<CommissionPayment | undefined>;
+  createCommissionPayment(payment: InsertCommissionPayment): Promise<CommissionPayment>;
+
+  // Student Commissions
+  getStudentCommissions(paymentId: number): Promise<StudentCommission[]>;
+  createStudentCommission(commission: InsertStudentCommission): Promise<StudentCommission>;
+
+  // Ledger Entries
+  createLedgerEntry(entry: InsertLedgerEntry): Promise<LedgerEntry>;
+  getLedgerEntries(entityType?: string, entityId?: number): Promise<LedgerEntry[]>;
+
+  // Dashboard Stats
+  getDashboardStats(): Promise<{
+    totalInvoices: number;
+    commissionReceived: string;
+    pendingPayments: string;
+    activeStudents: number;
+    unpaidInvoicesCount: number;
+  }>;
+}
+
+export class DatabaseStorage implements IStorage {
+  async getUser(id: number): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user || undefined;
+  }
+
+  async getUserByUsername(username: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user || undefined;
+  }
+
+  async createUser(insertUser: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
+  }
+
+  async getUniversities(): Promise<University[]> {
+    return await db.select().from(universities).where(eq(universities.isActive, true));
+  }
+
+  async getUniversity(id: number): Promise<University | undefined> {
+    const [university] = await db.select().from(universities).where(eq(universities.id, id));
+    return university || undefined;
+  }
+
+  async createUniversity(insertUniversity: InsertUniversity): Promise<University> {
+    const [university] = await db.insert(universities).values(insertUniversity).returning();
+    return university;
+  }
+
+  async getBanks(): Promise<Bank[]> {
+    return await db.select().from(banks).where(eq(banks.isActive, true));
+  }
+
+  async getBank(id: number): Promise<Bank | undefined> {
+    const [bank] = await db.select().from(banks).where(eq(banks.id, id));
+    return bank || undefined;
+  }
+
+  async createBank(insertBank: InsertBank): Promise<Bank> {
+    const [bank] = await db.insert(banks).values(insertBank).returning();
+    return bank;
+  }
+
+  async getStudents(): Promise<Student[]> {
+    return await db.select().from(students).where(eq(students.isActive, true));
+  }
+
+  async getStudent(id: number): Promise<Student | undefined> {
+    const [student] = await db.select().from(students).where(eq(students.id, id));
+    return student || undefined;
+  }
+
+  async searchStudents(query: string): Promise<Student[]> {
+    return await db.select().from(students)
+      .where(and(
+        eq(students.isActive, true),
+        like(students.name, `%${query}%`)
+      ));
+  }
+
+  async createStudent(insertStudent: InsertStudent): Promise<Student> {
+    const [student] = await db.insert(students).values(insertStudent).returning();
+    return student;
+  }
+
+  async getInvoices(): Promise<Invoice[]> {
+    return await db.select().from(invoices).orderBy(desc(invoices.createdAt));
+  }
+
+  async getInvoicesByUniversity(universityId: number): Promise<Invoice[]> {
+    return await db.select().from(invoices)
+      .where(eq(invoices.universityId, universityId))
+      .orderBy(desc(invoices.createdAt));
+  }
+
+  async getInvoice(id: number): Promise<Invoice | undefined> {
+    const [invoice] = await db.select().from(invoices).where(eq(invoices.id, id));
+    return invoice || undefined;
+  }
+
+  async createInvoice(insertInvoice: InsertInvoice): Promise<Invoice> {
+    const [invoice] = await db.insert(invoices).values(insertInvoice).returning();
+    return invoice;
+  }
+
+  async updateInvoiceStatus(id: number, status: string): Promise<Invoice> {
+    const [invoice] = await db.update(invoices)
+      .set({ status, updatedAt: new Date() })
+      .where(eq(invoices.id, id))
+      .returning();
+    return invoice;
+  }
+
+  async getCommissionPayments(): Promise<CommissionPayment[]> {
+    return await db.select().from(commissionPayments).orderBy(desc(commissionPayments.createdAt));
+  }
+
+  async getCommissionPayment(id: number): Promise<CommissionPayment | undefined> {
+    const [payment] = await db.select().from(commissionPayments).where(eq(commissionPayments.id, id));
+    return payment || undefined;
+  }
+
+  async createCommissionPayment(insertPayment: InsertCommissionPayment): Promise<CommissionPayment> {
+    const [payment] = await db.insert(commissionPayments).values(insertPayment).returning();
+    return payment;
+  }
+
+  async getStudentCommissions(paymentId: number): Promise<StudentCommission[]> {
+    return await db.select().from(studentCommissions)
+      .where(eq(studentCommissions.paymentId, paymentId));
+  }
+
+  async createStudentCommission(insertCommission: InsertStudentCommission): Promise<StudentCommission> {
+    const [commission] = await db.insert(studentCommissions).values(insertCommission).returning();
+    return commission;
+  }
+
+  async createLedgerEntry(insertEntry: InsertLedgerEntry): Promise<LedgerEntry> {
+    const [entry] = await db.insert(ledgerEntries).values(insertEntry).returning();
+    return entry;
+  }
+
+  async getLedgerEntries(entityType?: string, entityId?: number): Promise<LedgerEntry[]> {
+    let query = db.select().from(ledgerEntries);
+    
+    if (entityType && entityId) {
+      query = query.where(and(
+        eq(ledgerEntries.entityType, entityType),
+        eq(ledgerEntries.entityId, entityId)
+      ));
+    } else if (entityType) {
+      query = query.where(eq(ledgerEntries.entityType, entityType));
+    }
+
+    return await query.orderBy(desc(ledgerEntries.createdAt));
+  }
+
+  async getDashboardStats(): Promise<{
+    totalInvoices: number;
+    commissionReceived: string;
+    pendingPayments: string;
+    activeStudents: number;
+    unpaidInvoicesCount: number;
+  }> {
+    const [totalInvoicesResult] = await db.select({ count: sql<number>`count(*)` }).from(invoices);
+    const [commissionResult] = await db.select({ 
+      total: sql<string>`sum(${commissionPayments.totalAmountGBP})` 
+    }).from(commissionPayments);
+    const [pendingResult] = await db.select({ 
+      total: sql<string>`sum(${invoices.amountPKR})` 
+    }).from(invoices).where(eq(invoices.status, 'pending'));
+    const [studentsResult] = await db.select({ count: sql<number>`count(*)` })
+      .from(students).where(eq(students.isActive, true));
+    const [unpaidResult] = await db.select({ count: sql<number>`count(*)` })
+      .from(invoices).where(eq(invoices.status, 'pending'));
+
+    return {
+      totalInvoices: totalInvoicesResult.count,
+      commissionReceived: commissionResult.total || '0',
+      pendingPayments: pendingResult.total || '0',
+      activeStudents: studentsResult.count,
+      unpaidInvoicesCount: unpaidResult.count,
+    };
+  }
+}
+
+export const storage = new DatabaseStorage();
