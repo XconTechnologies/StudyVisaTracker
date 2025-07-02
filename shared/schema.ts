@@ -188,6 +188,8 @@ export const insertCommissionPaymentSchema = createInsertSchema(commissionPaymen
 
 export const insertStudentCommissionSchema = createInsertSchema(studentCommissions).omit({
   id: true,
+}).extend({
+  paymentId: z.number().optional(),
 });
 
 export const insertLedgerEntrySchema = createInsertSchema(ledgerEntries).omit({
