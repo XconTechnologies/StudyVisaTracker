@@ -88,6 +88,7 @@ export default function ExchangeRateModal({ isOpen, onClose }: ExchangeRateModal
 
   const onSubmit = (data: ExchangeRateForm) => {
     console.log('Form data being submitted:', data);
+    console.log('Form errors:', form.formState.errors);
     setIsCreating(true);
     createExchangeRateMutation.mutate(data);
   };
@@ -153,7 +154,10 @@ export default function ExchangeRateModal({ isOpen, onClose }: ExchangeRateModal
                     <Label htmlFor="fromCurrency">From Currency</Label>
                     <Select 
                       value={form.watch('fromCurrency')} 
-                      onValueChange={(value) => form.setValue('fromCurrency', value)}
+                      onValueChange={(value) => {
+                        form.setValue('fromCurrency', value);
+                        form.trigger('fromCurrency');
+                      }}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select currency" />
@@ -164,13 +168,21 @@ export default function ExchangeRateModal({ isOpen, onClose }: ExchangeRateModal
                         <SelectItem value="EUR">EUR - Euro</SelectItem>
                       </SelectContent>
                     </Select>
+                    {form.formState.errors.fromCurrency && (
+                      <p className="text-sm text-destructive mt-1">
+                        {form.formState.errors.fromCurrency.message}
+                      </p>
+                    )}
                   </div>
 
                   <div>
                     <Label htmlFor="toCurrency">To Currency</Label>
                     <Select 
                       value={form.watch('toCurrency')} 
-                      onValueChange={(value) => form.setValue('toCurrency', value)}
+                      onValueChange={(value) => {
+                        form.setValue('toCurrency', value);
+                        form.trigger('toCurrency');
+                      }}
                     >
                       <SelectTrigger>
                         <SelectValue placeholder="Select currency" />
@@ -181,6 +193,11 @@ export default function ExchangeRateModal({ isOpen, onClose }: ExchangeRateModal
                         <SelectItem value="EUR">EUR - Euro</SelectItem>
                       </SelectContent>
                     </Select>
+                    {form.formState.errors.toCurrency && (
+                      <p className="text-sm text-destructive mt-1">
+                        {form.formState.errors.toCurrency.message}
+                      </p>
+                    )}
                   </div>
                 </div>
 
@@ -208,6 +225,11 @@ export default function ExchangeRateModal({ isOpen, onClose }: ExchangeRateModal
                       type="date"
                       {...form.register('effectiveDate')}
                     />
+                    {form.formState.errors.effectiveDate && (
+                      <p className="text-sm text-destructive mt-1">
+                        {form.formState.errors.effectiveDate.message}
+                      </p>
+                    )}
                   </div>
                 </div>
 
