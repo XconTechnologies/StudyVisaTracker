@@ -54,15 +54,15 @@ export default function Sidebar() {
             const isActive = location === item.href;
             return (
               <Link key={item.name} href={item.href}>
-                <a className={cn(
-                  "flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors",
+                <div className={cn(
+                  "flex items-center px-3 py-2.5 text-sm font-medium rounded-lg transition-colors cursor-pointer",
                   isActive 
                     ? "text-primary bg-primary/10" 
                     : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
                 )}>
                   <item.icon className="w-5 h-5 mr-3" />
                   {item.name}
-                </a>
+                </div>
               </Link>
             );
           })}
@@ -73,10 +73,10 @@ export default function Sidebar() {
           <div className="mt-2 space-y-1">
             {settings.map((item) => (
               <Link key={item.name} href={item.href}>
-                <a className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors">
+                <div className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer">
                   <item.icon className="w-5 h-5 mr-3" />
                   {item.name}
-                </a>
+                </div>
               </Link>
             ))}
           </div>
