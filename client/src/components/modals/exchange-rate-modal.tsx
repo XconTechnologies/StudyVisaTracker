@@ -19,7 +19,7 @@ import { PlusCircle, TrendingUp, Calendar } from 'lucide-react';
 const exchangeRateSchema = z.object({
   fromCurrency: z.string().min(1, 'From currency is required'),
   toCurrency: z.string().min(1, 'To currency is required'),
-  rate: z.string().min(1, 'Rate is required'),
+  rate: z.string().min(1, 'Rate is required').transform(val => val.toString()),
   effectiveDate: z.string().min(1, 'Effective date is required'),
   createdBy: z.number().default(1),
 });
@@ -76,15 +76,19 @@ export default function ExchangeRateModal({ isOpen, onClose }: ExchangeRateModal
       setIsCreating(false);
     },
     onError: (error: any) => {
+      console.error('Exchange rate creation error:', error);
       toast({
         title: 'Error',
         description: error.message || 'Failed to create exchange rate',
         variant: 'destructive',
       });
+      setIsCreating(false);
     },
   });
 
   const onSubmit = (data: ExchangeRateForm) => {
+    console.log('Form data being submitted:', data);
+    setIsCreating(true);
     createExchangeRateMutation.mutate(data);
   };
 
