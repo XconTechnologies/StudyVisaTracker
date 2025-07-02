@@ -211,44 +211,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         createdCommissions.push(createdCommission);
       }
 
-      // Create ledger entries
-      // Credit entries for students
-      for (const commission of createdCommissions) {
-        await storage.createLedgerEntry({
-          entityType: 'student',
-          entityId: commission.studentId,
-          type: 'credit',
-          amountGBP: commission.amountGBP,
-          amountPKR: commission.amountPKR,
-          description: `Commission payment received`,
-          referenceType: 'commission_payment',
-          referenceId: createdPayment.id,
-        });
-      }
-
-      // Debit entry for university
-      await storage.createLedgerEntry({
-        entityType: 'university',
-        entityId: createdPayment.universityId,
-        type: 'debit',
-        amountGBP: createdPayment.totalAmountGBP,
-        amountPKR: createdPayment.netAmountPKR,
-        description: `Commission payment made`,
-        referenceType: 'commission_payment',
-        referenceId: createdPayment.id,
-      });
-
-      // Credit entry for bank
-      await storage.createLedgerEntry({
-        entityType: 'bank',
-        entityId: createdPayment.bankId,
-        type: 'credit',
-        amountPKR: createdPayment.netAmountPKR,
-        description: `Commission payment received`,
-        referenceType: 'commission_payment',
-        referenceId: createdPayment.id,
-      });
-
       res.status(201).json({
         payment: createdPayment,
         studentCommissions: createdCommissions,
