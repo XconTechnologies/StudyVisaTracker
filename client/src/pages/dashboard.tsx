@@ -5,6 +5,7 @@ import Header from "@/components/layout/header";
 import PaymentModal from "@/components/modals/payment-modal";
 import InvoiceModal from "@/components/modals/invoice-modal";
 import ExchangeRateModal from "@/components/modals/exchange-rate-modal";
+import CurrencyConverter from "@/components/currency-converter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -352,6 +353,9 @@ export default function Dashboard() {
                   </div>
                 </CardContent>
               </Card>
+
+              {/* Currency Converter Widget */}
+              <CurrencyConverter />
 
               {/* Upcoming Payments */}
               <Card>
