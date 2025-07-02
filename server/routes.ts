@@ -9,7 +9,8 @@ import {
   insertBranchSchema,
   insertVendorSchema,
   insertHeadOfficeSchema,
-  insertExchangeRateSchema
+  insertExchangeRateSchema,
+  insertCommissionLifecycleSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -296,6 +297,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
       } else {
         res.status(500).json({ message: "Failed to create exchange rate" });
       }
+    }
+  });
+
+  // Commission Lifecycle Management
+  app.get("/api/commission-lifecycle", async (req, res) => {
+    try {
+      const { invoiceId, paymentId } = req.query;
+      const lifecycle = await storage.getCommissionLifecycle(
+        invoiceId ? parseInt(invoiceId as string) : undefined,
+        paymentId ? parseInt(paymentId as string) : undefined
+      );
+      res.json(lifecycle);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch commission lifecycle" });
+    }
+  });
+
+  app.post("/api/commission-lifecycle", async (req, res) => {
+    try {
+      const validatedData = insertCommissionLifecycleSchema.parse(req.body);
+      const lifecycle = await storage.createCommissionLifecycle(validatedData);
+      res.status(201).json(lifecycle);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid commission lifecycle data" });
+    }
+  });
+
+  app.patch("/api/commission-lifecycle/:id/status", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status, actualDate } = req.body;
+      const lifecycle = await storage.updateCommissionLifecycleStatus(
+        id, 
+        status, 
+        actualDate ? new Date(actualDate) : undefined
+      );
+      res.json(lifecycle);
+    } catch (error) {
+      res.status(400).json({ message: "Failed to update lifecycle status" });
+    }
+  });
+
+  // Enhanced status updates for invoices and payments
+  app.patch("/api/invoices/:id/status", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status, paymentStatus } = req.body;
+      const invoice = await storage.updateInvoiceStatus(id, status, paymentStatus);
+      res.json(invoice);
+    } catch (error) {
+      res.status(400).json({ message: "Failed to update invoice status" });
+    }
+  });
+
+  app.patch("/api/commission-payments/:id/status", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status, distributionStatus } = req.body;
+      const payment = await storage.updatePaymentStatus(id, status, distributionStatus);
+      res.json(payment);
+    } catch (error) {
+      res.status(400).json({ message: "Failed to update payment status" });
     }
   });
 

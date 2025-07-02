@@ -1,6 +1,6 @@
 import {
   users, universities, banks, branches, vendors, headOffice, students, invoices, commissionPayments,
-  studentCommissions, ledgerEntries, exchangeRates,
+  studentCommissions, ledgerEntries, exchangeRates, commissionLifecycle,
   type User, type InsertUser,
   type University, type InsertUniversity,
   type Bank, type InsertBank,
@@ -12,7 +12,8 @@ import {
   type CommissionPayment, type InsertCommissionPayment,
   type StudentCommission, type InsertStudentCommission,
   type LedgerEntry, type InsertLedgerEntry,
-  type ExchangeRate, type InsertExchangeRate
+  type ExchangeRate, type InsertExchangeRate,
+  type CommissionLifecycle, type InsertCommissionLifecycle
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, like, sql } from "drizzle-orm";
@@ -77,6 +78,13 @@ export interface IStorage {
   // Ledger Entries
   createLedgerEntry(entry: InsertLedgerEntry): Promise<LedgerEntry>;
   getLedgerEntries(entityType?: string, entityId?: number): Promise<LedgerEntry[]>;
+
+  // Commission Lifecycle
+  getCommissionLifecycle(invoiceId?: number, paymentId?: number): Promise<CommissionLifecycle[]>;
+  createCommissionLifecycle(lifecycle: InsertCommissionLifecycle): Promise<CommissionLifecycle>;
+  updateCommissionLifecycleStatus(id: number, status: string, actualDate?: Date): Promise<CommissionLifecycle>;
+  updateInvoiceStatus(id: number, status: string, paymentStatus?: string): Promise<Invoice>;
+  updatePaymentStatus(id: number, status: string, distributionStatus?: string): Promise<CommissionPayment>;
 
   // Dashboard Stats
   getDashboardStats(): Promise<{
@@ -373,6 +381,85 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return rate;
+  }
+
+  // Commission Lifecycle Management
+  async getCommissionLifecycle(invoiceId?: number, paymentId?: number): Promise<CommissionLifecycle[]> {
+    let query = db.select().from(commissionLifecycle).orderBy(desc(commissionLifecycle.createdAt));
+    
+    if (invoiceId) {
+      query = query.where(eq(commissionLifecycle.invoiceId, invoiceId));
+    } else if (paymentId) {
+      query = query.where(eq(commissionLifecycle.paymentId, paymentId));
+    }
+    
+    return await query;
+  }
+
+  async createCommissionLifecycle(insertLifecycle: InsertCommissionLifecycle): Promise<CommissionLifecycle> {
+    const [lifecycle] = await db
+      .insert(commissionLifecycle)
+      .values(insertLifecycle)
+      .returning();
+    
+    return lifecycle;
+  }
+
+  async updateCommissionLifecycleStatus(id: number, status: string, actualDate?: Date): Promise<CommissionLifecycle> {
+    const updateData: any = { 
+      status, 
+      updatedAt: new Date()
+    };
+    
+    if (actualDate) {
+      updateData.actualDate = actualDate;
+    }
+
+    const [lifecycle] = await db
+      .update(commissionLifecycle)
+      .set(updateData)
+      .where(eq(commissionLifecycle.id, id))
+      .returning();
+    
+    return lifecycle;
+  }
+
+  async updateInvoiceStatus(id: number, status: string, paymentStatus?: string): Promise<Invoice> {
+    const updateData: any = { 
+      status,
+      updatedAt: new Date()
+    };
+    
+    if (paymentStatus) {
+      updateData.paymentStatus = paymentStatus;
+    }
+
+    const [invoice] = await db
+      .update(invoices)
+      .set(updateData)
+      .where(eq(invoices.id, id))
+      .returning();
+    
+    return invoice;
+  }
+
+  async updatePaymentStatus(id: number, status: string, distributionStatus?: string): Promise<CommissionPayment> {
+    const updateData: any = { 
+      status,
+      updatedAt: new Date()
+    };
+    
+    if (distributionStatus) {
+      updateData.distributionStatus = distributionStatus;
+    }
+
+    const [payment] = await db
+      .update(commissionPayments)
+      .set(updateData)
+      .where(eq(commissionPayments.id, id))
+      .returning();
+    
+    return payment;
   }
 }
 
