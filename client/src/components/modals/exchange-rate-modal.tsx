@@ -63,7 +63,7 @@ export default function ExchangeRateModal({ isOpen, onClose }: ExchangeRateModal
 
   const createExchangeRateMutation = useMutation({
     mutationFn: async (data: ExchangeRateForm) => {
-      return await apiRequest('/api/exchange-rates', 'POST', data);
+      return await apiRequest('POST', '/api/exchange-rates', data);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/exchange-rates'] });
