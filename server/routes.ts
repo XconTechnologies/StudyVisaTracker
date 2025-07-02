@@ -5,7 +5,10 @@ import {
   insertInvoiceSchema, 
   insertCommissionPaymentSchema, 
   insertStudentCommissionSchema,
-  insertLedgerEntrySchema 
+  insertLedgerEntrySchema,
+  insertBranchSchema,
+  insertVendorSchema,
+  insertHeadOfficeSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -38,6 +41,78 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(banks);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch banks" });
+    }
+  });
+
+  // Branches
+  app.get("/api/branches", async (req, res) => {
+    try {
+      const branches = await storage.getBranches();
+      res.json(branches);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch branches" });
+    }
+  });
+
+  app.post("/api/branches", async (req, res) => {
+    try {
+      const validatedData = insertBranchSchema.parse(req.body);
+      const branch = await storage.createBranch(validatedData);
+      res.status(201).json(branch);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create branch" });
+      }
+    }
+  });
+
+  // Vendors
+  app.get("/api/vendors", async (req, res) => {
+    try {
+      const vendors = await storage.getVendors();
+      res.json(vendors);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch vendors" });
+    }
+  });
+
+  app.post("/api/vendors", async (req, res) => {
+    try {
+      const validatedData = insertVendorSchema.parse(req.body);
+      const vendor = await storage.createVendor(validatedData);
+      res.status(201).json(vendor);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create vendor" });
+      }
+    }
+  });
+
+  // Head Office
+  app.get("/api/head-office", async (req, res) => {
+    try {
+      const headOffice = await storage.getHeadOffice();
+      res.json(headOffice);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch head office" });
+    }
+  });
+
+  app.post("/api/head-office", async (req, res) => {
+    try {
+      const validatedData = insertHeadOfficeSchema.parse(req.body);
+      const office = await storage.createHeadOffice(validatedData);
+      res.status(201).json(office);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create head office" });
+      }
     }
   });
 

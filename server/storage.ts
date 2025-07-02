@@ -1,9 +1,12 @@
 import {
-  users, universities, banks, students, invoices, commissionPayments,
+  users, universities, banks, branches, vendors, headOffice, students, invoices, commissionPayments,
   studentCommissions, ledgerEntries,
   type User, type InsertUser,
   type University, type InsertUniversity,
   type Bank, type InsertBank,
+  type Branch, type InsertBranch,
+  type Vendor, type InsertVendor,
+  type HeadOffice, type InsertHeadOffice,
   type Student, type InsertStudent,
   type Invoice, type InsertInvoice,
   type CommissionPayment, type InsertCommissionPayment,
@@ -28,6 +31,20 @@ export interface IStorage {
   getBanks(): Promise<Bank[]>;
   getBank(id: number): Promise<Bank | undefined>;
   createBank(bank: InsertBank): Promise<Bank>;
+
+  // Branches
+  getBranches(): Promise<Branch[]>;
+  getBranch(id: number): Promise<Branch | undefined>;
+  createBranch(branch: InsertBranch): Promise<Branch>;
+
+  // Vendors
+  getVendors(): Promise<Vendor[]>;
+  getVendor(id: number): Promise<Vendor | undefined>;
+  createVendor(vendor: InsertVendor): Promise<Vendor>;
+
+  // Head Office
+  getHeadOffice(): Promise<HeadOffice[]>;
+  createHeadOffice(headOffice: InsertHeadOffice): Promise<HeadOffice>;
 
   // Students
   getStudents(): Promise<Student[]>;
@@ -107,6 +124,43 @@ export class DatabaseStorage implements IStorage {
   async createBank(insertBank: InsertBank): Promise<Bank> {
     const [bank] = await db.insert(banks).values(insertBank).returning();
     return bank;
+  }
+
+  async getBranches(): Promise<Branch[]> {
+    return await db.select().from(branches).where(eq(branches.isActive, true));
+  }
+
+  async getBranch(id: number): Promise<Branch | undefined> {
+    const [branch] = await db.select().from(branches).where(eq(branches.id, id));
+    return branch || undefined;
+  }
+
+  async createBranch(insertBranch: InsertBranch): Promise<Branch> {
+    const [branch] = await db.insert(branches).values(insertBranch).returning();
+    return branch;
+  }
+
+  async getVendors(): Promise<Vendor[]> {
+    return await db.select().from(vendors).where(eq(vendors.isActive, true));
+  }
+
+  async getVendor(id: number): Promise<Vendor | undefined> {
+    const [vendor] = await db.select().from(vendors).where(eq(vendors.id, id));
+    return vendor || undefined;
+  }
+
+  async createVendor(insertVendor: InsertVendor): Promise<Vendor> {
+    const [vendor] = await db.insert(vendors).values(insertVendor).returning();
+    return vendor;
+  }
+
+  async getHeadOffice(): Promise<HeadOffice[]> {
+    return await db.select().from(headOffice);
+  }
+
+  async createHeadOffice(insertHeadOffice: InsertHeadOffice): Promise<HeadOffice> {
+    const [office] = await db.insert(headOffice).values(insertHeadOffice).returning();
+    return office;
   }
 
   async getStudents(): Promise<Student[]> {
