@@ -9,7 +9,10 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Plus, Trash2 } from "lucide-react";
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { Plus, Trash2, Check, ChevronsUpDown } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 const paymentSchema = z.object({
@@ -36,6 +39,7 @@ interface PaymentModalProps {
 
 export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
   const [studentMappings, setStudentMappings] = useState<StudentMapping[]>([]);
+  const [openStudentCombobox, setOpenStudentCombobox] = useState<{ [key: number]: boolean }>({});
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -428,21 +432,57 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
                         <label className="block text-sm font-medium text-gray-700 mb-1">
                           Student Name
                         </label>
-                        <Select 
-                          value={mapping.studentId} 
-                          onValueChange={(value) => updateStudentMapping(index, "studentId", value)}
+                        <Popover 
+                          open={openStudentCombobox[index] || false} 
+                          onOpenChange={(open) => 
+                            setOpenStudentCombobox(prev => ({...prev, [index]: open}))
+                          }
                         >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Select student" />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {students.map((student: any) => (
-                              <SelectItem key={student.id} value={student.id.toString()}>
-                                {student.name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                          <PopoverTrigger asChild>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              aria-expanded={openStudentCombobox[index] || false}
+                              className="w-full justify-between"
+                            >
+                              {mapping.studentId
+                                ? students.find((student: any) => student.id.toString() === mapping.studentId)?.name
+                                : "Search and select student..."}
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-full p-0">
+                            <Command>
+                              <CommandInput placeholder="Search students..." />
+                              <CommandList>
+                                <CommandEmpty>No student found.</CommandEmpty>
+                                <CommandGroup>
+                                  {students.map((student: any) => (
+                                    <CommandItem
+                                      key={student.id}
+                                      value={student.name}
+                                      onSelect={() => {
+                                        updateStudentMapping(index, "studentId", student.id.toString());
+                                        setOpenStudentCombobox(prev => ({...prev, [index]: false}));
+                                      }}
+                                    >
+                                      <Check
+                                        className={cn(
+                                          "mr-2 h-4 w-4",
+                                          mapping.studentId === student.id.toString() ? "opacity-100" : "opacity-0"
+                                        )}
+                                      />
+                                      <div className="flex flex-col">
+                                        <span className="font-medium">{student.name}</span>
+                                        <span className="text-xs text-gray-500">{student.email}</span>
+                                      </div>
+                                    </CommandItem>
+                                  ))}
+                                </CommandGroup>
+                              </CommandList>
+                            </Command>
+                          </PopoverContent>
+                        </Popover>
                       </div>
                       <div className="w-32">
                         <label className="block text-sm font-medium text-gray-700 mb-1">
