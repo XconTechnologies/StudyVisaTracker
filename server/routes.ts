@@ -276,6 +276,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Alias for ledger entries (for frontend compatibility)
+  app.get("/api/ledger-entries", async (req, res) => {
+    try {
+      const { entityType, entityId } = req.query;
+      const entries = await storage.getLedgerEntries(
+        entityType as string,
+        entityId ? parseInt(entityId as string) : undefined
+      );
+      res.json(entries);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch ledger entries" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
