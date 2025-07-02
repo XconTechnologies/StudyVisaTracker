@@ -161,6 +161,9 @@ export default function Dashboard() {
                     <p className="text-2xl font-bold text-gray-900">
                       £{parseFloat(stats?.commissionReceived || '0').toLocaleString()}
                     </p>
+                    <p className="text-sm text-gray-600 mt-1">
+                      PKR {(parseFloat(stats?.commissionReceived || '0') * 350).toLocaleString()}
+                    </p>
                     <p className="text-sm text-green-600 mt-1 flex items-center">
                       <ArrowUp size={12} className="mr-1" />
                       +12.5% from last month
@@ -182,6 +185,9 @@ export default function Dashboard() {
                     <p className="text-sm font-medium text-gray-500">Pending Payments</p>
                     <p className="text-2xl font-bold text-gray-900">
                       ₨{parseFloat(stats?.pendingPayments || '0').toLocaleString()}
+                    </p>
+                    <p className="text-sm text-gray-600 mt-1">
+                      £{(parseFloat(stats?.pendingPayments || '0') / 350).toLocaleString()}
                     </p>
                     <p className="text-sm text-yellow-600 mt-1">3 universities</p>
                   </div>

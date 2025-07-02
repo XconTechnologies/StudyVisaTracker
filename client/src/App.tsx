@@ -15,6 +15,7 @@ function Router() {
   return (
     <Switch>
       <Route path="/" component={Dashboard} />
+      <Route path="/dashboard" component={Dashboard} />
       <Route path="/invoices" component={Invoices} />
       <Route path="/commission-payments" component={CommissionPayments} />
       <Route path="/entity-mapping" component={EntityMapping} />

@@ -164,6 +164,9 @@ export default function Ledger() {
                   <div className="text-2xl font-bold text-green-600">
                     PKR {totalCredits.toLocaleString()}
                   </div>
+                  <div className="text-sm text-gray-600 mt-1">
+                    £{(totalCredits / 350).toLocaleString()}
+                  </div>
                 </CardContent>
               </Card>
               
@@ -176,6 +179,9 @@ export default function Ledger() {
                   <div className="text-2xl font-bold text-red-600">
                     PKR {totalDebits.toLocaleString()}
                   </div>
+                  <div className="text-sm text-gray-600 mt-1">
+                    £{(totalDebits / 350).toLocaleString()}
+                  </div>
                 </CardContent>
               </Card>
               
@@ -187,6 +193,9 @@ export default function Ledger() {
                 <CardContent>
                   <div className={`text-2xl font-bold ${netBalance >= 0 ? 'text-green-600' : 'text-red-600'}`}>
                     PKR {netBalance.toLocaleString()}
+                  </div>
+                  <div className="text-sm text-gray-600 mt-1">
+                    £{(netBalance / 350).toLocaleString()}
                   </div>
                 </CardContent>
               </Card>
