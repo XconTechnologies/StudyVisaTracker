@@ -97,40 +97,73 @@ export default function PaymentSummaryModal({ isOpen, onClose, payment }: Paymen
     const title = `Payment Summary - ${university?.name || 'Unknown'} - ${formatDate(new Date(payment.paymentDate), 'PPP')}`;
 
     if (exportFormat === 'excel') {
-      // Create Excel workbook with multiple sheets
-      const workbookData = [
-        {
-          sheetName: 'Payment Details',
-          data: [paymentData]
-        },
-        {
-          sheetName: 'Student Commissions',
-          data: studentCommissionsData
-        },
-        {
-          sheetName: 'Ledger Entries',
-          data: ledgerData
-        }
+      // Create comprehensive Excel data with separate sections
+      const excelData = [
+        // Payment Details Header
+        { Type: 'PAYMENT DETAILS', Field: '', Value: '', Details: '' },
+        { Type: 'Payment ID', Field: payment.id, Value: '', Details: '' },
+        { Type: 'University', Field: university?.name || 'Unknown', Value: '', Details: '' },
+        { Type: 'Bank', Field: bank?.name || 'Unknown', Value: '', Details: '' },
+        { Type: 'Payment Date', Field: formatDate(new Date(payment.paymentDate), 'PPP'), Value: '', Details: '' },
+        { Type: 'Total Amount GBP', Field: `£${payment.totalAmountGBP}`, Value: '', Details: '' },
+        { Type: 'Total Amount PKR', Field: `PKR ${parseFloat(payment.totalAmountPKR).toLocaleString()}`, Value: '', Details: '' },
+        { Type: 'Exchange Rate', Field: `1 GBP = ${payment.exchangeRate} PKR`, Value: '', Details: '' },
+        { Type: 'Tax Percentage', Field: `${payment.taxPercentage}%`, Value: '', Details: '' },
+        { Type: 'Tax Amount PKR', Field: `PKR ${parseFloat(payment.taxAmountPKR).toLocaleString()}`, Value: '', Details: '' },
+        { Type: 'Net Amount PKR', Field: `PKR ${parseFloat(payment.netAmountPKR).toLocaleString()}`, Value: '', Details: '' },
+        { Type: 'Remarks', Field: payment.remarks || 'N/A', Value: '', Details: '' },
+        { Type: '', Field: '', Value: '', Details: '' }, // Empty row
+        
+        // Student Commissions Header
+        { Type: 'STUDENT COMMISSIONS', Field: '', Value: '', Details: '' },
+        ...studentCommissionsData.map((commission) => ({
+          Type: 'Student Commission',
+          Field: commission.studentName,
+          Value: commission.amountGBP,
+          Details: `PKR: ${commission.amountPKR}, Intake: ${commission.intake}`
+        })),
+        { Type: '', Field: '', Value: '', Details: '' }, // Empty row
+        
+        // Ledger Entries Header
+        { Type: 'LEDGER ENTRIES', Field: '', Value: '', Details: '' },
+        ...ledgerData.map((entry) => ({
+          Type: `${entry.type.toUpperCase()} - ${entry.entityType.toUpperCase()}`,
+          Field: entry.entityName,
+          Value: entry.amountPKR,
+          Details: `${entry.description} | ${entry.date}`
+        }))
       ];
 
-      // For Excel, we'll create a comprehensive single sheet for now
-      const combinedData = [
-        { section: 'PAYMENT DETAILS', ...paymentData },
-        { section: '', '': '' }, // Empty row
-        { section: 'STUDENT COMMISSIONS', '': '' },
-        ...studentCommissionsData.map(item => ({ section: 'Student Commission', ...item })),
-        { section: '', '': '' }, // Empty row
-        { section: 'LEDGER ENTRIES', '': '' },
-        ...ledgerData.map(item => ({ section: 'Ledger Entry', ...item }))
-      ];
-
-      exportToExcel(combinedData, fileName);
+      exportToExcel(excelData, fileName);
     } else if (exportFormat === 'pdf') {
-      // Create PDF with structured data
+      // Create comprehensive PDF data
       const pdfData = [
-        { section: 'Payment Details', ...paymentData },
-        ...studentCommissionsData.map(item => ({ section: 'Student Commission', ...item })),
-        ...ledgerData.map(item => ({ section: 'Ledger Entry', ...item }))
+        // Payment Details
+        { Section: 'PAYMENT DETAILS', Item: 'Payment ID', Value: payment.id },
+        { Section: 'PAYMENT DETAILS', Item: 'University', Value: university?.name || 'Unknown' },
+        { Section: 'PAYMENT DETAILS', Item: 'Bank', Value: bank?.name || 'Unknown' },
+        { Section: 'PAYMENT DETAILS', Item: 'Payment Date', Value: formatDate(new Date(payment.paymentDate), 'PPP') },
+        { Section: 'PAYMENT DETAILS', Item: 'Total Amount GBP', Value: `£${payment.totalAmountGBP}` },
+        { Section: 'PAYMENT DETAILS', Item: 'Total Amount PKR', Value: `PKR ${parseFloat(payment.totalAmountPKR).toLocaleString()}` },
+        { Section: 'PAYMENT DETAILS', Item: 'Exchange Rate', Value: `1 GBP = ${payment.exchangeRate} PKR` },
+        { Section: 'PAYMENT DETAILS', Item: 'Tax Percentage', Value: `${payment.taxPercentage}%` },
+        { Section: 'PAYMENT DETAILS', Item: 'Tax Amount PKR', Value: `PKR ${parseFloat(payment.taxAmountPKR).toLocaleString()}` },
+        { Section: 'PAYMENT DETAILS', Item: 'Net Amount PKR', Value: `PKR ${parseFloat(payment.netAmountPKR).toLocaleString()}` },
+        { Section: 'PAYMENT DETAILS', Item: 'Remarks', Value: payment.remarks || 'N/A' },
+        
+        // Student Commissions
+        ...studentCommissionsData.map((commission) => ({
+          Section: 'STUDENT COMMISSIONS',
+          Item: commission.studentName,
+          Value: `${commission.amountGBP} (${commission.amountPKR}) | Intake: ${commission.intake}`
+        })),
+        
+        // Ledger Entries
+        ...ledgerData.map((entry) => ({
+          Section: 'LEDGER ENTRIES',
+          Item: `${entry.type.toUpperCase()} - ${entry.entityType.toUpperCase()}`,
+          Value: `${entry.entityName}: ${entry.amountPKR} | ${entry.description} | ${entry.date}`
+        }))
       ];
 
       exportToPDF(pdfData, fileName, title);
