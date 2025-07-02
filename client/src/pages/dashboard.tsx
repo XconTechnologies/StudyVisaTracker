@@ -4,6 +4,7 @@ import Sidebar from "@/components/layout/sidebar";
 import Header from "@/components/layout/header";
 import PaymentModal from "@/components/modals/payment-modal";
 import InvoiceModal from "@/components/modals/invoice-modal";
+import ExchangeRateModal from "@/components/modals/exchange-rate-modal";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +28,7 @@ import { exportDashboardStats } from "@/lib/export-utils";
 export default function Dashboard() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
+  const [isExchangeRateModalOpen, setIsExchangeRateModalOpen] = useState(false);
 
   const { data: stats } = useQuery({
     queryKey: ["/api/dashboard/stats"],
@@ -77,6 +79,8 @@ export default function Dashboard() {
           title="Dashboard" 
           subtitle="Welcome back, manage your study visa accounting system"
           onPaymentClick={() => setIsPaymentModalOpen(true)}
+          onExchangeRateClick={() => setIsExchangeRateModalOpen(true)}
+          showExchangeRateButton={true}
         />
 
         <div className="p-6">
@@ -379,6 +383,11 @@ export default function Dashboard() {
       <InvoiceModal 
         isOpen={isInvoiceModalOpen} 
         onClose={() => setIsInvoiceModalOpen(false)} 
+      />
+
+      <ExchangeRateModal 
+        isOpen={isExchangeRateModalOpen} 
+        onClose={() => setIsExchangeRateModalOpen(false)} 
       />
     </div>
   );

@@ -1,18 +1,22 @@
 import { Button } from "@/components/ui/button";
-import { Bell, Plus } from "lucide-react";
+import { Bell, Plus, TrendingUp } from "lucide-react";
 
 interface HeaderProps {
   title: string;
   subtitle?: string;
   onPaymentClick?: () => void;
   showPaymentButton?: boolean;
+  onExchangeRateClick?: () => void;
+  showExchangeRateButton?: boolean;
 }
 
 export default function Header({ 
   title, 
   subtitle, 
   onPaymentClick, 
-  showPaymentButton = true 
+  showPaymentButton = true,
+  onExchangeRateClick,
+  showExchangeRateButton = false 
 }: HeaderProps) {
   return (
     <header className="bg-white border-b border-gray-200 px-6 py-4">
@@ -24,6 +28,16 @@ export default function Header({
           )}
         </div>
         <div className="flex items-center space-x-4">
+          {showExchangeRateButton && onExchangeRateClick && (
+            <Button 
+              onClick={onExchangeRateClick} 
+              variant="outline"
+              className="border-primary text-primary hover:bg-primary hover:text-white"
+            >
+              <TrendingUp className="w-4 h-4 mr-2" />
+              Exchange Rates
+            </Button>
+          )}
           {showPaymentButton && onPaymentClick && (
             <Button onClick={onPaymentClick} className="bg-primary hover:bg-primary/90">
               <Plus className="w-4 h-4 mr-2" />
