@@ -5,7 +5,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useQuery } from "@tanstack/react-query";
-import { format } from "date-fns";
+import { format as formatDate } from "date-fns";
 import { Building2, CreditCard, Users, Calculator, ArrowRight, Download, FileText, Table } from "lucide-react";
 import { exportToExcel, exportToPDF } from "@/lib/export-utils";
 
@@ -56,6 +56,87 @@ export default function PaymentSummaryModal({ isOpen, onClose, payment }: Paymen
     return (students as any[]).find(s => s.id === studentId)?.name || `Student ${studentId}`;
   };
 
+  const handleExport = (exportFormat: 'pdf' | 'excel') => {
+    // Prepare comprehensive payment summary data
+    const paymentData = {
+      id: payment.id,
+      paymentDate: formatDate(new Date(payment.paymentDate), 'PPP'),
+      university: university?.name || 'Unknown University',
+      bank: bank?.name || 'Unknown Bank',
+      totalAmountGBP: `£${payment.totalAmountGBP}`,
+      totalAmountPKR: `PKR ${parseFloat(payment.totalAmountPKR).toLocaleString()}`,
+      exchangeRate: `1 GBP = ${payment.exchangeRate} PKR`,
+      taxPercentage: `${payment.taxPercentage}%`,
+      taxAmountPKR: `PKR ${parseFloat(payment.taxAmountPKR).toLocaleString()}`,
+      netAmountPKR: `PKR ${parseFloat(payment.netAmountPKR).toLocaleString()}`,
+      remarks: payment.remarks || 'N/A',
+      createdAt: formatDate(new Date(payment.createdAt), 'PPp')
+    };
+
+    // Student commissions data
+    const studentCommissionsData = (studentCommissions as any[]).map((commission) => ({
+      studentName: getStudentName(commission.studentId),
+      intake: commission.intake || 'N/A',
+      amountGBP: `£${commission.amountGBP}`,
+      amountPKR: `PKR ${parseFloat(commission.amountPKR).toLocaleString()}`
+    }));
+
+    // Ledger entries data
+    const ledgerData = relatedLedgerEntries.map((entry) => ({
+      entityType: entry.entityType,
+      entityName: entry.entityType === 'university' ? university?.name : 
+                  entry.entityType === 'bank' ? bank?.name :
+                  entry.entityType === 'student' ? getStudentName(entry.entityId) : 'Unknown',
+      type: entry.type,
+      amountPKR: `PKR ${parseFloat(entry.amountPKR || "0").toLocaleString()}`,
+      description: entry.description,
+      date: formatDate(new Date(entry.createdAt), 'PPp')
+    }));
+
+    const fileName = `payment-summary-${payment.id}-${formatDate(new Date(), 'yyyy-MM-dd')}`;
+    const title = `Payment Summary - ${university?.name || 'Unknown'} - ${formatDate(new Date(payment.paymentDate), 'PPP')}`;
+
+    if (exportFormat === 'excel') {
+      // Create Excel workbook with multiple sheets
+      const workbookData = [
+        {
+          sheetName: 'Payment Details',
+          data: [paymentData]
+        },
+        {
+          sheetName: 'Student Commissions',
+          data: studentCommissionsData
+        },
+        {
+          sheetName: 'Ledger Entries',
+          data: ledgerData
+        }
+      ];
+
+      // For Excel, we'll create a comprehensive single sheet for now
+      const combinedData = [
+        { section: 'PAYMENT DETAILS', ...paymentData },
+        { section: '', '': '' }, // Empty row
+        { section: 'STUDENT COMMISSIONS', '': '' },
+        ...studentCommissionsData.map(item => ({ section: 'Student Commission', ...item })),
+        { section: '', '': '' }, // Empty row
+        { section: 'LEDGER ENTRIES', '': '' },
+        ...ledgerData.map(item => ({ section: 'Ledger Entry', ...item }))
+      ];
+
+      exportToExcel(combinedData, fileName);
+    } else if (exportFormat === 'pdf') {
+      // Create PDF with structured data
+      const pdfData = [
+        { section: 'Payment Details', ...paymentData },
+        ...studentCommissionsData.map(item => ({ section: 'Student Commission', ...item })),
+        ...ledgerData.map(item => ({ section: 'Ledger Entry', ...item }))
+      ];
+
+      exportToPDF(pdfData, fileName, title);
+    }
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
@@ -85,7 +166,7 @@ export default function PaymentSummaryModal({ isOpen, onClose, payment }: Paymen
                   </div>
                   <div>
                     <label className="text-sm font-medium text-gray-500">Payment Date</label>
-                    <p className="font-medium">{format(new Date(payment.paymentDate), 'PPP')}</p>
+                    <p className="font-medium">{formatDate(new Date(payment.paymentDate), 'PPP')}</p>
                   </div>
                 </div>
                 
@@ -196,7 +277,7 @@ export default function PaymentSummaryModal({ isOpen, onClose, payment }: Paymen
                         </div>
                         <div className="text-right">
                           <p className="font-bold text-red-600">-PKR {parseFloat(entry.amountPKR || "0").toLocaleString()}</p>
-                          <p className="text-xs text-gray-500">{format(new Date(entry.createdAt), 'PPp')}</p>
+                          <p className="text-xs text-gray-500">{formatDate(new Date(entry.createdAt), 'PPp')}</p>
                         </div>
                       </div>
                     ))}
@@ -220,7 +301,7 @@ export default function PaymentSummaryModal({ isOpen, onClose, payment }: Paymen
                           </div>
                           <div className="text-right">
                             <p className="font-bold text-green-600">+PKR {parseFloat(entry.amountPKR || "0").toLocaleString()}</p>
-                            <p className="text-xs text-gray-500">{format(new Date(entry.createdAt), 'PPp')}</p>
+                            <p className="text-xs text-gray-500">{formatDate(new Date(entry.createdAt), 'PPp')}</p>
                           </div>
                         </div>
                       ))}
