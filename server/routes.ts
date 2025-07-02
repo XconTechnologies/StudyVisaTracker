@@ -262,6 +262,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Student Commissions
+  app.get("/api/student-commissions/:paymentId", async (req, res) => {
+    try {
+      const paymentId = parseInt(req.params.paymentId);
+      const commissions = await storage.getStudentCommissions(paymentId);
+      res.json(commissions);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch student commissions" });
+    }
+  });
+
   // Ledger entries
   app.get("/api/ledger", async (req, res) => {
     try {

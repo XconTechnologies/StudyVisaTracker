@@ -4,6 +4,7 @@ import LedgerAdjustmentInfo from "@/components/ledger-adjustment-info";
 import Sidebar from "@/components/layout/sidebar";
 import Header from "@/components/layout/header";
 import PaymentModal from "@/components/modals/payment-modal";
+import PaymentSummaryModal from "@/components/modals/payment-summary-modal";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,8 @@ import { Plus, Search, Filter, FileText } from "lucide-react";
 
 export default function CommissionPayments() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false);
+  const [selectedPayment, setSelectedPayment] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [universityFilter, setUniversityFilter] = useState("all");
 
@@ -191,7 +194,14 @@ export default function CommissionPayments() {
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                               <div className="flex items-center space-x-2">
-                                <Button variant="ghost" size="sm">
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedPayment(payment);
+                                    setIsSummaryModalOpen(true);
+                                  }}
+                                >
                                   <FileText className="w-4 h-4 mr-1" />
                                   Summary
                                 </Button>
@@ -212,6 +222,15 @@ export default function CommissionPayments() {
       <PaymentModal 
         isOpen={isPaymentModalOpen} 
         onClose={() => setIsPaymentModalOpen(false)} 
+      />
+      
+      <PaymentSummaryModal
+        isOpen={isSummaryModalOpen}
+        onClose={() => {
+          setIsSummaryModalOpen(false);
+          setSelectedPayment(null);
+        }}
+        payment={selectedPayment}
       />
     </div>
   );
