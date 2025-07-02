@@ -69,6 +69,11 @@ export interface IStorage {
   getStudentCommissions(paymentId: number): Promise<StudentCommission[]>;
   createStudentCommission(commission: InsertStudentCommission): Promise<StudentCommission>;
 
+  // Exchange Rates
+  getCurrentExchangeRate(fromCurrency?: string, toCurrency?: string): Promise<ExchangeRate | undefined>;
+  getExchangeRates(): Promise<ExchangeRate[]>;
+  createExchangeRate(rate: InsertExchangeRate): Promise<ExchangeRate>;
+
   // Ledger Entries
   createLedgerEntry(entry: InsertLedgerEntry): Promise<LedgerEntry>;
   getLedgerEntries(entityType?: string, entityId?: number): Promise<LedgerEntry[]>;
@@ -331,6 +336,43 @@ export class DatabaseStorage implements IStorage {
       activeStudents: studentsResult.count,
       unpaidInvoicesCount: unpaidResult.count,
     };
+  }
+
+  async getCurrentExchangeRate(fromCurrency = 'GBP', toCurrency = 'PKR'): Promise<ExchangeRate | undefined> {
+    const [rate] = await db.select()
+      .from(exchangeRates)
+      .where(and(
+        eq(exchangeRates.fromCurrency, fromCurrency),
+        eq(exchangeRates.toCurrency, toCurrency),
+        eq(exchangeRates.isActive, true)
+      ))
+      .orderBy(desc(exchangeRates.effectiveDate))
+      .limit(1);
+    
+    return rate || undefined;
+  }
+
+  async getExchangeRates(): Promise<ExchangeRate[]> {
+    return await db.select()
+      .from(exchangeRates)
+      .orderBy(desc(exchangeRates.createdAt));
+  }
+
+  async createExchangeRate(insertRate: InsertExchangeRate): Promise<ExchangeRate> {
+    // Deactivate existing rates for the same currency pair
+    await db.update(exchangeRates)
+      .set({ isActive: false })
+      .where(and(
+        eq(exchangeRates.fromCurrency, insertRate.fromCurrency),
+        eq(exchangeRates.toCurrency, insertRate.toCurrency)
+      ));
+
+    // Create new active rate
+    const [rate] = await db.insert(exchangeRates)
+      .values({ ...insertRate, isActive: true })
+      .returning();
+    
+    return rate;
   }
 }
 

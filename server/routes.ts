@@ -8,7 +8,8 @@ import {
   insertLedgerEntrySchema,
   insertBranchSchema,
   insertVendorSchema,
-  insertHeadOfficeSchema
+  insertHeadOfficeSchema,
+  insertExchangeRateSchema
 } from "@shared/schema";
 import { z } from "zod";
 
@@ -298,6 +299,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(entries);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch ledger entries" });
+    }
+  });
+
+  // Exchange Rates
+  app.get("/api/exchange-rates", async (req, res) => {
+    try {
+      const rates = await storage.getExchangeRates();
+      res.json(rates);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch exchange rates" });
+    }
+  });
+
+  app.get("/api/exchange-rates/current", async (req, res) => {
+    try {
+      const { from, to } = req.query;
+      const rate = await storage.getCurrentExchangeRate(from as string, to as string);
+      res.json(rate);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch current exchange rate" });
+    }
+  });
+
+  app.post("/api/exchange-rates", async (req, res) => {
+    try {
+      const validatedData = insertExchangeRateSchema.parse(req.body);
+      const rate = await storage.createExchangeRate(validatedData);
+      res.status(201).json(rate);
+    } catch (error) {
+      console.error('Exchange rate creation error:', error);
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create exchange rate" });
+      }
     }
   });
 
