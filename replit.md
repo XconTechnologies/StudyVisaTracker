@@ -143,6 +143,38 @@ The system now supports comprehensive entity management and financial tracking a
 - Balance tracking per entity type
 - Transaction history and patterns
 
+## Advanced Reporting & Analytics
+
+The system now includes comprehensive reporting capabilities with interactive charts and analytics:
+
+### Chart Types & Visualizations
+- **Area Charts**: Monthly revenue trends with GBP/PKR breakdown
+- **Bar Charts**: Payment volume analysis and university performance
+- **Pie Charts**: Invoice status distribution and bank usage analysis
+- **Line Charts**: Exchange rate trends over time
+- **Horizontal Bar Charts**: University performance rankings
+
+### Analytics Features
+- **Overview Dashboard**: Key performance indicators with trend analysis
+- **Monthly Trends**: Revenue patterns and seasonal analysis
+- **University Analysis**: Performance rankings and detailed statistics
+- **Bank Analysis**: Usage patterns and market share breakdown
+- **Invoice Analytics**: Status distribution and value analysis
+- **Exchange Rate Tracking**: Historical trends and volatility analysis
+
+### Interactive Features
+- **Multi-tab Interface**: Organized by analysis type (Overview, Trends, Universities, Banks, Invoices)
+- **Real-time Data**: Live updates from database with responsive charts
+- **Export Capabilities**: PDF and Excel export for all report types
+- **Performance Metrics**: Detailed KPIs with percentage calculations
+- **Color-coded Charts**: Professional color schemes for better data visualization
+
+### Technical Implementation
+- **Recharts Library**: Professional charting with responsive design
+- **useMemo Hook**: Optimized calculations for large datasets
+- **Real-time Analytics**: Live data processing and chart updates
+- **Mobile Responsive**: Charts adapt to different screen sizes
+
 ## Changelog
 
 Changelog:
@@ -150,6 +182,7 @@ Changelog:
 - July 02, 2025. Enhanced entity mapping system with branches, vendors, head office
 - July 02, 2025. Comprehensive ledger system with multi-entity double-entry bookkeeping
 - July 02, 2025. Added Entity Mapping dashboard for relationship visualization
+- July 02, 2025. Implemented advanced reporting with interactive charts and analytics using Recharts
 
 ## User Preferences
 
