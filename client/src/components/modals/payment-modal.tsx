@@ -101,6 +101,8 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       });
       queryClient.invalidateQueries({ queryKey: ["/api/commission-payments"] });
       queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/ledger-entries"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/student-commissions"] });
       onClose();
       form.reset();
       setStudentMappings([]);
