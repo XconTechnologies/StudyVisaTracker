@@ -67,6 +67,9 @@ export default function CommissionPayments() {
         />
 
         <div className="p-6">
+          {/* Ledger Adjustment Information */}
+          <LedgerAdjustmentInfo />
+          
           {/* Controls */}
           <div className="flex items-center justify-between mb-6">
             <div className="flex items-center space-x-4">
