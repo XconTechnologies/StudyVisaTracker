@@ -325,7 +325,7 @@ export default function PaymentSummaryModal({ isOpen, onClose, payment }: Paymen
                         </div>
                         <div className="text-right">
                           <p className="font-bold text-blue-600">+PKR {parseFloat(entry.amountPKR || "0").toLocaleString()}</p>
-                          <p className="text-xs text-gray-500">{format(new Date(entry.createdAt), 'PPp')}</p>
+                          <p className="text-xs text-gray-500">{formatDate(new Date(entry.createdAt), 'PPp')}</p>
                         </div>
                       </div>
                     ))}
@@ -347,7 +347,7 @@ export default function PaymentSummaryModal({ isOpen, onClose, payment }: Paymen
           {/* Actions */}
           <div className="flex justify-between items-center">
             <div className="text-sm text-gray-500">
-              Payment ID: {payment.id} • Created: {format(new Date(payment.createdAt), 'PPp')}
+              Payment ID: {payment.id} • Created: {formatDate(new Date(payment.createdAt), 'PPp')}
             </div>
             <div className="flex gap-2">
               <DropdownMenu>
