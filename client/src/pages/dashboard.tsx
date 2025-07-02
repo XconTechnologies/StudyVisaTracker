@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { useLocation } from "wouter";
 import Sidebar from "@/components/layout/sidebar";
 import Header from "@/components/layout/header";
 import PaymentModal from "@/components/modals/payment-modal";
@@ -27,6 +28,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { exportDashboardStats } from "@/lib/export-utils";
 
 export default function Dashboard() {
+  const [, setLocation] = useLocation();
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
   const [isExchangeRateModalOpen, setIsExchangeRateModalOpen] = useState(false);
@@ -112,6 +114,7 @@ export default function Dashboard() {
                     variant="ghost" 
                     size="sm" 
                     className="ml-3 text-red-800 hover:text-red-900"
+                    onClick={() => setLocation('/invoices')}
                   >
                     View Details
                   </Button>
