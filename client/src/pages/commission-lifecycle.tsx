@@ -284,29 +284,153 @@ export default function CommissionLifecycle() {
 
             {/* Overview Tab */}
             <TabsContent value="overview" className="space-y-6">
+              {/* Master Timeline Graph */}
               <Card>
                 <CardHeader>
-                  <CardTitle>Commission Lifecycle Stages</CardTitle>
+                  <CardTitle>Commission Pipeline Overview</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    {/* Pipeline Stages */}
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-4">Lifecycle Stages</h4>
+                      <div className="space-y-4">
+                        {LIFECYCLE_STAGES.map((stage, index) => {
+                          // Count invoices at each stage
+                          const invoicesAtStage = invoices.filter((inv: any) => {
+                            if (index === 0) return inv.status === 'pending';
+                            if (index === 1) return inv.status === 'pending' && inv.invoiceDate;
+                            if (index === 2) return inv.status === 'partially_paid';
+                            if (index === 3) return inv.status === 'paid';
+                            return inv.status === 'paid' && payments.some((p: any) => p.universityId === inv.universityId);
+                          }).length;
+                          
+                          const percentage = invoices.length > 0 ? (invoicesAtStage / invoices.length) * 100 : 0;
+                          
+                          return (
+                            <div key={stage.key} className="relative">
+                              <div className="flex items-center space-x-4 p-4 border rounded-lg hover:bg-gray-50 transition-colors">
+                                <div className={`flex items-center justify-center w-10 h-10 rounded-full font-semibold ${
+                                  invoicesAtStage > 0 
+                                    ? 'bg-blue-100 text-blue-600' 
+                                    : 'bg-gray-100 text-gray-400'
+                                }`}>
+                                  {index + 1}
+                                </div>
+                                <div className="flex-1">
+                                  <div className="flex items-center justify-between mb-1">
+                                    <h4 className="font-medium text-gray-900">{stage.label}</h4>
+                                    <div className="flex items-center space-x-2">
+                                      <span className="text-sm font-semibold text-gray-700">{invoicesAtStage}</span>
+                                      <span className="text-xs text-gray-500">({Math.round(percentage)}%)</span>
+                                    </div>
+                                  </div>
+                                  <p className="text-sm text-gray-500 mb-2">{stage.description}</p>
+                                  <div className="w-full bg-gray-200 rounded-full h-2">
+                                    <div 
+                                      className="bg-blue-500 h-2 rounded-full transition-all duration-500"
+                                      style={{ width: `${percentage}%` }}
+                                    />
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Visual Flow Chart */}
+                    <div>
+                      <h4 className="font-semibold text-gray-900 mb-4">Process Flow</h4>
+                      <div className="relative bg-gradient-to-br from-blue-50 to-green-50 rounded-lg p-6">
+                        <div className="space-y-6">
+                          {LIFECYCLE_STAGES.map((stage, index) => (
+                            <div key={stage.key} className="flex items-center">
+                              <div className="flex items-center justify-center w-12 h-12 bg-white border-2 border-blue-200 rounded-full shadow-sm">
+                                <div className="w-6 h-6 bg-blue-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
+                                  {index + 1}
+                                </div>
+                              </div>
+                              <div className="ml-4 flex-1">
+                                <div className="text-sm font-medium text-gray-800">{stage.label}</div>
+                                <div className="text-xs text-gray-600">{stage.description}</div>
+                              </div>
+                              {index < LIFECYCLE_STAGES.length - 1 && (
+                                <div className="ml-4">
+                                  <ArrowRight className="w-5 h-5 text-blue-400" />
+                                </div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Active Commission Timelines */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Active Commission Timelines</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <div className="space-y-4">
-                    {LIFECYCLE_STAGES.map((stage, index) => (
-                      <div key={stage.key} className="flex items-center space-x-4 p-4 border rounded-lg">
-                        <div className="flex items-center justify-center w-8 h-8 bg-blue-100 text-blue-600 rounded-full font-semibold">
-                          {index + 1}
+                    {invoices.slice(0, 5).map((invoice: any) => {
+                      const university = universities.find((u: any) => u.id === invoice.universityId);
+                      let completedStages = 0;
+                      if (invoice.status === 'paid') completedStages = 3;
+                      else if (invoice.status === 'partially_paid') completedStages = 2;
+                      else if (invoice.status === 'pending' && invoice.invoiceDate) completedStages = 1;
+                      
+                      const completionPercentage = (completedStages / LIFECYCLE_STAGES.length) * 100;
+                      
+                      return (
+                        <div key={invoice.id} className="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg">
+                          <div className="flex-shrink-0">
+                            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
+                              <FileText className="w-6 h-6 text-blue-600" />
+                            </div>
+                          </div>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between mb-2">
+                              <div>
+                                <h4 className="text-sm font-medium text-gray-900 truncate">
+                                  {invoice.invoiceNumber || `Invoice #${invoice.id}`}
+                                </h4>
+                                <p className="text-sm text-gray-500">{university?.name}</p>
+                              </div>
+                              <div className="text-right">
+                                <div className="text-sm font-semibold text-gray-900">
+                                  {formatCurrency(invoice.amountGBP || 0, "GBP")}
+                                </div>
+                                <div className="text-xs text-gray-500">{Math.round(completionPercentage)}% complete</div>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <div className="flex-1 bg-gray-200 rounded-full h-2">
+                                <div 
+                                  className="bg-gradient-to-r from-blue-500 to-green-500 h-2 rounded-full transition-all duration-500"
+                                  style={{ width: `${completionPercentage}%` }}
+                                />
+                              </div>
+                              <div className="flex space-x-1">
+                                {LIFECYCLE_STAGES.map((_, index) => (
+                                  <div
+                                    key={index}
+                                    className={`w-2 h-2 rounded-full ${
+                                      index < completedStages ? 'bg-green-500' : 
+                                      index === completedStages ? 'bg-blue-500' : 'bg-gray-300'
+                                    }`}
+                                  />
+                                ))}
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                        <div className="flex-1">
-                          <h4 className="font-medium text-gray-900">{stage.label}</h4>
-                          <p className="text-sm text-gray-500">{stage.description}</p>
-                        </div>
-                        <div className="flex items-center">
-                          <CheckCircle className="w-5 h-5 text-green-500" />
-                        </div>
-                        {index < LIFECYCLE_STAGES.length - 1 && (
-                          <ArrowRight className="w-4 h-4 text-gray-400" />
-                        )}
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </CardContent>
               </Card>
@@ -505,72 +629,181 @@ export default function CommissionLifecycle() {
             <TabsContent value="timeline" className="space-y-6">
               <Card>
                 <CardHeader>
-                  <CardTitle>Commission Lifecycle Timeline</CardTitle>
+                  <CardTitle>Commission Lifecycle Timeline Graph</CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <div className="space-y-6">
+                  <div className="space-y-8">
                     {invoices.map((invoice: any) => {
                       const university = universities.find((u: any) => u.id === invoice.universityId);
                       const relatedPayments = payments.filter((p: any) => p.universityId === invoice.universityId);
                       
+                      // Calculate completion percentage
+                      let completedStages = 0;
+                      if (invoice.status === 'paid') completedStages = 3;
+                      else if (invoice.status === 'partially_paid') completedStages = 2;
+                      else if (invoice.status === 'pending' && invoice.invoiceDate) completedStages = 1;
+                      
+                      const completionPercentage = (completedStages / LIFECYCLE_STAGES.length) * 100;
+                      
                       return (
-                        <div key={invoice.id} className="border rounded-lg p-6">
-                          <div className="flex items-center justify-between mb-4">
+                        <div key={invoice.id} className="bg-white border rounded-xl p-6 shadow-sm">
+                          {/* Header */}
+                          <div className="flex items-center justify-between mb-6">
                             <div>
-                              <h3 className="text-lg font-semibold text-gray-900">
+                              <h3 className="text-xl font-semibold text-gray-900">
                                 {invoice.invoiceNumber || `Invoice #${invoice.id}`}
                               </h3>
-                              <p className="text-sm text-gray-500">
+                              <p className="text-sm text-gray-500 mt-1">
                                 {university?.name} • {formatCurrency(invoice.amountGBP || 0, "GBP")}
                               </p>
                             </div>
-                            <div className="flex items-center space-x-2">
+                            <div className="flex items-center space-x-3">
+                              <div className="text-right">
+                                <div className="text-sm font-medium text-gray-700">Progress</div>
+                                <div className="text-lg font-bold text-blue-600">{Math.round(completionPercentage)}%</div>
+                              </div>
                               {getInvoiceStatusBadge(invoice.status)}
-                              {getStatusBadge(invoice.paymentStatus || 'awaiting')}
                             </div>
                           </div>
-                          
-                          <div className="flex items-center space-x-8">
-                            {LIFECYCLE_STAGES.map((stage, index) => {
-                              const isCompleted = invoice.status === 'paid' && index <= 2;
-                              const isCurrent = !isCompleted && index === 0;
-                              
-                              return (
-                                <div key={stage.key} className="flex items-center">
-                                  <div className={`flex items-center justify-center w-8 h-8 rounded-full ${
-                                    isCompleted ? 'bg-green-100 text-green-600' : 
-                                    isCurrent ? 'bg-blue-100 text-blue-600' : 
-                                    'bg-gray-100 text-gray-400'
-                                  }`}>
-                                    {isCompleted ? (
-                                      <CheckCircle className="w-5 h-5" />
-                                    ) : (
-                                      <span className="text-sm font-semibold">{index + 1}</span>
-                                    )}
-                                  </div>
-                                  {index < LIFECYCLE_STAGES.length - 1 && (
-                                    <div className={`w-16 h-1 ml-2 ${
-                                      isCompleted ? 'bg-green-200' : 'bg-gray-200'
-                                    }`} />
-                                  )}
-                                </div>
-                              );
-                            })}
+
+                          {/* Progress Bar */}
+                          <div className="mb-6">
+                            <div className="flex justify-between text-xs text-gray-500 mb-2">
+                              <span>Commission Journey</span>
+                              <span>{completedStages} of {LIFECYCLE_STAGES.length} stages completed</span>
+                            </div>
+                            <div className="w-full bg-gray-200 rounded-full h-2">
+                              <div 
+                                className="bg-gradient-to-r from-blue-500 to-green-500 h-2 rounded-full transition-all duration-500"
+                                style={{ width: `${completionPercentage}%` }}
+                              />
+                            </div>
                           </div>
-                          
-                          {relatedPayments.length > 0 && (
-                            <div className="mt-4 pt-4 border-t">
-                              <h4 className="text-sm font-medium text-gray-700 mb-2">Related Payments:</h4>
-                              <div className="flex flex-wrap gap-2">
-                                {relatedPayments.map((payment: any) => (
-                                  <div key={payment.id} className="flex items-center space-x-2 bg-gray-50 px-3 py-1 rounded">
-                                    <span className="text-sm">#{payment.id}</span>
-                                    {getPaymentStatusBadge(payment.status || 'pending')}
+
+                          {/* Timeline Graph */}
+                          <div className="relative">
+                            {/* Vertical Timeline Line */}
+                            <div className="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200"></div>
+                            
+                            <div className="space-y-6">
+                              {LIFECYCLE_STAGES.map((stage, index) => {
+                                const isCompleted = index < completedStages;
+                                const isCurrent = index === completedStages;
+                                const isPending = index > completedStages;
+                                
+                                // Mock dates for demonstration
+                                const stageDate = new Date();
+                                stageDate.setDate(stageDate.getDate() + (index * 7) - 30);
+                                
+                                return (
+                                  <div key={stage.key} className="relative flex items-start">
+                                    {/* Timeline Node */}
+                                    <div className={`relative z-10 flex items-center justify-center w-12 h-12 rounded-full border-4 ${
+                                      isCompleted 
+                                        ? 'bg-green-500 border-green-500 text-white' 
+                                        : isCurrent 
+                                        ? 'bg-blue-500 border-blue-500 text-white animate-pulse' 
+                                        : 'bg-white border-gray-300 text-gray-400'
+                                    }`}>
+                                      {isCompleted ? (
+                                        <CheckCircle className="w-6 h-6" />
+                                      ) : isCurrent ? (
+                                        <Clock className="w-6 h-6" />
+                                      ) : (
+                                        <span className="text-sm font-semibold">{index + 1}</span>
+                                      )}
+                                    </div>
+
+                                    {/* Content */}
+                                    <div className="ml-6 flex-1">
+                                      <div className={`rounded-lg p-4 ${
+                                        isCompleted 
+                                          ? 'bg-green-50 border border-green-200' 
+                                          : isCurrent 
+                                          ? 'bg-blue-50 border border-blue-200' 
+                                          : 'bg-gray-50 border border-gray-200'
+                                      }`}>
+                                        <div className="flex items-center justify-between mb-2">
+                                          <h4 className={`font-semibold ${
+                                            isCompleted ? 'text-green-800' : isCurrent ? 'text-blue-800' : 'text-gray-600'
+                                          }`}>
+                                            {stage.label}
+                                          </h4>
+                                          <div className="flex items-center space-x-2">
+                                            {isCompleted && (
+                                              <span className="text-xs text-green-600 bg-green-100 px-2 py-1 rounded">
+                                                Completed
+                                              </span>
+                                            )}
+                                            {isCurrent && (
+                                              <span className="text-xs text-blue-600 bg-blue-100 px-2 py-1 rounded">
+                                                In Progress
+                                              </span>
+                                            )}
+                                            <span className="text-xs text-gray-500">
+                                              {formatDate(stageDate.toISOString())}
+                                            </span>
+                                          </div>
+                                        </div>
+                                        <p className={`text-sm ${
+                                          isCompleted ? 'text-green-700' : isCurrent ? 'text-blue-700' : 'text-gray-500'
+                                        }`}>
+                                          {stage.description}
+                                        </p>
+                                        
+                                        {/* Additional info for specific stages */}
+                                        {stage.key === 'payment_received' && relatedPayments.length > 0 && (
+                                          <div className="mt-3 pt-3 border-t border-gray-200">
+                                            <div className="text-xs text-gray-600 mb-2">Related Payments:</div>
+                                            <div className="flex flex-wrap gap-2">
+                                              {relatedPayments.map((payment: any) => (
+                                                <div key={payment.id} className="flex items-center space-x-1 bg-white px-2 py-1 rounded text-xs">
+                                                  <span>#{payment.id}</span>
+                                                  <span className="text-green-600">
+                                                    {formatCurrency(payment.totalAmountGBP || 0, "GBP")}
+                                                  </span>
+                                                </div>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        )}
+                                      </div>
+                                    </div>
                                   </div>
-                                ))}
+                                );
+                              })}
+                            </div>
+                          </div>
+
+                          {/* Summary Stats */}
+                          <div className="mt-6 pt-6 border-t border-gray-200">
+                            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                              <div className="text-center">
+                                <div className="text-lg font-semibold text-gray-900">
+                                  {formatCurrency(invoice.amountGBP || 0, "GBP")}
+                                </div>
+                                <div className="text-xs text-gray-500">Invoice Amount</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-lg font-semibold text-gray-900">
+                                  {Math.round(completionPercentage)}%
+                                </div>
+                                <div className="text-xs text-gray-500">Completed</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-lg font-semibold text-gray-900">
+                                  {relatedPayments.length}
+                                </div>
+                                <div className="text-xs text-gray-500">Payments</div>
+                              </div>
+                              <div className="text-center">
+                                <div className="text-lg font-semibold text-gray-900">
+                                  {LIFECYCLE_STAGES.length - completedStages}
+                                </div>
+                                <div className="text-xs text-gray-500">Remaining</div>
                               </div>
                             </div>
-                          )}
+                          </div>
                         </div>
                       );
                     })}
