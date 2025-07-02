@@ -12,13 +12,15 @@ import {
   Building2,
   Landmark,
   UserCog,
-  LogOut
+  LogOut,
+  Activity
 } from "lucide-react";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: Home },
   { name: "Invoice Management", href: "/invoices", icon: FileText },
   { name: "Commission Payments", href: "/commission-payments", icon: CreditCard },
+  { name: "Commission Lifecycle", href: "/commission-lifecycle", icon: Activity },
   { name: "Entity Mapping", href: "/entity-mapping", icon: Users },
   { name: "Reports & Analytics", href: "/reports", icon: TrendingUp },
   { name: "Ledger", href: "/ledger", icon: BookOpen },
