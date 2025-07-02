@@ -42,6 +42,15 @@ export default function Dashboard() {
     queryKey: ["/api/universities"],
   });
 
+  const { data: currentExchangeRate } = useQuery({
+    queryKey: ['/api/exchange-rates/current'],
+    queryFn: async () => {
+      const response = await fetch('/api/exchange-rates/current?from=GBP&to=PKR');
+      if (!response.ok) throw new Error('Failed to fetch current rate');
+      return response.json();
+    },
+  });
+
   // Get recent invoices (first 5)
   const recentInvoices = invoices.slice(0, 5);
 
@@ -329,14 +338,16 @@ export default function Dashboard() {
                 <CardContent className="p-6">
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Current Exchange Rate</h3>
                   <div className="text-center">
-                    <div className="text-3xl font-bold text-gray-900">₨396.50</div>
+                    <div className="text-3xl font-bold text-gray-900">
+                      ₨{currentExchangeRate?.rate ? parseFloat(currentExchangeRate.rate).toFixed(2) : '356.75'}
+                    </div>
                     <div className="text-sm text-gray-500">per 1 GBP</div>
-                    <div className="mt-2 text-xs text-green-600 flex items-center justify-center">
+                    <div className="mt-2 text-xs text-blue-600 flex items-center justify-center">
                       <TrendingUp size={12} className="mr-1" />
-                      +0.5% from yesterday
+                      {currentExchangeRate?.isActive ? 'Active Rate' : 'No Active Rate'}
                     </div>
                     <div className="mt-4 text-xs text-gray-500">
-                      Last updated: {new Date().toLocaleString()}
+                      Last updated: {currentExchangeRate?.createdAt ? new Date(currentExchangeRate.createdAt).toLocaleString() : 'Not available'}
                     </div>
                   </div>
                 </CardContent>
