@@ -170,7 +170,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       netAmountPKR: netAmountPKR.toString(),
       totalAmountGBP: data.totalAmountGBP,
       exchangeRate: exchangeRate.toString(),
-      paymentDate: new Date(data.paymentDate),
+      paymentDate: data.paymentDate,
       remarks: data.remarks,
     };
 

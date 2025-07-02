@@ -175,11 +175,15 @@ export const insertInvoiceSchema = createInsertSchema(invoices).omit({
   id: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  invoiceDate: z.string().transform((str) => new Date(str)),
 });
 
 export const insertCommissionPaymentSchema = createInsertSchema(commissionPayments).omit({
   id: true,
   createdAt: true,
+}).extend({
+  paymentDate: z.coerce.date(),
 });
 
 export const insertStudentCommissionSchema = createInsertSchema(studentCommissions).omit({
