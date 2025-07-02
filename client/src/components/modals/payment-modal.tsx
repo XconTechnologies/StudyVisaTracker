@@ -20,6 +20,7 @@ const paymentSchema = z.object({
   totalAmountPKR: z.string().min(1, "Total amount is required"),
   taxPercentage: z.string().min(1, "Tax percentage is required"),
   totalAmountGBP: z.string().min(1, "GBP amount is required"),
+  exchangeRate: z.string().min(1, "Exchange rate is required"),
   bankId: z.string().min(1, "Bank is required"),
   paymentDate: z.string().min(1, "Payment date is required"),
   remarks: z.string().optional(),
@@ -50,6 +51,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       totalAmountPKR: "",
       taxPercentage: "1.00",
       totalAmountGBP: "",
+      exchangeRate: "",
       bankId: "",
       paymentDate: new Date().toISOString().split('T')[0],
       remarks: "",
@@ -82,10 +84,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
     : 0;
   const netAmountPKR = totalAmountPKR ? parseFloat(totalAmountPKR) - taxAmount : 0;
   
-  // Calculate exchange rate from manually entered amounts
-  const exchangeRate = netAmountPKR && totalAmountGBP && parseFloat(totalAmountGBP) > 0
-    ? netAmountPKR / parseFloat(totalAmountGBP)
-    : 0;
+
 
 
 
@@ -179,7 +178,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       taxAmountPKR: taxAmount.toString(),
       netAmountPKR: netAmountPKR.toString(),
       totalAmountGBP: data.totalAmountGBP,
-      exchangeRate: exchangeRate.toString(),
+      exchangeRate: data.exchangeRate,
       paymentDate: data.paymentDate,
       remarks: data.remarks,
     };
@@ -187,7 +186,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
     const studentCommissions = studentMappings.map(mapping => ({
       studentId: parseInt(mapping.studentId),
       amountGBP: mapping.amountGBP,
-      amountPKR: (parseFloat(mapping.amountGBP) * exchangeRate).toString(),
+      amountPKR: (parseFloat(mapping.amountGBP) * parseFloat(data.exchangeRate)).toString(),
       intake: mapping.intake,
     }));
 
@@ -333,23 +332,28 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
                 )}
               />
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-2">
-                  Exchange Rate
-                </label>
-                <div className="relative">
-                  <Input 
-                    type="number" 
-                    value={exchangeRate.toFixed(2)}
-                    className="pr-16 bg-gray-100" 
-                    readOnly 
-                  />
-                  <span className="absolute right-3 top-2.5 text-gray-500 text-sm">PKR/GBP</span>
-                </div>
-                <p className="mt-1 text-xs text-gray-500">
-                  Calculated: Net PKR ÷ GBP Amount
-                </p>
-              </div>
+              <FormField
+                control={form.control}
+                name="exchangeRate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Exchange Rate</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Input 
+                          type="number" 
+                          step="0.01" 
+                          placeholder="300.00" 
+                          className="pr-16"
+                          {...field} 
+                        />
+                        <span className="absolute right-3 top-2.5 text-gray-500 text-sm">PKR/GBP</span>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               <FormField
                 control={form.control}
