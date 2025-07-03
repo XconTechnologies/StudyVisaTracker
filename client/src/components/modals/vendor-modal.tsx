@@ -224,7 +224,7 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
 
   return (
     <Dialog open={isOpen} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="sm:max-w-[700px] max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
             {vendor?.id ? "Edit Vendor" : "Add New Vendor"}
@@ -265,149 +265,186 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
           </div>
         ) : (
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-              <div className="p-3 bg-gray-50 rounded-md">
-                <div className="text-sm text-gray-600">Selected Vendor:</div>
-                <div className="text-lg font-semibold text-gray-900">{vendorName}</div>
-                <Button 
-                  type="button" 
-                  variant="link" 
-                  size="sm" 
-                  onClick={() => setShowFullForm(false)}
-                  className="p-0 h-auto text-blue-600"
-                >
-                  Change vendor
-                </Button>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              {/* Vendor Header Section */}
+              <div className="border-b pb-4">
+                <div className="flex items-center justify-between mb-2">
+                  <h3 className="text-lg font-semibold text-gray-900">Selected Vendor</h3>
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => setShowFullForm(false)}
+                    className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                  >
+                    Change vendor
+                  </Button>
+                </div>
+                <div className="text-2xl font-bold text-blue-600">{vendorName}</div>
               </div>
 
               <input type="hidden" {...form.register('name')} value={vendorName} />
 
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="contactPerson"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Contact Person</FormLabel>
-                      <FormControl>
-                        <Input placeholder="John Doe" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+              {/* Contact Information Section */}
+              <div className="space-y-4">
+                <h4 className="text-base font-medium text-gray-700 border-b pb-2">Contact Information</h4>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="contactPerson"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-medium text-gray-700">Contact Person</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="John Doe" 
+                            {...field} 
+                            className="border-gray-300 focus:border-blue-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
-                <FormField
-                  control={form.control}
-                  name="contactEmail"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Email</FormLabel>
-                      <FormControl>
-                        <Input placeholder="contact@vendor.com" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <FormField
-                  control={form.control}
-                  name="contactPhone"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Phone</FormLabel>
-                      <FormControl>
-                        <Input placeholder="+92 300 1234567" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="taxId"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Tax ID</FormLabel>
-                      <FormControl>
-                        <Input placeholder="TAX123456" {...field} />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-
-              <FormField
-                control={form.control}
-                name="address"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Address</FormLabel>
-                    <FormControl>
-                      <Textarea placeholder="Business address" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <div>
-                <label className="text-sm font-medium">
-                  Universities/Services ({selectedUniversities.length} universities)
-                </label>
-                <div className="mt-2 flex flex-wrap gap-2 max-h-32 overflow-y-auto">
-                  {selectedUniversities.map((university, index) => (
-                    <Badge key={index} variant="secondary" className="text-xs">
-                      {university}
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const newSelected = selectedUniversities.filter(u => u !== university);
-                          setSelectedUniversities(newSelected);
-                          form.setValue('paymentTerms', `Universities: ${newSelected.join(', ')}`);
-                        }}
-                        className="ml-1 hover:text-red-600"
-                      >
-                        <Minus className="h-3 w-3" />
-                      </button>
-                    </Badge>
-                  ))}
+                  <FormField
+                    control={form.control}
+                    name="contactEmail"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-medium text-gray-700">Email</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="contact@vendor.com" 
+                            {...field} 
+                            className="border-gray-300 focus:border-blue-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
 
-                <div className="flex gap-2 mt-2">
-                  <Input
-                    placeholder="Add custom university..."
-                    onKeyPress={(e) => {
-                      if (e.key === 'Enter') {
-                        e.preventDefault();
-                        const value = (e.target as HTMLInputElement).value.trim();
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="contactPhone"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-medium text-gray-700">Phone</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="+92 300 1234567" 
+                            {...field} 
+                            className="border-gray-300 focus:border-blue-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="taxId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-sm font-medium text-gray-700">Tax ID</FormLabel>
+                        <FormControl>
+                          <Input 
+                            placeholder="TAX123456" 
+                            {...field} 
+                            className="border-gray-300 focus:border-blue-500"
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="address"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-sm font-medium text-gray-700">Address</FormLabel>
+                      <FormControl>
+                        <Textarea 
+                          placeholder="Business address" 
+                          {...field} 
+                          className="border-gray-300 focus:border-blue-500 min-h-[80px]"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* Universities Section */}
+              <div className="space-y-4">
+                <div className="flex items-center justify-between border-b pb-2">
+                  <h4 className="text-base font-medium text-gray-700">Universities/Services</h4>
+                  <div className="text-sm text-gray-500">
+                    {selectedUniversities.length} universities
+                  </div>
+                </div>
+
+                <div className="bg-gray-50 rounded-lg p-4">
+                  <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
+                    {selectedUniversities.map((university, index) => (
+                      <Badge key={index} variant="secondary" className="text-xs bg-white border shadow-sm">
+                        {university}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const newSelected = selectedUniversities.filter(u => u !== university);
+                            setSelectedUniversities(newSelected);
+                            form.setValue('paymentTerms', `Universities: ${newSelected.join(', ')}`);
+                          }}
+                          className="ml-2 hover:text-red-600 hover:bg-red-50 rounded-full p-0.5"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </Badge>
+                    ))}
+                  </div>
+
+                  <div className="flex gap-2 mt-4">
+                    <Input
+                      placeholder="Add custom university..."
+                      className="flex-1 border-gray-300 focus:border-blue-500"
+                      onKeyPress={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          const value = (e.target as HTMLInputElement).value.trim();
+                          if (value) {
+                            addUniversity(value);
+                            (e.target as HTMLInputElement).value = '';
+                          }
+                        }
+                      }}
+                    />
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={(e) => {
+                        const input = (e.target as HTMLElement).parentElement?.querySelector('input');
+                        const value = input?.value.trim();
                         if (value) {
                           addUniversity(value);
-                          (e.target as HTMLInputElement).value = '';
+                          if (input) input.value = '';
                         }
-                      }
-                    }}
-                  />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={(e) => {
-                      const input = (e.target as HTMLElement).parentElement?.querySelector('input');
-                      const value = input?.value.trim();
-                      if (value) {
-                        addUniversity(value);
-                        if (input) input.value = '';
-                      }
-                    }}
-                  >
-                    <Plus className="h-4 w-4" />
-                  </Button>
+                      }}
+                      className="border-blue-200 text-blue-600 hover:bg-blue-50"
+                    >
+                      <Plus className="h-4 w-4" />
+                    </Button>
+                  </div>
                 </div>
 
                 <FormField
@@ -419,11 +456,16 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
                 />
               </div>
 
-              <div className="flex justify-end space-x-3 pt-4">
+              {/* Action Buttons */}
+              <div className="flex justify-end space-x-3 pt-6 border-t">
                 <Button type="button" variant="outline" onClick={handleClose}>
                   Cancel
                 </Button>
-                <Button type="submit" disabled={isLoading}>
+                <Button 
+                  type="submit" 
+                  disabled={isLoading}
+                  className="bg-blue-600 hover:bg-blue-700"
+                >
                   {isLoading 
                     ? (vendor?.id ? "Updating..." : "Adding...") 
                     : (vendor?.id ? "Update Vendor" : "Add Vendor")
