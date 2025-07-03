@@ -22,6 +22,12 @@ const branchPaymentSchema = z.object({
   bankId: z.string().min(1, "Bank is required"),
   paymentDate: z.string().min(1, "Payment date is required"),
   remarks: z.string().optional(),
+  studentCommissions: z.array(z.object({
+    studentId: z.number(),
+    amountGBP: z.string(),
+    amountPKR: z.string(),
+    intake: z.string().optional(),
+  })).optional(),
 });
 
 interface BranchPaymentModalProps {
@@ -47,10 +53,23 @@ interface ExchangeRate {
   rate: string;
 }
 
+interface Student {
+  id: number;
+  name: string;
+  university?: string;
+  intake?: string;
+}
+
 export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
+  const [studentCommissions, setStudentCommissions] = useState<{
+    studentId: number;
+    amountGBP: string;
+    amountPKR: string;
+    intake?: string;
+  }[]>([]);
 
   const form = useForm({
     resolver: zodResolver(branchPaymentSchema),
@@ -90,6 +109,11 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
 
   const { data: currentRate } = useQuery<ExchangeRate>({
     queryKey: ["/api/exchange-rates/current"],
+    enabled: isOpen,
+  });
+
+  const { data: students } = useQuery<Student[]>({
+    queryKey: ["/api/students"],
     enabled: isOpen,
   });
 
@@ -139,20 +163,50 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
     setIsLoading(true);
     
     const paymentData = {
-      ...data,
-      branchId: parseInt(data.branchId),
-      bankId: parseInt(data.bankId),
-      paymentDate: new Date(data.paymentDate),
-      totalAmountPKR: data.totalAmountPKR,
-      totalAmountGBP: data.totalAmountGBP,
-      exchangeRate: data.exchangeRate,
-      taxPercentage: data.taxPercentage,
-      netAmountPKR: netAmountPKR,
-      status: "completed",
-      type: "branch_payment",
+      payment: {
+        ...data,
+        branchId: parseInt(data.branchId),
+        bankId: parseInt(data.bankId),
+        paymentDate: new Date(data.paymentDate),
+        totalAmountPKR: data.totalAmountPKR,
+        totalAmountGBP: data.totalAmountGBP,
+        exchangeRate: data.exchangeRate,
+        taxPercentage: data.taxPercentage,
+        netAmountPKR: netAmountPKR,
+        status: "completed",
+        type: "branch_payment",
+      },
+      studentCommissions: studentCommissions,
     };
 
     mutation.mutate(paymentData);
+  };
+
+  // Helper functions for student commissions
+  const addStudentCommission = () => {
+    setStudentCommissions([...studentCommissions, {
+      studentId: 0,
+      amountGBP: "",
+      amountPKR: "",
+      intake: "",
+    }]);
+  };
+
+  const removeStudentCommission = (index: number) => {
+    setStudentCommissions(studentCommissions.filter((_, i) => i !== index));
+  };
+
+  const updateStudentCommission = (index: number, field: string, value: any) => {
+    const updated = [...studentCommissions];
+    updated[index] = { ...updated[index], [field]: value };
+    
+    // Auto-calculate PKR when GBP amount changes
+    if (field === 'amountGBP' && watchedExchangeRate) {
+      const calculatedPKR = (parseFloat(value || '0') * parseFloat(watchedExchangeRate)).toFixed(2);
+      updated[index].amountPKR = calculatedPKR;
+    }
+    
+    setStudentCommissions(updated);
   };
 
   const selectedBranch = branches?.find((branch) => branch.id.toString() === form.watch("branchId"));
@@ -389,6 +443,102 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
                 </div>
               </div>
             )}
+
+            {/* Student Commissions */}
+            <div className="col-span-2 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-lg font-medium text-gray-900 flex items-center gap-2">
+                  <Users className="h-5 w-5" />
+                  Student Commissions
+                </h3>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={addStudentCommission}
+                  className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                >
+                  Add Student
+                </Button>
+              </div>
+
+              {studentCommissions.length === 0 ? (
+                <div className="text-center py-8 text-gray-500 border-2 border-dashed border-gray-200 rounded-lg">
+                  <Users className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                  <p>No students added to this payment</p>
+                  <p className="text-sm">Click "Add Student" to assign commission amounts</p>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {studentCommissions.map((commission, index) => (
+                    <div key={index} className="p-4 border border-gray-200 rounded-lg bg-gray-50">
+                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Student
+                          </label>
+                          <Select
+                            value={commission.studentId.toString()}
+                            onValueChange={(value) => updateStudentCommission(index, 'studentId', parseInt(value))}
+                          >
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select student" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {students?.map((student: any) => (
+                                <SelectItem key={student.id} value={student.id.toString()}>
+                                  {student.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Amount (GBP)
+                          </label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            placeholder="0.00"
+                            value={commission.amountGBP}
+                            onChange={(e) => updateStudentCommission(index, 'amountGBP', e.target.value)}
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            Amount (PKR)
+                          </label>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            placeholder="0.00"
+                            value={commission.amountPKR}
+                            onChange={(e) => updateStudentCommission(index, 'amountPKR', e.target.value)}
+                            disabled
+                            className="bg-gray-100"
+                          />
+                        </div>
+
+                        <div className="flex items-end">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => removeStudentCommission(index)}
+                            className="text-red-600 border-red-200 hover:bg-red-50"
+                          >
+                            Remove
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Remarks */}
             <FormField

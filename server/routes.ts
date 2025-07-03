@@ -386,15 +386,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Branch Payments
   app.post("/api/branch-payments", async (req, res) => {
     try {
+      const { payment, studentCommissions } = req.body;
+      
       const paymentData = {
-        ...req.body,
+        ...payment,
         universityId: null, // Branch payments don't have university
         type: "branch_payment",
-        paymentDate: new Date(req.body.paymentDate),
+        paymentDate: new Date(payment.paymentDate),
       };
 
+      // Create the branch payment
       const createdPayment = await storage.createCommissionPayment(paymentData);
-      res.status(201).json(createdPayment);
+
+      // Create student commissions if provided
+      const createdCommissions = [];
+      if (studentCommissions && studentCommissions.length > 0) {
+        for (const commission of studentCommissions) {
+          if (commission.studentId && commission.studentId > 0) {
+            const commissionWithPaymentId = {
+              ...commission,
+              paymentId: createdPayment.id,
+            };
+            const createdCommission = await storage.createStudentCommission(commissionWithPaymentId);
+            createdCommissions.push(createdCommission);
+          }
+        }
+      }
+
+      res.status(201).json({
+        payment: createdPayment,
+        studentCommissions: createdCommissions,
+      });
     } catch (error) {
       console.error('Branch payment creation error:', error);
       res.status(500).json({ message: "Failed to create branch payment" });
