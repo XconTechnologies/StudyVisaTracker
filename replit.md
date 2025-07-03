@@ -258,6 +258,29 @@ The system now includes a comprehensive email notification service for payment m
 2. **Payment Confirmation**: Success notification with transaction details
 3. **Overdue Notice**: Urgent notification with days past due calculation
 
+## Enhanced Commission Payment System
+
+The commission payment recording system now includes advanced vendor integration:
+
+### Vendor Integration Features
+- **Optional Vendor Selection**: Choose from portal vendors (CRIZAC, ADVENTUS, DIRECT) or regular vendors
+- **Automatic University Filtering**: When a vendor is selected, university list filters to show only associated universities
+- **Real-time Exchange Rate Integration**: Automatically fetches and displays current GBP/PKR exchange rates
+- **Automatic PKR Calculation**: Enter GBP amount and exchange rate to automatically calculate PKR equivalent
+- **Visual Calculation Display**: Real-time calculation preview showing the conversion formula
+
+### Enhanced User Experience
+- **Portal Type Indicators**: Vendors display with (PORTAL) or (VENDOR) labels for easy identification
+- **Current Rate Display**: Shows live exchange rate beneath the rate input field
+- **Smart University Filtering**: Universities automatically filter based on vendor's portal associations
+- **Calculation Preview**: Blue highlighted box showing "£X × Rate = ₨Y" calculation in real-time
+
+### Technical Implementation
+- **Vendor-University Mapping**: Uses vendor.universities array to filter available universities
+- **useEffect Hooks**: Auto-populate exchange rates and calculate PKR amounts
+- **Form Validation**: Enhanced validation with vendor-specific university filtering
+- **API Integration**: Seamless integration with existing exchange rate and vendor management systems
+
 ## Changelog
 
 Changelog:
@@ -269,6 +292,7 @@ Changelog:
 - July 03, 2025. Complete student management system with Excel import/export capabilities
 - July 03, 2025. Updated portal categories with complete university lists (ADVENTUS, CRIZAC, DIRECT) and color-coded badges
 - July 03, 2025. Implemented comprehensive email notification system for payment reminders and confirmations
+- July 03, 2025. Enhanced commission payment system with vendor integration, automatic university filtering, real-time exchange rate calculation, and GBP/PKR conversion preview
 
 ## User Preferences
 

@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
 const paymentSchema = z.object({
+  vendorId: z.string().optional(),
   universityId: z.string().min(1, "University is required"),
   totalAmountPKR: z.string().min(1, "Total amount is required"),
   taxPercentage: z.string().min(1, "Tax percentage is required"),
@@ -47,6 +48,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
   const form = useForm<z.infer<typeof paymentSchema>>({
     resolver: zodResolver(paymentSchema),
     defaultValues: {
+      vendorId: "",
       universityId: "",
       totalAmountPKR: "",
       taxPercentage: "1.00",
@@ -71,12 +73,47 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
     queryKey: ["/api/students"],
   });
 
+  const { data: vendors = [] } = useQuery({
+    queryKey: ["/api/vendors"],
+  });
+
+  const { data: exchangeRate } = useQuery({
+    queryKey: ["/api/exchange-rates/current"],
+  });
+
 
 
   // Watch form values for calculations
+  const vendorId = form.watch("vendorId");
   const totalAmountPKR = form.watch("totalAmountPKR");
   const taxPercentage = form.watch("taxPercentage");
   const totalAmountGBP = form.watch("totalAmountGBP");
+
+  // Filter universities based on selected vendor
+  const selectedVendor = vendors.find((v: any) => v.id.toString() === vendorId);
+  const availableUniversities = selectedVendor
+    ? universities.filter((u: any) => 
+        selectedVendor.universities?.includes(u.name) || !selectedVendor.universities?.length
+      )
+    : universities;
+
+  // Auto-populate exchange rate when vendor is selected
+  useEffect(() => {
+    if (exchangeRate?.rate && !form.getValues("exchangeRate")) {
+      form.setValue("exchangeRate", exchangeRate.rate.toString());
+    }
+  }, [exchangeRate, form]);
+
+  // Auto-calculate PKR amount when GBP amount and exchange rate change
+  useEffect(() => {
+    const gbpAmount = parseFloat(totalAmountGBP || "0");
+    const rate = parseFloat(form.watch("exchangeRate") || "0");
+    
+    if (gbpAmount > 0 && rate > 0) {
+      const pkrAmount = (gbpAmount * rate).toFixed(2);
+      form.setValue("totalAmountPKR", pkrAmount);
+    }
+  }, [totalAmountGBP, form.watch("exchangeRate"), form]);
 
   // Calculate derived values
   const taxAmount = totalAmountPKR && taxPercentage 
@@ -213,6 +250,31 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
+                name="vendorId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Vendor (Optional)</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select vendor (optional)" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {vendors.map((vendor: any) => (
+                          <SelectItem key={vendor.id} value={vendor.id.toString()}>
+                            {vendor.name} ({vendor.type})
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="universityId"
                 render={({ field }) => (
                   <FormItem>
@@ -224,9 +286,14 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        {universities.map((university: any) => (
+                        {availableUniversities.map((university: any) => (
                           <SelectItem key={university.id} value={university.id.toString()}>
                             {university.name}
+                            {selectedVendor && (
+                              <span className="ml-2 text-xs text-gray-500">
+                                ({selectedVendor.name})
+                              </span>
+                            )}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -353,9 +420,27 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
                       </div>
                     </FormControl>
                     <FormMessage />
+                    {exchangeRate?.rate && (
+                      <p className="text-sm text-blue-600">
+                        Current rate: £1 = ₨{exchangeRate.rate}
+                      </p>
+                    )}
                   </FormItem>
                 )}
               />
+
+              {/* Calculation Display */}
+              {totalAmountGBP && form.watch("exchangeRate") && (
+                <div className="col-span-2 p-4 bg-blue-50 rounded-lg border border-blue-200">
+                  <h4 className="font-medium text-blue-900 mb-2">Automatic Calculation</h4>
+                  <div className="text-sm text-blue-800">
+                    £{totalAmountGBP} × {form.watch("exchangeRate")} = ₨{(parseFloat(totalAmountGBP) * parseFloat(form.watch("exchangeRate") || "0")).toLocaleString()}
+                  </div>
+                  <div className="text-xs text-blue-600 mt-1">
+                    {selectedVendor && `Using ${selectedVendor.name} portal exchange rate`}
+                  </div>
+                </div>
+              )}
 
               <FormField
                 control={form.control}
