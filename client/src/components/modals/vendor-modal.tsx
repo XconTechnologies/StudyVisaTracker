@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -8,10 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { insertVendorSchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import { X } from "lucide-react";
+import { X, Plus, Minus } from "lucide-react";
 
 interface VendorModalProps {
   isOpen: boolean;
@@ -23,6 +24,8 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
+  const [selectedUniversities, setSelectedUniversities] = useState<string[]>([]);
+  const [availableUniversities, setAvailableUniversities] = useState<string[]>([]);
 
   const form = useForm({
     resolver: zodResolver(insertVendorSchema),
@@ -39,15 +42,66 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
   });
 
   const portalUniversities = {
-    CRIZAC: "Lincoln University, Buckinghamshire New University, Coventry University, De Montfort University, Hertfordshire University, Essex University, University of Greenwich, University of Stirling, Middlesex University, Nottingham Trent University, Liverpool John Moores University, University of West London, Aston University, University of Hull - London, University of East London, Brunel University London, Anglia Ruskin University, Roehampton University, University of Derby, Bedfordshire University, Staffordshire University, Birmingham City University",
-    ADVENTUS: "London Metropolitan University, Glasgow Caledonian University (GCU), Ulster University (QA), Leeds Beckett University, Northumbria University, University of Salford, University of Sunderland, London South Bank University (LSBU), University of Suffolk, UWE Bristol, University of Chester, Edge Hill University, Robert Gordon University, Royal Holloway University of London, University of Surrey",
-    DIRECT: "University of Northampton, Canterbury Christ Church University (CCCU), University of Gloucestershire (UOG), University for the Creative Arts (UCA), University of Law (ULAW), Bangor University, Leeds Trinity University, Heriot-Watt University, Ulster University (Belfast), Teesside University, University of Huddersfield, University of East Anglia, Anglia Ruskin University, QA Northumbria"
+    CRIZAC: [
+      "Lincoln University", "Buckinghamshire New University", "Coventry University", 
+      "De Montfort University", "Hertfordshire University", "Essex University", 
+      "University of Greenwich", "University of Stirling", "Middlesex University", 
+      "Nottingham Trent University", "Liverpool John Moores University", 
+      "University of West London", "Aston University", "University of Hull - London", 
+      "University of East London", "Brunel University London", "Anglia Ruskin University", 
+      "Roehampton University", "University of Derby", "Bedfordshire University", 
+      "Staffordshire University", "Birmingham City University"
+    ],
+    ADVENTUS: [
+      "London Metropolitan University", "Glasgow Caledonian University (GCU)", 
+      "Ulster University (QA)", "Leeds Beckett University", "Northumbria University", 
+      "University of Salford", "University of Sunderland", "London South Bank University (LSBU)", 
+      "University of Suffolk", "UWE Bristol", "University of Chester", "Edge Hill University", 
+      "Robert Gordon University", "Royal Holloway University of London", "University of Surrey"
+    ],
+    DIRECT: [
+      "University of Northampton", "Canterbury Christ Church University (CCCU)", 
+      "University of Gloucestershire (UOG)", "University for the Creative Arts (UCA)", 
+      "University of Law (ULAW)", "Bangor University", "Leeds Trinity University", 
+      "Heriot-Watt University", "Ulster University (Belfast)", "Teesside University", 
+      "University of Huddersfield", "University of East Anglia", "Anglia Ruskin University", 
+      "QA Northumbria"
+    ]
   };
 
   const handlePortalChange = (portal: string) => {
     form.setValue('name', portal);
-    form.setValue('paymentTerms', `Universities: ${portalUniversities[portal as keyof typeof portalUniversities]}`);
+    const universities = portalUniversities[portal as keyof typeof portalUniversities] || [];
+    setSelectedUniversities([...universities]);
+    setAvailableUniversities([]);
+    form.setValue('paymentTerms', `Universities: ${universities.join(', ')}`);
   };
+
+  const addUniversity = (university: string) => {
+    if (!selectedUniversities.includes(university)) {
+      const newSelected = [...selectedUniversities, university];
+      setSelectedUniversities(newSelected);
+      setAvailableUniversities(prev => prev.filter(u => u !== university));
+      form.setValue('paymentTerms', `Universities: ${newSelected.join(', ')}`);
+    }
+  };
+
+  const removeUniversity = (university: string) => {
+    const newSelected = selectedUniversities.filter(u => u !== university);
+    setSelectedUniversities(newSelected);
+    form.setValue('paymentTerms', `Universities: ${newSelected.join(', ')}`);
+  };
+
+  // Initialize universities when editing an existing vendor
+  useEffect(() => {
+    if (vendor?.paymentTerms && isOpen) {
+      const universitiesText = vendor.paymentTerms.replace('Universities: ', '');
+      const universities = universitiesText.split(', ').filter(u => u.trim());
+      setSelectedUniversities(universities);
+    } else if (isOpen) {
+      setSelectedUniversities([]);
+    }
+  }, [vendor, isOpen]);
 
   const mutation = useMutation({
     mutationFn: async (data: any) => {
@@ -182,24 +236,79 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="paymentTerms"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Universities/Services</FormLabel>
-                  <FormControl>
-                    <Textarea 
-                      placeholder="Universities managed by this portal..." 
-                      className="min-h-[120px]"
-                      readOnly
-                      {...field} 
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <FormLabel>Universities/Services</FormLabel>
+                <span className="text-sm text-gray-500">
+                  {selectedUniversities.length} universities
+                </span>
+              </div>
+              
+              {/* Selected Universities */}
+              <div className="space-y-2 max-h-48 overflow-y-auto border rounded-md p-3">
+                {selectedUniversities.length > 0 ? (
+                  selectedUniversities.map((university, index) => (
+                    <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded-sm">
+                      <span className="text-sm text-gray-700">{university}</span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeUniversity(university)}
+                        className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
+                      >
+                        <Minus className="h-3 w-3" />
+                      </Button>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-4 text-gray-500 text-sm">
+                    Select a portal to load universities
+                  </div>
+                )}
+              </div>
+
+              {/* Add Custom University */}
+              <div className="flex gap-2">
+                <Input
+                  placeholder="Add custom university..."
+                  onKeyPress={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      const value = (e.target as HTMLInputElement).value.trim();
+                      if (value) {
+                        addUniversity(value);
+                        (e.target as HTMLInputElement).value = '';
+                      }
+                    }
+                  }}
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={(e) => {
+                    const input = (e.target as HTMLElement).parentElement?.querySelector('input');
+                    const value = input?.value.trim();
+                    if (value) {
+                      addUniversity(value);
+                      if (input) input.value = '';
+                    }
+                  }}
+                >
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </div>
+
+              {/* Hidden field for form submission */}
+              <FormField
+                control={form.control}
+                name="paymentTerms"
+                render={({ field }) => (
+                  <input type="hidden" {...field} />
+                )}
+              />
+            </div>
 
             <div className="flex justify-end space-x-3 pt-4">
               <Button type="button" variant="outline" onClick={onClose}>
