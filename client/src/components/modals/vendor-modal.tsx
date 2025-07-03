@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -122,7 +122,8 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
 
   const syncUniversitiesWithVendorData = async () => {
     try {
-      const universities = await apiRequest("/api/universities", "GET");
+      const response = await fetch("/api/universities");
+      const universities = await response.json();
       
       for (const universityName of selectedUniversities) {
         const existingUniversity = universities.find((u: any) => u.name === universityName);
@@ -238,6 +239,9 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
               <X className="h-4 w-4" />
             </Button>
           </DialogTitle>
+          <DialogDescription>
+            {vendor?.id ? "Edit vendor details and university assignments." : "Add a new vendor by selecting from portal companies or creating a custom entry."}
+          </DialogDescription>
         </DialogHeader>
 
         {!showFullForm ? (
