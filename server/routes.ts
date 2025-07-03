@@ -9,6 +9,7 @@ import {
   insertLedgerEntrySchema,
   insertBranchSchema,
   insertVendorSchema,
+  insertUniversitySchema,
   insertHeadOfficeSchema,
   insertExchangeRateSchema,
   insertCommissionLifecycleSchema
@@ -34,6 +35,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(universities);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch universities" });
+    }
+  });
+
+  app.post("/api/universities", async (req, res) => {
+    try {
+      const validatedData = insertUniversitySchema.parse(req.body);
+      const university = await storage.createUniversity(validatedData);
+      res.status(201).json(university);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create university" });
+      }
+    }
+  });
+
+  app.put("/api/universities/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertUniversitySchema.parse(req.body);
+      const university = await storage.updateUniversity(id, validatedData);
+      if (!university) {
+        return res.status(404).json({ message: "University not found" });
+      }
+      res.json(university);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update university" });
+      }
+    }
+  });
+
+  app.delete("/api/universities/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteUniversity(id);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete university" });
     }
   });
 

@@ -86,6 +86,30 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
     }
   };
 
+  const syncUniversitiesWithVendorData = async () => {
+    try {
+      // Get all current universities
+      const universities = await apiRequest("/api/universities", "GET");
+      
+      // Update or create universities based on vendor data
+      for (const universityName of selectedUniversities) {
+        const existingUniversity = universities.find((u: any) => u.name === universityName);
+        
+        if (!existingUniversity) {
+          // Create new university
+          await apiRequest("/api/universities", "POST", {
+            name: universityName,
+            country: "United Kingdom", // Default country for portal universities
+            commissionRate: 0,
+            isActive: true,
+          });
+        }
+      }
+    } catch (error) {
+      console.error("Error syncing universities with vendor data:", error);
+    }
+  };
+
   const removeUniversity = (university: string) => {
     const newSelected = selectedUniversities.filter(u => u !== university);
     setSelectedUniversities(newSelected);
@@ -111,8 +135,12 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
         return await apiRequest("POST", "/api/vendors", data);
       }
     },
-    onSuccess: () => {
+    onSuccess: async () => {
+      // Sync universities with the vendor data
+      await syncUniversitiesWithVendorData();
+      
       queryClient.invalidateQueries({ queryKey: ["/api/vendors"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/universities"] });
       toast({
         title: "Success",
         description: vendor?.id ? "Vendor updated successfully" : "Vendor added successfully",
@@ -132,7 +160,12 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
   const onSubmit = async (data: any) => {
     setIsLoading(true);
     try {
-      await mutation.mutateAsync(data);
+      // Add universities array to the vendor data
+      const vendorData = {
+        ...data,
+        universities: selectedUniversities,
+      };
+      await mutation.mutateAsync(vendorData);
     } finally {
       setIsLoading(false);
     }

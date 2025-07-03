@@ -17,6 +17,7 @@ export const universities = pgTable("universities", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   country: text("country"),
+  commissionRate: decimal("commission_rate", { precision: 5, scale: 2 }).default("0.00"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -50,6 +51,7 @@ export const vendors = pgTable("vendors", {
   address: text("address"),
   taxId: text("tax_id"),
   paymentTerms: text("payment_terms"),
+  universities: text("universities").array(), // Array of university names
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

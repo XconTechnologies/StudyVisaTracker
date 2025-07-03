@@ -1,307 +1,335 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { useLocation } from "wouter";
-import Sidebar from "@/components/layout/sidebar";
-import Header from "@/components/layout/header";
-import UniversityModal from "@/components/modals/university-modal";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Plus, Edit, Trash2, Building2, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { 
-  Plus, 
-  Search, 
-  Edit, 
-  Trash2, 
-  Mail, 
-  Phone, 
-  Globe,
-  GraduationCap,
-  MapPin
-} from "lucide-react";
+import type { University, InsertUniversity, Vendor } from "@shared/schema";
+
+// Portal mapping for color coding
+const PORTAL_MAPPING = {
+  "ADVENTUS": { color: "bg-green-100 text-green-800", count: 15 },
+  "CRIZAC": { color: "bg-blue-100 text-blue-800", count: 22 },
+  "DIRECT": { color: "bg-orange-100 text-orange-800", count: 14 }
+};
 
 export default function UniversityManagement() {
-  const [, setLocation] = useLocation();
+  const [searchTerm, setSearchTerm] = useState("");
+  const [selectedUniversity, setSelectedUniversity] = useState<University | null>(null);
+  const [isModalOpen, setIsModalOpen] = useState(false);
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const [isUniversityModalOpen, setIsUniversityModalOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedUniversity, setSelectedUniversity] = useState<any>(null);
-  const [filterPortal, setFilterPortal] = useState<string>("");
 
-  const { data: universities = [], isLoading } = useQuery({
+  const { data: universities, isLoading } = useQuery<University[]>({
     queryKey: ["/api/universities"],
   });
 
-  const deleteUniversityMutation = useMutation({
-    mutationFn: async (universityId: number) => {
-      return await apiRequest("DELETE", `/api/universities/${universityId}`);
-    },
+  const { data: vendors } = useQuery<Vendor[]>({
+    queryKey: ["/api/vendors"],
+  });
+
+  const createUniversityMutation = useMutation({
+    mutationFn: (data: InsertUniversity) => 
+      apiRequest("/api/universities", "POST", data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/universities"] });
-      toast({
-        title: "Success",
-        description: "University deleted successfully",
-      });
+      toast({ title: "Success", description: "University created successfully" });
+      setIsModalOpen(false);
+      setSelectedUniversity(null);
     },
-    onError: (error: any) => {
-      toast({
-        title: "Error",
-        description: error.message || "Failed to delete university",
-        variant: "destructive",
-      });
-    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to create university", variant: "destructive" });
+    }
   });
 
-  const filteredUniversities = universities.filter((university: any) => {
-    const matchesSearch = 
-      university.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      university.country?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      university.city?.toLowerCase().includes(searchQuery.toLowerCase());
-    
-    const matchesPortal = !filterPortal || university.portalCategory === filterPortal;
-    
-    return matchesSearch && matchesPortal;
+  const updateUniversityMutation = useMutation({
+    mutationFn: ({ id, data }: { id: number; data: InsertUniversity }) =>
+      apiRequest(`/api/universities/${id}`, "PUT", data),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/universities"] });
+      toast({ title: "Success", description: "University updated successfully" });
+      setIsModalOpen(false);
+      setSelectedUniversity(null);
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to update university", variant: "destructive" });
+    }
   });
 
-  const handleDeleteUniversity = async (universityId: number, universityName: string) => {
-    if (confirm(`Are you sure you want to delete "${universityName}"? This action cannot be undone.`)) {
-      await deleteUniversityMutation.mutateAsync(universityId);
+  const deleteUniversityMutation = useMutation({
+    mutationFn: (id: number) => apiRequest(`/api/universities/${id}`, "DELETE"),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/universities"] });
+      toast({ title: "Success", description: "University deleted successfully" });
+    },
+    onError: () => {
+      toast({ title: "Error", description: "Failed to delete university", variant: "destructive" });
+    }
+  });
+
+  const getUniversityPortal = (universityName: string): string => {
+    if (!vendors) return "DIRECT";
+    
+    for (const vendor of vendors) {
+      if (vendor.universities && vendor.universities.includes(universityName)) {
+        return vendor.name;
+      }
+    }
+    return "DIRECT";
+  };
+
+  const filteredUniversities = universities?.filter(university =>
+    university.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    university.country.toLowerCase().includes(searchTerm.toLowerCase())
+  ) || [];
+
+  const adventusUniversities = filteredUniversities.filter(u => getUniversityPortal(u.name) === "ADVENTUS");
+  const crizacUniversities = filteredUniversities.filter(u => getUniversityPortal(u.name) === "CRIZAC");
+  const directUniversities = filteredUniversities.filter(u => getUniversityPortal(u.name) === "DIRECT");
+
+  const handleEdit = (university: University) => {
+    setSelectedUniversity(university);
+    setIsModalOpen(true);
+  };
+
+  const handleDelete = (id: number) => {
+    if (window.confirm("Are you sure you want to delete this university?")) {
+      deleteUniversityMutation.mutate(id);
     }
   };
 
-  const getPortalBadgeColor = (portal: string) => {
-    switch (portal) {
-      case "ADVENTUS":
-        return "bg-green-100 text-green-800";
-      case "CRIZAC":
-        return "bg-blue-100 text-blue-800";
-      case "DIRECT":
-        return "bg-orange-100 text-orange-800";
-      default:
-        return "bg-gray-100 text-gray-800";
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const formData = new FormData(e.currentTarget);
+    
+    const data: InsertUniversity = {
+      name: formData.get("name") as string,
+      country: formData.get("country") as string,
+      isActive: true,
+    };
+
+    if (selectedUniversity) {
+      updateUniversityMutation.mutate({ id: selectedUniversity.id, data });
+    } else {
+      createUniversityMutation.mutate(data);
     }
   };
 
-  const portalCounts = {
-    ADVENTUS: universities.filter((u: any) => u.portalCategory === "ADVENTUS").length,
-    CRIZAC: universities.filter((u: any) => u.portalCategory === "CRIZAC").length,
-    DIRECT: universities.filter((u: any) => u.portalCategory === "DIRECT").length,
+  const renderUniversityCard = (university: University) => {
+    const portal = getUniversityPortal(university.name);
+    const portalStyle = PORTAL_MAPPING[portal as keyof typeof PORTAL_MAPPING];
+    
+    return (
+      <Card key={university.id} className="hover:shadow-md transition-shadow">
+        <CardContent className="p-4">
+          <div className="flex items-start justify-between">
+            <div className="flex-1">
+              <div className="flex items-center gap-2 mb-2">
+                <Building2 className="h-4 w-4 text-muted-foreground" />
+                <h3 className="font-semibold">{university.name}</h3>
+              </div>
+              <div className="space-y-1">
+                <Badge variant="secondary">{university.country}</Badge>
+                <Badge className={`${portalStyle?.color} border-0`}>
+                  {portal}
+                </Badge>
+              </div>
+              <p className="text-sm text-muted-foreground mt-2">
+                Country: {university.country || "Not specified"}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => handleEdit(university)}
+              >
+                <Edit className="h-4 w-4" />
+              </Button>
+              <Button
+                variant="destructive"
+                size="sm"
+                onClick={() => handleDelete(university.id)}
+              >
+                <Trash2 className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
   };
 
   return (
-    <div className="min-h-screen flex bg-gray-50">
-      <Sidebar />
-      
-      <main className="flex-1 overflow-auto">
-        <Header 
-          title="University Management" 
-          subtitle="Manage partner universities and portal categories"
-        />
+    <div className="container mx-auto p-6 max-w-7xl">
+      <div className="flex items-center justify-between mb-6">
+        <div>
+          <h1 className="text-2xl font-bold">University Management</h1>
+          <p className="text-muted-foreground">Manage partner universities and portal categories</p>
+        </div>
+        <Button onClick={() => setIsModalOpen(true)}>
+          <Plus className="h-4 w-4 mr-2" />
+          Add New University
+        </Button>
+      </div>
 
-        <div className="p-6">
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <Card>
-              <CardContent className="p-4">
-                <div className="flex items-center">
-                  <GraduationCap className="w-8 h-8 text-blue-600" />
-                  <div className="ml-3">
-                    <p className="text-sm font-medium text-gray-600">Total Universities</p>
-                    <p className="text-2xl font-bold text-gray-900">{universities.length}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="cursor-pointer hover:bg-green-50" onClick={() => setFilterPortal(filterPortal === "ADVENTUS" ? "" : "ADVENTUS")}>
-              <CardContent className="p-4">
-                <div className="flex items-center">
-                  <Badge className="bg-green-100 text-green-800">ADVENTUS</Badge>
-                  <div className="ml-3">
-                    <p className="text-2xl font-bold text-gray-900">{portalCounts.ADVENTUS}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="cursor-pointer hover:bg-blue-50" onClick={() => setFilterPortal(filterPortal === "CRIZAC" ? "" : "CRIZAC")}>
-              <CardContent className="p-4">
-                <div className="flex items-center">
-                  <Badge className="bg-blue-100 text-blue-800">CRIZAC</Badge>
-                  <div className="ml-3">
-                    <p className="text-2xl font-bold text-gray-900">{portalCounts.CRIZAC}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="cursor-pointer hover:bg-orange-50" onClick={() => setFilterPortal(filterPortal === "DIRECT" ? "" : "DIRECT")}>
-              <CardContent className="p-4">
-                <div className="flex items-center">
-                  <Badge className="bg-orange-100 text-orange-800">DIRECT</Badge>
-                  <div className="ml-3">
-                    <p className="text-2xl font-bold text-gray-900">{portalCounts.DIRECT}</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+      {/* Statistics Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+        <Card>
+          <CardContent className="p-4">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-muted-foreground">
+                {universities?.length || 0}
+              </div>
+              <div className="text-sm text-muted-foreground">Total Universities</div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">
+                {adventusUniversities.length}
+              </div>
+              <div className="text-sm text-muted-foreground">ADVENTUS</div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-blue-600">
+                {crizacUniversities.length}
+              </div>
+              <div className="text-sm text-muted-foreground">CRIZAC</div>
+            </div>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-4">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-orange-600">
+                {directUniversities.length}
+              </div>
+              <div className="text-sm text-muted-foreground">DIRECT</div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Search */}
+      <div className="flex items-center gap-4 mb-6">
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Search universities..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+      </div>
+
+      {/* Universities by Portal */}
+      {isLoading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[...Array(6)].map((_, i) => (
+            <Skeleton key={i} className="h-32" />
+          ))}
+        </div>
+      ) : (
+        <div className="space-y-8">
+          {/* ADVENTUS Universities */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Badge className="bg-green-100 text-green-800 border-0">
+                ADVENTUS ({adventusUniversities.length})
+              </Badge>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {adventusUniversities.map(renderUniversityCard)}
+            </div>
           </div>
 
-          {/* Header Actions */}
-          <div className="flex justify-between items-center mb-6">
-            <div className="flex items-center space-x-4">
-              <div className="relative">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-gray-400" />
+          {/* CRIZAC Universities */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Badge className="bg-blue-100 text-blue-800 border-0">
+                CRIZAC ({crizacUniversities.length})
+              </Badge>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {crizacUniversities.map(renderUniversityCard)}
+            </div>
+          </div>
+
+          {/* DIRECT Universities */}
+          <div>
+            <div className="flex items-center gap-2 mb-4">
+              <Badge className="bg-orange-100 text-orange-800 border-0">
+                DIRECT ({directUniversities.length})
+              </Badge>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {directUniversities.map(renderUniversityCard)}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Modal for Add/Edit University */}
+      {isModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-50">
+          <div className="bg-white p-6 rounded-lg w-full max-w-md mx-4">
+            <h2 className="text-xl font-bold mb-4">
+              {selectedUniversity ? "Edit University" : "Add New University"}
+            </h2>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-1">University Name</label>
                 <Input
-                  placeholder="Search universities..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-10 w-64"
+                  name="name"
+                  required
+                  defaultValue={selectedUniversity?.name || ""}
+                  placeholder="Enter university name"
                 />
               </div>
-              {filterPortal && (
-                <Badge variant="outline" className="cursor-pointer" onClick={() => setFilterPortal("")}>
-                  {filterPortal} ✕
-                </Badge>
-              )}
-            </div>
-            <Button onClick={() => setIsUniversityModalOpen(true)}>
-              <Plus className="w-4 h-4 mr-2" />
-              Add New University
-            </Button>
-          </div>
+              <div>
+                <label className="block text-sm font-medium mb-1">Country</label>
+                <Input
+                  name="country"
+                  required
+                  defaultValue={selectedUniversity?.country || ""}
+                  placeholder="Enter country"
+                />
+              </div>
 
-          {/* Universities Grid */}
-          {isLoading ? (
-            <div className="text-center py-8">Loading universities...</div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {filteredUniversities.map((university: any) => (
-                <Card key={university.id} className="hover:shadow-lg transition-shadow">
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between">
-                      <div className="flex items-start space-x-2">
-                        <GraduationCap className="w-5 h-5 text-gray-600 mt-1 flex-shrink-0" />
-                        <div>
-                          <CardTitle className="text-lg leading-tight">{university.name}</CardTitle>
-                          {university.code && (
-                            <p className="text-sm text-gray-500 mt-1">Code: {university.code}</p>
-                          )}
-                        </div>
-                      </div>
-                      <div className="flex space-x-2">
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => {
-                            setSelectedUniversity(university);
-                            setIsUniversityModalOpen(true);
-                          }}
-                        >
-                          <Edit className="w-4 h-4" />
-                        </Button>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDeleteUniversity(university.id, university.name)}
-                          className="text-red-600 hover:text-red-700"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-3">
-                    <div className="flex items-center gap-2">
-                      {university.portalCategory && (
-                        <Badge className={getPortalBadgeColor(university.portalCategory)}>
-                          {university.portalCategory}
-                        </Badge>
-                      )}
-                      {university.commissionRate && (
-                        <Badge variant="outline">
-                          {university.commissionRate}% Commission
-                        </Badge>
-                      )}
-                    </div>
-                    
-                    {(university.city || university.country) && (
-                      <div className="flex items-center text-sm text-gray-600">
-                        <MapPin className="w-4 h-4 mr-2" />
-                        <span>
-                          {university.city}{university.city && university.country && ", "}{university.country}
-                        </span>
-                      </div>
-                    )}
-                    
-                    {university.contactEmail && (
-                      <div className="flex items-center text-sm text-gray-600">
-                        <Mail className="w-4 h-4 mr-2" />
-                        <span className="truncate">{university.contactEmail}</span>
-                      </div>
-                    )}
-                    
-                    {university.contactPhone && (
-                      <div className="flex items-center text-sm text-gray-600">
-                        <Phone className="w-4 h-4 mr-2" />
-                        <span>{university.contactPhone}</span>
-                      </div>
-                    )}
-                    
-                    {university.website && (
-                      <div className="flex items-center text-sm text-gray-600">
-                        <Globe className="w-4 h-4 mr-2" />
-                        <a 
-                          href={university.website} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="text-blue-600 hover:underline truncate"
-                        >
-                          {university.website}
-                        </a>
-                      </div>
-                    )}
-                    
-                    {university.description && (
-                      <div className="text-sm text-gray-500 line-clamp-3">
-                        {university.description}
-                      </div>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          )}
-
-          {filteredUniversities.length === 0 && !isLoading && (
-            <div className="text-center py-12">
-              <GraduationCap className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No universities found</h3>
-              <p className="text-gray-500 mb-4">
-                {searchQuery || filterPortal ? "Try adjusting your search or filter." : "Get started by adding your first university."}
-              </p>
-              {!searchQuery && !filterPortal && (
-                <Button onClick={() => setIsUniversityModalOpen(true)}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Add First University
+              <div className="flex gap-2 justify-end">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    setIsModalOpen(false);
+                    setSelectedUniversity(null);
+                  }}
+                >
+                  Cancel
                 </Button>
-              )}
-            </div>
-          )}
+                <Button
+                  type="submit"
+                  disabled={createUniversityMutation.isPending || updateUniversityMutation.isPending}
+                >
+                  {selectedUniversity ? "Update" : "Create"}
+                </Button>
+              </div>
+            </form>
+          </div>
         </div>
-      </main>
-
-      <UniversityModal 
-        isOpen={isUniversityModalOpen} 
-        onClose={() => {
-          setIsUniversityModalOpen(false);
-          setSelectedUniversity(null);
-        }}
-        university={selectedUniversity}
-      />
+      )}
     </div>
   );
 }

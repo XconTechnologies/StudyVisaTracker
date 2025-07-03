@@ -28,6 +28,8 @@ export interface IStorage {
   getUniversities(): Promise<University[]>;
   getUniversity(id: number): Promise<University | undefined>;
   createUniversity(university: InsertUniversity): Promise<University>;
+  updateUniversity(id: number, university: InsertUniversity): Promise<University | undefined>;
+  deleteUniversity(id: number): Promise<void>;
 
   // Banks
   getBanks(): Promise<Bank[]>;
@@ -126,6 +128,19 @@ export class DatabaseStorage implements IStorage {
   async createUniversity(insertUniversity: InsertUniversity): Promise<University> {
     const [university] = await db.insert(universities).values(insertUniversity).returning();
     return university;
+  }
+
+  async updateUniversity(id: number, insertUniversity: InsertUniversity): Promise<University | undefined> {
+    const [university] = await db
+      .update(universities)
+      .set(insertUniversity)
+      .where(eq(universities.id, id))
+      .returning();
+    return university || undefined;
+  }
+
+  async deleteUniversity(id: number): Promise<void> {
+    await db.update(universities).set({ isActive: false }).where(eq(universities.id, id));
   }
 
   async getBanks(): Promise<Bank[]> {
