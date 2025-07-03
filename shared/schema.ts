@@ -74,6 +74,7 @@ export const students = pgTable("students", {
   branch: text("branch"),
   portal: text("portal"),
   universityId: integer("university_id").references(() => universities.id),
+  vendorId: integer("vendor_id").references(() => vendors.id),
   studentId: text("student_id"), // University-assigned student ID
   portalId: text("portal_id"),
   dcId: text("dc_id"),
@@ -227,6 +228,10 @@ export const studentsRelations = relations(students, ({ one, many }) => ({
   university: one(universities, {
     fields: [students.universityId],
     references: [universities.id],
+  }),
+  vendor: one(vendors, {
+    fields: [students.vendorId],
+    references: [vendors.id],
   }),
   counselor: one(users, {
     fields: [students.counselorId],

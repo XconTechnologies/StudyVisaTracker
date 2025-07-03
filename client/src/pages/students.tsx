@@ -73,6 +73,7 @@ const studentSchema = z.object({
   branch: z.string().optional(),
   portal: z.string().optional(),
   universityId: z.number().optional(),
+  vendorId: z.number().optional(),
   studentId: z.string().optional(),
   portalId: z.string().optional(),
   dcId: z.string().optional(),
@@ -228,6 +229,10 @@ export default function Students() {
 
   const { data: users = [] } = useQuery({
     queryKey: ["/api/users"],
+  });
+
+  const { data: vendors = [] } = useQuery({
+    queryKey: ["/api/vendors"],
   });
 
   // Form for adding/editing students
@@ -641,6 +646,31 @@ export default function Students() {
                                   {universities.map((university: any) => (
                                     <SelectItem key={university.id} value={university.id.toString()}>
                                       {university.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="vendorId"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Vendor</FormLabel>
+                              <Select onValueChange={(value) => field.onChange(parseInt(value))} 
+                                      defaultValue={field.value?.toString()}>
+                                <FormControl>
+                                  <SelectTrigger>
+                                    <SelectValue placeholder="Select vendor" />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent>
+                                  {vendors.map((vendor: any) => (
+                                    <SelectItem key={vendor.id} value={vendor.id.toString()}>
+                                      {vendor.name}
                                     </SelectItem>
                                   ))}
                                 </SelectContent>
@@ -1245,6 +1275,12 @@ export default function Students() {
                       <Label>University</Label>
                       <p className="text-sm font-medium">
                         {universities.find((u: any) => u.id === selectedStudent.universityId)?.name || '-'}
+                      </p>
+                    </div>
+                    <div>
+                      <Label>Vendor</Label>
+                      <p className="text-sm font-medium">
+                        {vendors.find((v: any) => v.id === selectedStudent.vendorId)?.name || '-'}
                       </p>
                     </div>
                     <div>
