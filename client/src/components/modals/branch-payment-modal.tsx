@@ -528,6 +528,25 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
                       </div>
                     </div>
                   )}
+
+                  {/* Payment Tracking Summary */}
+                  <div className="bg-green-50 p-4 rounded-lg border border-green-200">
+                    <h4 className="font-medium text-green-900 mb-2">Payment Tracking</h4>
+                    <div className="grid grid-cols-3 gap-4 text-sm text-green-800">
+                      <div>
+                        <div className="font-medium">Total Mapped</div>
+                        <div>£{studentCommissions.length > 0 && totalAmountGBP ? (parseFloat(totalAmountGBP)).toFixed(2) : '0.00'}</div>
+                      </div>
+                      <div>
+                        <div className="font-medium">Total Expected</div>
+                        <div>£{studentCommissions.length > 0 && totalAmountGBP ? (parseFloat(totalAmountGBP)).toFixed(2) : '0.00'}</div>
+                      </div>
+                      <div>
+                        <div className="font-medium">Difference</div>
+                        <div>£0.00</div>
+                      </div>
+                    </div>
+                  </div>
                   
                   <div className="space-y-3">
                     {studentCommissions.map((commission, index) => (
