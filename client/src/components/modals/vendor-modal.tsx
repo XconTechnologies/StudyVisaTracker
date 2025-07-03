@@ -152,6 +152,7 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/vendors"] });
+      setIsLoading(false);
       toast({
         title: "Success",
         description: vendor?.id ? "Vendor updated successfully" : "Vendor created successfully",
@@ -159,6 +160,8 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
       onClose();
     },
     onError: (error: any) => {
+      setIsLoading(false);
+      console.error('Mutation error:', error);
       toast({
         title: "Error",
         description: error.message || "Failed to save vendor",
@@ -169,6 +172,18 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
 
   const onSubmit = async (data: any) => {
     setIsLoading(true);
+    
+    // Validate required fields
+    if (!vendorName.trim()) {
+      setIsLoading(false);
+      toast({
+        title: "Error",
+        description: "Vendor name is required",
+        variant: "destructive",
+      });
+      return;
+    }
+
     try {
       // Only sync universities if it's a portal vendor with universities
       if (selectedUniversities.length > 0) {
@@ -179,13 +194,30 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
       const isPortalCompany = ['CRIZAC', 'ADVENTUS', 'DIRECT'].includes(vendorName);
       
       const vendorData = {
-        ...data,
+        name: vendorName,
         type: isPortalCompany ? "PORTAL" : "VENDOR",
+        contactPerson: data.contactPerson || "",
+        contactEmail: data.contactEmail || "",
+        contactPhone: data.contactPhone || "",
+        address: data.address || "",
+        paymentTerms: isPortalCompany 
+          ? `Universities: ${selectedUniversities.join(', ')}`
+          : data.paymentTerms || "",
+        taxId: data.taxId || null,
         universities: selectedUniversities,
+        isActive: true,
       };
-      await mutation.mutateAsync(vendorData);
-    } finally {
+
+      console.log('Submitting vendor data:', vendorData);
+      mutation.mutate(vendorData);
+    } catch (error) {
       setIsLoading(false);
+      console.error('Vendor submission error:', error);
+      toast({
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to save vendor",
+        variant: "destructive",
+      });
     }
   };
 
