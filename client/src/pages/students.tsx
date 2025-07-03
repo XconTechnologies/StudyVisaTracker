@@ -119,6 +119,13 @@ const PORTAL_OPTIONS = [
   "DIRECT"
 ];
 
+// Vendor to Portal mapping
+const VENDOR_TO_PORTAL = {
+  "ADVENTUS": "ADVENTUS",
+  "CRIZAC": "CRIZAC", 
+  "DIRECT": "DIRECT"
+};
+
 const PORTAL_UNIVERSITIES = {
   ADVENTUS: [
     "London Metropolitan University",
@@ -234,6 +241,25 @@ export default function Students() {
   const { data: vendors = [] } = useQuery({
     queryKey: ["/api/vendors"],
   });
+
+  // Get universities filtered by selected vendor
+  const getFilteredUniversities = (vendorId: number | null) => {
+    if (!vendorId) return universities;
+    
+    const vendor = vendors.find((v: any) => v.id === vendorId);
+    if (!vendor) return universities;
+    
+    // Map vendor name to portal
+    const vendorPortal = VENDOR_TO_PORTAL[vendor.name as keyof typeof VENDOR_TO_PORTAL];
+    if (!vendorPortal) return universities;
+    
+    // Get university names for this portal
+    const portalUniversityNames = PORTAL_UNIVERSITIES[vendorPortal as keyof typeof PORTAL_UNIVERSITIES];
+    if (!portalUniversityNames) return universities;
+    
+    // Filter universities by matching names
+    return universities.filter((u: any) => portalUniversityNames.includes(u.name));
+  };
 
   // Form for adding/editing students
   const form = useForm<StudentFormData>({
@@ -632,27 +658,32 @@ export default function Students() {
                         <FormField
                           control={form.control}
                           name="universityId"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>University</FormLabel>
-                              <Select onValueChange={(value) => field.onChange(parseInt(value))} 
-                                      defaultValue={field.value?.toString()}>
-                                <FormControl>
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Select university" />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                  {universities.map((university: any) => (
-                                    <SelectItem key={university.id} value={university.id.toString()}>
-                                      {university.name}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                              <FormMessage />
-                            </FormItem>
-                          )}
+                          render={({ field }) => {
+                            const selectedVendorId = form.watch('vendorId');
+                            const filteredUniversities = getFilteredUniversities(selectedVendorId);
+                            
+                            return (
+                              <FormItem>
+                                <FormLabel>University</FormLabel>
+                                <Select onValueChange={(value) => field.onChange(parseInt(value))} 
+                                        defaultValue={field.value?.toString()}>
+                                  <FormControl>
+                                    <SelectTrigger>
+                                      <SelectValue placeholder="Select university" />
+                                    </SelectTrigger>
+                                  </FormControl>
+                                  <SelectContent>
+                                    {filteredUniversities.map((university: any) => (
+                                      <SelectItem key={university.id} value={university.id.toString()}>
+                                        {university.name}
+                                      </SelectItem>
+                                    ))}
+                                  </SelectContent>
+                                </Select>
+                                <FormMessage />
+                              </FormItem>
+                            );
+                          }}
                         />
                         <FormField
                           control={form.control}
@@ -660,7 +691,11 @@ export default function Students() {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>Vendor</FormLabel>
-                              <Select onValueChange={(value) => field.onChange(parseInt(value))} 
+                              <Select onValueChange={(value) => {
+                                field.onChange(parseInt(value));
+                                // Clear university selection when vendor changes
+                                form.setValue('universityId', undefined);
+                              }} 
                                       defaultValue={field.value?.toString()}>
                                 <FormControl>
                                   <SelectTrigger>
