@@ -134,6 +134,27 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
     }
   }, [totalAmountGBP, watchedExchangeRate, form, totalAmountPKR]);
 
+  // Auto-distribute payment among students when total amount or student count changes
+  useEffect(() => {
+    if (studentCommissions.length > 0) {
+      const totalGBP = parseFloat(form.watch("totalAmountGBP") || "0");
+      const totalPKR = parseFloat(form.watch("totalAmountPKR") || "0");
+      
+      if (totalGBP > 0 && totalPKR > 0) {
+        const gbpPerStudent = totalGBP / studentCommissions.length;
+        const pkrPerStudent = totalPKR / studentCommissions.length;
+        
+        const updatedCommissions = studentCommissions.map(commission => ({
+          ...commission,
+          amountGBP: gbpPerStudent.toFixed(2),
+          amountPKR: pkrPerStudent.toFixed(2),
+        }));
+        
+        setStudentCommissions(updatedCommissions);
+      }
+    }
+  }, [studentCommissions.length, form.watch("totalAmountGBP"), form.watch("totalAmountPKR")]);
+
   const mutation = useMutation({
     mutationFn: async (data: any) => {
       return apiRequest("POST", "/api/branch-payments", data);
@@ -184,16 +205,42 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
 
   // Helper functions for student commissions
   const addStudentCommission = () => {
+    const totalGBP = parseFloat(form.watch("totalAmountGBP") || "0");
+    const totalPKR = parseFloat(form.watch("totalAmountPKR") || "0");
+    const newCount = studentCommissions.length + 1;
+    
+    // Calculate equal distribution for all students
+    const gbpPerStudent = totalGBP > 0 ? (totalGBP / newCount).toFixed(2) : "0.00";
+    const pkrPerStudent = totalPKR > 0 ? (totalPKR / newCount).toFixed(2) : "0.00";
+    
     setStudentCommissions([...studentCommissions, {
       studentId: 0,
-      amountGBP: "",
-      amountPKR: "",
+      amountGBP: gbpPerStudent,
+      amountPKR: pkrPerStudent,
       intake: "",
     }]);
   };
 
   const removeStudentCommission = (index: number) => {
-    setStudentCommissions(studentCommissions.filter((_, i) => i !== index));
+    const updatedCommissions = studentCommissions.filter((_, i) => i !== index);
+    const totalGBP = parseFloat(form.watch("totalAmountGBP") || "0");
+    const totalPKR = parseFloat(form.watch("totalAmountPKR") || "0");
+    
+    // Redistribute amounts among remaining students
+    if (updatedCommissions.length > 0 && totalGBP > 0 && totalPKR > 0) {
+      const gbpPerStudent = (totalGBP / updatedCommissions.length).toFixed(2);
+      const pkrPerStudent = (totalPKR / updatedCommissions.length).toFixed(2);
+      
+      const redistributed = updatedCommissions.map(commission => ({
+        ...commission,
+        amountGBP: gbpPerStudent,
+        amountPKR: pkrPerStudent,
+      }));
+      
+      setStudentCommissions(redistributed);
+    } else {
+      setStudentCommissions(updatedCommissions);
+    }
   };
 
   const updateStudentCommission = (index: number, field: string, value: any) => {
@@ -469,73 +516,87 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
                   <p className="text-sm">Click "Add Student" to assign commission amounts</p>
                 </div>
               ) : (
-                <div className="space-y-3">
-                  {studentCommissions.map((commission, index) => (
-                    <div key={index} className="p-4 border border-gray-200 rounded-lg bg-gray-50">
-                      <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Student
-                          </label>
-                          <Select
-                            value={commission.studentId.toString()}
-                            onValueChange={(value) => updateStudentCommission(index, 'studentId', parseInt(value))}
-                          >
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select student" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              {students?.map((student: any) => (
-                                <SelectItem key={student.id} value={student.id.toString()}>
-                                  {student.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </div>
-
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Amount (GBP)
-                          </label>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            placeholder="0.00"
-                            value={commission.amountGBP}
-                            onChange={(e) => updateStudentCommission(index, 'amountGBP', e.target.value)}
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-sm font-medium text-gray-700 mb-1">
-                            Amount (PKR)
-                          </label>
-                          <Input
-                            type="number"
-                            step="0.01"
-                            placeholder="0.00"
-                            value={commission.amountPKR}
-                            onChange={(e) => updateStudentCommission(index, 'amountPKR', e.target.value)}
-                            disabled
-                            className="bg-gray-100"
-                          />
-                        </div>
-
-                        <div className="flex items-end">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={() => removeStudentCommission(index)}
-                            className="text-red-600 border-red-200 hover:bg-red-50"
-                          >
-                            Remove
-                          </Button>
-                        </div>
+                <div className="space-y-4">
+                  {/* Payment Distribution Summary */}
+                  {studentCommissions.length > 0 && totalAmountGBP && (
+                    <div className="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                      <h4 className="font-medium text-blue-900 mb-2">Payment Distribution Summary</h4>
+                      <div className="text-sm text-blue-800">
+                        <div>Total Payment: £{totalAmountGBP} (₨{totalAmountPKR})</div>
+                        <div>Students: {studentCommissions.length}</div>
+                        <div>Amount per Student: £{studentCommissions.length > 0 ? (parseFloat(totalAmountGBP) / studentCommissions.length).toFixed(2) : '0.00'} (₨{studentCommissions.length > 0 ? (parseFloat(totalAmountPKR || '0') / studentCommissions.length).toFixed(2) : '0.00'})</div>
                       </div>
                     </div>
-                  ))}
+                  )}
+                  
+                  <div className="space-y-3">
+                    {studentCommissions.map((commission, index) => (
+                      <div key={index} className="p-4 border border-gray-200 rounded-lg bg-gray-50">
+                        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              Student
+                            </label>
+                            <Select
+                              value={commission.studentId.toString()}
+                              onValueChange={(value) => updateStudentCommission(index, 'studentId', parseInt(value))}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select student" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {students?.map((student: any) => (
+                                  <SelectItem key={student.id} value={student.id.toString()}>
+                                    {student.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              Amount (GBP) - Auto-calculated
+                            </label>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              placeholder="0.00"
+                              value={commission.amountGBP}
+                              readOnly
+                              className="bg-green-50 border-green-200 text-green-800"
+                            />
+                          </div>
+
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                              Amount (PKR) - Auto-calculated
+                            </label>
+                            <Input
+                              type="number"
+                              step="0.01"
+                              placeholder="0.00"
+                              value={commission.amountPKR}
+                              readOnly
+                              className="bg-green-50 border-green-200 text-green-800"
+                            />
+                          </div>
+
+                          <div className="flex items-end">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={() => removeStudentCommission(index)}
+                              className="text-red-600 border-red-200 hover:bg-red-50"
+                            >
+                              Remove
+                            </Button>
+                          </div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
