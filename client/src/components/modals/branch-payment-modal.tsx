@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -9,74 +9,127 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
-import { insertLedgerEntrySchema } from "@shared/schema";
 import { apiRequest } from "@/lib/queryClient";
-import { X } from "lucide-react";
+import { Building2, MapPin, Users, Banknote } from "lucide-react";
 import { z } from "zod";
+
+const branchPaymentSchema = z.object({
+  branchId: z.string().min(1, "Branch is required"),
+  totalAmountPKR: z.string().min(1, "PKR amount is required"),
+  totalAmountGBP: z.string().min(1, "GBP amount is required"),
+  exchangeRate: z.string().min(1, "Exchange rate is required"),
+  taxPercentage: z.string().min(1, "Tax percentage is required"),
+  bankId: z.string().min(1, "Bank is required"),
+  paymentDate: z.string().min(1, "Payment date is required"),
+  remarks: z.string().optional(),
+});
 
 interface BranchPaymentModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-const branchPaymentSchema = insertLedgerEntrySchema.extend({
-  branchId: z.string().min(1, "Branch is required"),
-  amount: z.string().min(1, "Amount is required"),
-  paymentMethod: z.string().min(1, "Payment method is required"),
-  referenceNumber: z.string().optional(),
-  purpose: z.string().min(1, "Purpose is required"),
-});
+interface Branch {
+  id: number;
+  name: string;
+  location: string;
+  managerName?: string;
+  isActive: boolean;
+}
+
+interface Bank {
+  id: number;
+  name: string;
+  code: string;
+}
+
+interface ExchangeRate {
+  rate: string;
+}
 
 export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
 
-  const { data: branches = [] } = useQuery({
-    queryKey: ["/api/branches"],
-  });
-
   const form = useForm({
     resolver: zodResolver(branchPaymentSchema),
     defaultValues: {
       branchId: "",
-      amount: "",
-      paymentMethod: "",
-      referenceNumber: "",
-      purpose: "",
-      description: "",
+      totalAmountPKR: "",
+      totalAmountGBP: "",
+      exchangeRate: "",
+      taxPercentage: "1.00",
+      bankId: "",
+      paymentDate: new Date().toISOString().split('T')[0],
+      remarks: "",
     },
   });
 
+  // Watch form values for calculations
+  const totalAmountPKR = form.watch("totalAmountPKR");
+  const taxPercentage = form.watch("taxPercentage");
+  const totalAmountGBP = form.watch("totalAmountGBP");
+  const watchedExchangeRate = form.watch("exchangeRate");
+
+  // Calculate net amount after tax
+  const netAmountPKR = totalAmountPKR && taxPercentage
+    ? (parseFloat(totalAmountPKR) * (1 - parseFloat(taxPercentage) / 100)).toFixed(2)
+    : "0.00";
+
+  // Fetch data
+  const { data: branches } = useQuery<Branch[]>({
+    queryKey: ["/api/branches"],
+    enabled: isOpen,
+  });
+
+  const { data: banks } = useQuery<Bank[]>({
+    queryKey: ["/api/banks"],
+    enabled: isOpen,
+  });
+
+  const { data: currentRate } = useQuery<ExchangeRate>({
+    queryKey: ["/api/exchange-rates/current"],
+    enabled: isOpen,
+  });
+
+  // Auto-populate exchange rate
+  useEffect(() => {
+    if (currentRate?.rate && !form.getValues("exchangeRate")) {
+      form.setValue("exchangeRate", currentRate.rate);
+    }
+  }, [currentRate, form]);
+
+  // Auto-calculate PKR amount when GBP amount or exchange rate changes
+  useEffect(() => {
+    if (totalAmountGBP && watchedExchangeRate) {
+      const calculatedPKR = (parseFloat(totalAmountGBP) * parseFloat(watchedExchangeRate)).toFixed(2);
+      if (calculatedPKR !== totalAmountPKR) {
+        form.setValue("totalAmountPKR", calculatedPKR);
+      }
+    }
+  }, [totalAmountGBP, watchedExchangeRate, form, totalAmountPKR]);
+
   const mutation = useMutation({
     mutationFn: async (data: any) => {
-      // Create a ledger entry for branch payment
-      const ledgerData = {
-        entityType: "branch",
-        entityId: parseInt(data.branchId),
-        description: `Payment sent to branch - ${data.purpose}`,
-        debitAmount: data.amount,
-        creditAmount: "0",
-        transactionType: "payment_sent",
-        referenceNumber: data.referenceNumber || undefined,
-      };
-
-      return await apiRequest("POST", "/api/ledger-entries", ledgerData);
+      return apiRequest("POST", "/api/branch-payments", data);
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/ledger-entries"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/branches"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/branch-payments"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
+      setIsLoading(false);
       toast({
         title: "Success",
-        description: "Payment sent to branch successfully",
+        description: "Branch payment recorded successfully",
       });
       form.reset();
       onClose();
     },
     onError: (error: any) => {
+      setIsLoading(false);
       toast({
         title: "Error",
-        description: error.message || "Failed to send payment to branch",
+        description: error.message || "Failed to record payment",
         variant: "destructive",
       });
     },
@@ -84,66 +137,122 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
 
   const onSubmit = async (data: any) => {
     setIsLoading(true);
-    try {
-      await mutation.mutateAsync(data);
-    } finally {
-      setIsLoading(false);
-    }
+    
+    const paymentData = {
+      ...data,
+      branchId: parseInt(data.branchId),
+      bankId: parseInt(data.bankId),
+      paymentDate: new Date(data.paymentDate),
+      totalAmountPKR: data.totalAmountPKR,
+      totalAmountGBP: data.totalAmountGBP,
+      exchangeRate: data.exchangeRate,
+      taxPercentage: data.taxPercentage,
+      netAmountPKR: netAmountPKR,
+      status: "completed",
+      type: "branch_payment",
+    };
+
+    mutation.mutate(paymentData);
   };
+
+  const selectedBranch = branches?.find((branch) => branch.id.toString() === form.watch("branchId"));
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-[500px]">
+      <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle className="flex items-center justify-between">
-            Payment Sent To Branch
-            <Button variant="ghost" size="sm" onClick={onClose}>
-              <X className="h-4 w-4" />
-            </Button>
+          <DialogTitle className="flex items-center gap-2">
+            <Building2 className="w-5 h-5 text-blue-600" />
+            Record Payment to Branch
           </DialogTitle>
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="branchId"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Select Branch *</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Choose a branch" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      {branches.map((branch: any) => (
-                        <SelectItem key={branch.id} value={branch.id.toString()}>
-                          {branch.name} - {branch.location}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="grid grid-cols-2 gap-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            
+            {/* Branch Selection */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <FormField
                 control={form.control}
-                name="amount"
+                name="branchId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Amount (PKR) *</FormLabel>
+                    <FormLabel>Branch</FormLabel>
+                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="Select branch" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {branches?.map((branch: any) => (
+                          <SelectItem key={branch.id} value={branch.id.toString()}>
+                            <div className="flex items-center gap-2">
+                              <MapPin className="w-4 h-4 text-gray-500" />
+                              {branch.name} - {branch.location}
+                            </div>
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="paymentDate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Payment Date</FormLabel>
+                    <FormControl>
+                      <Input type="date" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
+            {/* Branch Info Display */}
+            {selectedBranch && (
+              <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                <div className="flex items-center gap-2 mb-2">
+                  <Building2 className="w-5 h-5 text-blue-600" />
+                  <h4 className="font-medium text-blue-900">{selectedBranch.name}</h4>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm text-blue-700">
+                  <div className="flex items-center gap-1">
+                    <MapPin className="w-4 h-4" />
+                    {selectedBranch.location}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Users className="w-4 h-4" />
+                    Manager: {selectedBranch.managerName || "Not assigned"}
+                  </div>
+                  <div className="flex items-center gap-1">
+                    <Banknote className="w-4 h-4" />
+                    Status: {selectedBranch.isActive ? "Active" : "Inactive"}
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Payment Details */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <FormField
+                control={form.control}
+                name="totalAmountPKR"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Total Amount Sent (PKR)</FormLabel>
                     <FormControl>
                       <div className="relative">
                         <span className="absolute left-3 top-2.5 text-gray-500">₨</span>
                         <Input 
                           type="number" 
-                          step="0.01"
-                          placeholder="50,000" 
+                          placeholder="500,000" 
                           className="pl-8"
                           {...field} 
                         />
@@ -156,22 +265,110 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
 
               <FormField
                 control={form.control}
-                name="paymentMethod"
+                name="taxPercentage"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Payment Method *</FormLabel>
+                    <FormLabel>Tax Deduction (%)</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Input 
+                          type="number" 
+                          step="0.01" 
+                          placeholder="1.00" 
+                          className="pr-8"
+                          {...field} 
+                        />
+                        <span className="absolute right-3 top-2.5 text-gray-500">%</span>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">
+                  Net Amount (PKR) After Tax
+                </label>
+                <div className="relative">
+                  <span className="absolute left-3 top-2.5 text-gray-500">₨</span>
+                  <Input 
+                    value={netAmountPKR ? parseFloat(netAmountPKR).toLocaleString() : "0.00"}
+                    disabled 
+                    className="pl-8 bg-gray-50"
+                  />
+                </div>
+              </div>
+
+              <FormField
+                control={form.control}
+                name="totalAmountGBP"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Equivalent Amount (GBP)</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <span className="absolute left-3 top-2.5 text-gray-500">£</span>
+                        <Input 
+                          type="number" 
+                          step="0.01" 
+                          placeholder="1,500" 
+                          className="pl-8"
+                          {...field} 
+                        />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="exchangeRate"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Exchange Rate</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Input 
+                          type="number" 
+                          step="0.01" 
+                          placeholder="300.00" 
+                          className="pr-16"
+                          {...field} 
+                        />
+                        <span className="absolute right-3 top-2.5 text-gray-500 text-sm">PKR/GBP</span>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                    {currentRate?.rate && (
+                      <p className="text-sm text-blue-600">
+                        Current rate: £1 = ₨{currentRate.rate}
+                      </p>
+                    )}
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="bankId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Bank Account</FormLabel>
                     <Select onValueChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select method" />
+                          <SelectValue placeholder="Select bank" />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="bank_transfer">Bank Transfer</SelectItem>
-                        <SelectItem value="cash">Cash</SelectItem>
-                        <SelectItem value="cheque">Cheque</SelectItem>
-                        <SelectItem value="online_transfer">Online Transfer</SelectItem>
-                        <SelectItem value="mobile_banking">Mobile Banking</SelectItem>
+                        {banks?.map((bank: any) => (
+                          <SelectItem key={bank.id} value={bank.id.toString()}>
+                            {bank.name} ({bank.code})
+                          </SelectItem>
+                        ))}
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -180,69 +377,45 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
               />
             </div>
 
+            {/* Calculation Display */}
+            {totalAmountGBP && watchedExchangeRate && (
+              <div className="col-span-2 p-4 bg-green-50 rounded-lg border border-green-200">
+                <h4 className="font-medium text-green-900 mb-2">Payment Calculation</h4>
+                <div className="text-sm text-green-800">
+                  £{totalAmountGBP} × {watchedExchangeRate} = ₨{(parseFloat(totalAmountGBP) * parseFloat(watchedExchangeRate)).toLocaleString()}
+                </div>
+                <div className="text-xs text-green-600 mt-1">
+                  Net amount after {taxPercentage}% tax deduction: ₨{parseFloat(netAmountPKR).toLocaleString()}
+                </div>
+              </div>
+            )}
+
+            {/* Remarks */}
             <FormField
               control={form.control}
-              name="referenceNumber"
+              name="remarks"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Reference Number</FormLabel>
+                  <FormLabel>Remarks (Optional)</FormLabel>
                   <FormControl>
-                    <Input placeholder="Transaction reference or receipt number" {...field} />
+                    <Textarea 
+                      placeholder="Additional notes about this payment..."
+                      className="min-h-[80px]"
+                      {...field} 
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
 
-            <FormField
-              control={form.control}
-              name="purpose"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Purpose *</FormLabel>
-                  <Select onValueChange={field.onChange} defaultValue={field.value}>
-                    <FormControl>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select purpose" />
-                      </SelectTrigger>
-                    </FormControl>
-                    <SelectContent>
-                      <SelectItem value="operational_expenses">Operational Expenses</SelectItem>
-                      <SelectItem value="staff_salaries">Staff Salaries</SelectItem>
-                      <SelectItem value="rent_utilities">Rent & Utilities</SelectItem>
-                      <SelectItem value="marketing_expenses">Marketing Expenses</SelectItem>
-                      <SelectItem value="commission_distribution">Commission Distribution</SelectItem>
-                      <SelectItem value="office_supplies">Office Supplies</SelectItem>
-                      <SelectItem value="travel_expenses">Travel Expenses</SelectItem>
-                      <SelectItem value="emergency_fund">Emergency Fund</SelectItem>
-                      <SelectItem value="other">Other</SelectItem>
-                    </SelectContent>
-                  </Select>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Additional Notes</FormLabel>
-                  <FormControl>
-                    <Textarea placeholder="Any additional details about this payment" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="flex justify-end space-x-3 pt-4">
+            {/* Actions */}
+            <div className="flex justify-end space-x-4 pt-4">
               <Button type="button" variant="outline" onClick={onClose}>
                 Cancel
               </Button>
               <Button type="submit" disabled={isLoading}>
-                {isLoading ? "Sending..." : "Send Payment"}
+                {isLoading ? "Recording..." : "Record Payment"}
               </Button>
             </div>
           </form>

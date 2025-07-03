@@ -383,6 +383,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Branch Payments
+  app.post("/api/branch-payments", async (req, res) => {
+    try {
+      const paymentData = {
+        ...req.body,
+        universityId: null, // Branch payments don't have university
+        type: "branch_payment",
+        paymentDate: new Date(req.body.paymentDate),
+      };
+
+      const createdPayment = await storage.createCommissionPayment(paymentData);
+      res.status(201).json(createdPayment);
+    } catch (error) {
+      console.error('Branch payment creation error:', error);
+      res.status(500).json({ message: "Failed to create branch payment" });
+    }
+  });
+
   // Student Commissions
   app.get("/api/student-commissions/:paymentId", async (req, res) => {
     try {

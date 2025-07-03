@@ -5,6 +5,7 @@ import Sidebar from "@/components/layout/sidebar";
 import Header from "@/components/layout/header";
 import PaymentModal from "@/components/modals/payment-modal";
 import PaymentSummaryModal from "@/components/modals/payment-summary-modal";
+import BranchPaymentModal from "@/components/modals/branch-payment-modal";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,6 +14,7 @@ import { Plus, Search, Filter, FileText } from "lucide-react";
 
 export default function CommissionPayments() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
+  const [isBranchPaymentModalOpen, setIsBranchPaymentModalOpen] = useState(false);
   const [isSummaryModalOpen, setIsSummaryModalOpen] = useState(false);
   const [selectedPayment, setSelectedPayment] = useState<any>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -101,10 +103,16 @@ export default function CommissionPayments() {
               </Select>
             </div>
             
-            <Button onClick={() => setIsPaymentModalOpen(true)} className="bg-primary hover:bg-primary/90">
-              <Plus className="w-4 h-4 mr-2" />
-              Record New Payment
-            </Button>
+            <div className="flex space-x-3">
+              <Button onClick={() => setIsPaymentModalOpen(true)} className="bg-primary hover:bg-primary/90">
+                <Plus className="w-4 h-4 mr-2" />
+                Record New Payment
+              </Button>
+              <Button onClick={() => setIsBranchPaymentModalOpen(true)} variant="outline" className="border-blue-200 text-blue-700 hover:bg-blue-50">
+                <Plus className="w-4 h-4 mr-2" />
+                Payment to Branch
+              </Button>
+            </div>
           </div>
 
           {/* Payments Table */}
@@ -231,6 +239,11 @@ export default function CommissionPayments() {
           setSelectedPayment(null);
         }}
         payment={selectedPayment}
+      />
+      
+      <BranchPaymentModal
+        isOpen={isBranchPaymentModalOpen}
+        onClose={() => setIsBranchPaymentModalOpen(false)}
       />
     </div>
   );
