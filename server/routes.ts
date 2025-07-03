@@ -1,6 +1,7 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
+import { emailService } from "./email";
 import { 
   insertInvoiceSchema, 
   insertCommissionPaymentSchema, 
@@ -473,6 +474,140 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       res.status(400).json({ message: "Failed to update payment status" });
     }
+  });
+
+  // Email notification endpoints
+  app.post("/api/notifications/payment-reminder", async (req, res) => {
+    try {
+      const { invoiceId, email } = req.body;
+      
+      // Get invoice details
+      const invoice = await storage.getInvoice(invoiceId);
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+
+      // Get related data
+      const university = await storage.getUniversity(invoice.universityId);
+      const student = await storage.getStudent(invoice.studentId);
+
+      if (!university || !student) {
+        return res.status(404).json({ message: "Related data not found" });
+      }
+
+      // Send payment reminder email
+      const success = await emailService.sendPaymentReminder({
+        to: email || 'finance@dunyaconsultants.com',
+        studentName: student.name,
+        universityName: university.name,
+        invoiceAmount: `${invoice.currency} ${invoice.amount}`,
+        dueDate: new Date(invoice.dueDate || invoice.createdAt).toLocaleDateString(),
+        invoiceId: invoice.id,
+      });
+
+      res.json({ 
+        success, 
+        message: success ? 'Payment reminder sent successfully' : 'Failed to send payment reminder',
+        emailService: emailService.isAvailable() ? 'active' : 'simulation_mode'
+      });
+    } catch (error) {
+      console.error('Payment reminder error:', error);
+      res.status(500).json({ message: "Failed to send payment reminder" });
+    }
+  });
+
+  app.post("/api/notifications/payment-confirmation", async (req, res) => {
+    try {
+      const { paymentId, email } = req.body;
+      
+      // Get payment details
+      const payment = await storage.getCommissionPayment(paymentId);
+      if (!payment) {
+        return res.status(404).json({ message: "Payment not found" });
+      }
+
+      // Get related data
+      const university = await storage.getUniversity(payment.universityId);
+
+      if (!university) {
+        return res.status(404).json({ message: "University not found" });
+      }
+
+      // Send payment confirmation email
+      const success = await emailService.sendPaymentConfirmation({
+        to: email || 'finance@dunyaconsultants.com',
+        studentName: 'Commission Payment', // Generic for commission payments
+        universityName: university.name,
+        paymentAmount: `${payment.currency} ${payment.amount}`,
+        paymentDate: new Date(payment.receivedDate).toLocaleDateString(),
+        paymentId: payment.id,
+      });
+
+      res.json({ 
+        success, 
+        message: success ? 'Payment confirmation sent successfully' : 'Failed to send payment confirmation',
+        emailService: emailService.isAvailable() ? 'active' : 'simulation_mode'
+      });
+    } catch (error) {
+      console.error('Payment confirmation error:', error);
+      res.status(500).json({ message: "Failed to send payment confirmation" });
+    }
+  });
+
+  app.post("/api/notifications/overdue-notice", async (req, res) => {
+    try {
+      const { invoiceId, email } = req.body;
+      
+      // Get invoice details
+      const invoice = await storage.getInvoice(invoiceId);
+      if (!invoice) {
+        return res.status(404).json({ message: "Invoice not found" });
+      }
+
+      // Get related data
+      const university = await storage.getUniversity(invoice.universityId);
+      const student = await storage.getStudent(invoice.studentId);
+
+      if (!university || !student) {
+        return res.status(404).json({ message: "Related data not found" });
+      }
+
+      // Calculate days past due
+      const dueDate = new Date(invoice.dueDate || invoice.createdAt);
+      const today = new Date();
+      const daysPastDue = Math.floor((today.getTime() - dueDate.getTime()) / (1000 * 60 * 60 * 24));
+
+      // Send overdue notification email
+      const success = await emailService.sendOverdueNotification({
+        to: email || 'finance@dunyaconsultants.com',
+        studentName: student.name,
+        universityName: university.name,
+        invoiceAmount: `${invoice.currency} ${invoice.amount}`,
+        daysPastDue: Math.max(0, daysPastDue),
+        invoiceId: invoice.id,
+      });
+
+      res.json({ 
+        success, 
+        message: success ? 'Overdue notice sent successfully' : 'Failed to send overdue notice',
+        emailService: emailService.isAvailable() ? 'active' : 'simulation_mode',
+        daysPastDue: Math.max(0, daysPastDue)
+      });
+    } catch (error) {
+      console.error('Overdue notice error:', error);
+      res.status(500).json({ message: "Failed to send overdue notice" });
+    }
+  });
+
+  // Check email service status
+  app.get("/api/notifications/status", (req, res) => {
+    res.json({
+      isAvailable: emailService.isAvailable(),
+      mode: emailService.isAvailable() ? 'sendgrid_active' : 'simulation_mode',
+      message: emailService.isAvailable() 
+        ? 'Email service is configured and ready'
+        : 'Email service is in simulation mode (check console logs for email content)'
+    });
   });
 
   const httpServer = createServer(app);
