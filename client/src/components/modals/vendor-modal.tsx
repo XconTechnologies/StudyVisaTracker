@@ -16,9 +16,10 @@ import { X } from "lucide-react";
 interface VendorModalProps {
   isOpen: boolean;
   onClose: () => void;
+  vendor?: any;
 }
 
-export default function VendorModal({ isOpen, onClose }: VendorModalProps) {
+export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isLoading, setIsLoading] = useState(false);
@@ -26,25 +27,29 @@ export default function VendorModal({ isOpen, onClose }: VendorModalProps) {
   const form = useForm({
     resolver: zodResolver(insertVendorSchema),
     defaultValues: {
-      name: "",
-      type: "",
-      contactPerson: "",
-      email: "",
-      phone: "",
-      address: "",
-      description: "",
+      name: vendor?.name || "",
+      type: vendor?.type || "",
+      contactPerson: vendor?.contactPerson || "",
+      email: vendor?.email || "",
+      phone: vendor?.phone || "",
+      address: vendor?.address || "",
+      description: vendor?.description || "",
     },
   });
 
   const mutation = useMutation({
     mutationFn: async (data: any) => {
-      return await apiRequest("POST", "/api/vendors", data);
+      if (vendor?.id) {
+        return await apiRequest("PUT", `/api/vendors/${vendor.id}`, data);
+      } else {
+        return await apiRequest("POST", "/api/vendors", data);
+      }
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/vendors"] });
       toast({
         title: "Success",
-        description: "Vendor added successfully",
+        description: vendor?.id ? "Vendor updated successfully" : "Vendor added successfully",
       });
       form.reset();
       onClose();
@@ -72,7 +77,7 @@ export default function VendorModal({ isOpen, onClose }: VendorModalProps) {
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
-            Add New Vendor
+            {vendor?.id ? "Edit Vendor" : "Add New Vendor"}
             <Button variant="ghost" size="sm" onClick={onClose}>
               <X className="h-4 w-4" />
             </Button>
@@ -110,11 +115,19 @@ export default function VendorModal({ isOpen, onClose }: VendorModalProps) {
                       </FormControl>
                       <SelectContent>
                         <SelectItem value="legal">Legal Services</SelectItem>
-                        <SelectItem value="marketing">Marketing</SelectItem>
-                        <SelectItem value="it">IT Services</SelectItem>
-                        <SelectItem value="translation">Translation</SelectItem>
-                        <SelectItem value="office_supplies">Office Supplies</SelectItem>
-                        <SelectItem value="consulting">Consulting</SelectItem>
+                        <SelectItem value="marketing">Marketing & Advertising</SelectItem>
+                        <SelectItem value="it">IT Services & Software</SelectItem>
+                        <SelectItem value="translation">Translation Services</SelectItem>
+                        <SelectItem value="office_supplies">Office Supplies & Equipment</SelectItem>
+                        <SelectItem value="consulting">Educational Consulting</SelectItem>
+                        <SelectItem value="printing">Printing & Stationery</SelectItem>
+                        <SelectItem value="travel">Travel & Accommodation</SelectItem>
+                        <SelectItem value="training">Training & Development</SelectItem>
+                        <SelectItem value="courier">Courier & Logistics</SelectItem>
+                        <SelectItem value="telecommunications">Telecommunications</SelectItem>
+                        <SelectItem value="banking">Banking & Financial Services</SelectItem>
+                        <SelectItem value="real_estate">Real Estate & Property</SelectItem>
+                        <SelectItem value="utilities">Utilities & Maintenance</SelectItem>
                         <SelectItem value="other">Other</SelectItem>
                       </SelectContent>
                     </Select>
@@ -201,7 +214,10 @@ export default function VendorModal({ isOpen, onClose }: VendorModalProps) {
                 Cancel
               </Button>
               <Button type="submit" disabled={isLoading}>
-                {isLoading ? "Adding..." : "Add Vendor"}
+                {isLoading 
+                  ? (vendor?.id ? "Updating..." : "Adding...") 
+                  : (vendor?.id ? "Update Vendor" : "Add Vendor")
+                }
               </Button>
             </div>
           </form>

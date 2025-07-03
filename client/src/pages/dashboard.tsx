@@ -116,18 +116,18 @@ export default function Dashboard() {
               <Button 
                 variant="outline" 
                 className="h-16 text-base font-semibold border-2 border-gray-300 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200"
-                onClick={() => setIsVendorModalOpen(true)}
+                onClick={() => setLocation('/vendor-management')}
               >
                 <Plus className="w-5 h-5 mr-2" />
-                Add Vendor
+                Manage Vendors
               </Button>
               <Button 
                 variant="outline" 
                 className="h-16 text-base font-semibold border-2 border-gray-300 hover:border-green-500 hover:bg-green-50 transition-all duration-200"
-                onClick={() => setIsUniversityModalOpen(true)}
+                onClick={() => setLocation('/university-management')}
               >
                 <Plus className="w-5 h-5 mr-2" />
-                Add University
+                Manage Universities
               </Button>
               <Button 
                 variant="outline" 
