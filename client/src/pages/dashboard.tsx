@@ -315,23 +315,43 @@ export default function Dashboard() {
                   <h3 className="text-lg font-semibold text-gray-900 mb-4">Quick Actions</h3>
                   <div className="space-y-3">
                     <Button 
-                      variant="outline" 
-                      className="w-full justify-center" 
-                      onClick={() => setIsInvoiceModalOpen(true)}
-                    >
-                      <Plus className="w-4 h-4 mr-2" />
-                      Add New Invoice
-                    </Button>
-                    <Button 
-                      className="w-full justify-center bg-primary hover:bg-primary/90"
+                      className="w-full justify-center bg-blue-600 hover:bg-blue-700 text-white"
                       onClick={() => setIsPaymentModalOpen(true)}
                     >
                       <CreditCard className="w-4 h-4 mr-2" />
-                      Record Commission Payment
+                      Payment Received From University
                     </Button>
-                    <Button variant="outline" className="w-full justify-center">
-                      <FolderOutput className="w-4 h-4 mr-2" />
-                      Generate Report
+                    <Button 
+                      variant="outline" 
+                      className="w-full justify-center" 
+                      onClick={() => setLocation('/entity-mapping')}
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add Vendor
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="w-full justify-center" 
+                      onClick={() => setLocation('/entity-mapping')}
+                    >
+                      <Plus className="w-4 h-4 mr-2" />
+                      Add University
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="w-full justify-center" 
+                      onClick={() => setLocation('/students')}
+                    >
+                      <Users className="w-4 h-4 mr-2" />
+                      Add Student
+                    </Button>
+                    <Button 
+                      variant="outline" 
+                      className="w-full justify-center"
+                      onClick={() => setLocation('/commission-payments')}
+                    >
+                      <DollarSign className="w-4 h-4 mr-2" />
+                      Payment Sent To Branch
                     </Button>
                   </div>
                 </CardContent>
