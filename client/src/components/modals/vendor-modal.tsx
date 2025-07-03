@@ -460,58 +460,97 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
                 </div>
 
                 {['CRIZAC', 'ADVENTUS', 'DIRECT'].includes(vendorName) ? (
-                  // Portal vendor - show university badges
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <div className="flex flex-wrap gap-2 max-h-48 overflow-y-auto">
-                      {selectedUniversities.map((university, index) => (
-                        <Badge key={index} variant="secondary" className="text-xs bg-white border shadow-sm">
-                          {university}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const newSelected = selectedUniversities.filter(u => u !== university);
-                              setSelectedUniversities(newSelected);
-                              form.setValue('paymentTerms', `Universities: ${newSelected.join(', ')}`);
-                            }}
-                            className="ml-2 hover:text-red-600 hover:bg-red-50 rounded-full p-0.5"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
-                        </Badge>
-                      ))}
+                  // Portal vendor - enhanced university management
+                  <div className="bg-gray-50 rounded-lg p-4 space-y-4">
+                    {/* Add University Section */}
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
+                      <label className="text-sm font-medium text-gray-700 mb-2 block">Add University</label>
+                      <div className="flex gap-2">
+                        <Input
+                          placeholder="Enter university name..."
+                          className="flex-1 border-gray-300 focus:border-blue-500"
+                          onKeyPress={(e) => {
+                            if (e.key === 'Enter') {
+                              e.preventDefault();
+                              const value = (e.target as HTMLInputElement).value.trim();
+                              if (value && !selectedUniversities.includes(value)) {
+                                addUniversity(value);
+                                (e.target as HTMLInputElement).value = '';
+                              }
+                            }
+                          }}
+                        />
+                        <Button
+                          type="button"
+                          size="sm"
+                          onClick={(e) => {
+                            const input = (e.target as HTMLElement).parentElement?.querySelector('input');
+                            const value = input?.value.trim();
+                            if (value && !selectedUniversities.includes(value)) {
+                              addUniversity(value);
+                              if (input) input.value = '';
+                            }
+                          }}
+                          className="bg-blue-600 text-white hover:bg-blue-700 px-4"
+                        >
+                          <Plus className="h-4 w-4 mr-1" />
+                          Add
+                        </Button>
+                      </div>
                     </div>
 
-                    <div className="flex gap-2 mt-4">
-                      <Input
-                        placeholder="Add custom university..."
-                        className="flex-1 border-gray-300 focus:border-blue-500"
-                        onKeyPress={(e) => {
-                          if (e.key === 'Enter') {
-                            e.preventDefault();
-                            const value = (e.target as HTMLInputElement).value.trim();
-                            if (value) {
-                              addUniversity(value);
-                              (e.target as HTMLInputElement).value = '';
-                            }
-                          }
-                        }}
-                      />
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={(e) => {
-                          const input = (e.target as HTMLElement).parentElement?.querySelector('input');
-                          const value = input?.value.trim();
-                          if (value) {
-                            addUniversity(value);
-                            if (input) input.value = '';
-                          }
-                        }}
-                        className="border-blue-200 text-blue-600 hover:bg-blue-50"
-                      >
-                        <Plus className="h-4 w-4" />
-                      </Button>
+                    {/* Universities List */}
+                    <div className="bg-white rounded-lg border border-gray-200 p-3">
+                      <div className="flex items-center justify-between mb-3">
+                        <label className="text-sm font-medium text-gray-700">
+                          Selected Universities ({selectedUniversities.length})
+                        </label>
+                        {selectedUniversities.length > 0 && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setSelectedUniversities([]);
+                              form.setValue('paymentTerms', '');
+                            }}
+                            className="text-red-600 border-red-200 hover:bg-red-50 text-xs"
+                          >
+                            Clear All
+                          </Button>
+                        )}
+                      </div>
+                      
+                      {selectedUniversities.length === 0 ? (
+                        <div className="text-center py-8 text-gray-500">
+                          <div className="text-sm">No universities selected</div>
+                          <div className="text-xs mt-1">Add universities using the field above</div>
+                        </div>
+                      ) : (
+                        <div className="max-h-40 overflow-y-auto space-y-2">
+                          {selectedUniversities.map((university, index) => (
+                            <div 
+                              key={index} 
+                              className="flex items-center justify-between bg-gray-50 rounded-lg px-3 py-2 group hover:bg-gray-100"
+                            >
+                              <span className="text-sm text-gray-700 flex-1">{university}</span>
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  const newSelected = selectedUniversities.filter(u => u !== university);
+                                  setSelectedUniversities(newSelected);
+                                  form.setValue('paymentTerms', `Universities: ${newSelected.join(', ')}`);
+                                }}
+                                className="h-6 w-6 p-0 text-gray-400 hover:text-red-600 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
+                              >
+                                <X className="h-3 w-3" />
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 ) : (
