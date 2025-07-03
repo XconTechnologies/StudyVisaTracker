@@ -145,9 +145,9 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
   const mutation = useMutation({
     mutationFn: (data: any) => {
       if (vendor?.id) {
-        return apiRequest(`/api/vendors/${vendor.id}`, "PUT", data);
+        return apiRequest("PUT", `/api/vendors/${vendor.id}`, data);
       } else {
-        return apiRequest("/api/vendors", "POST", data);
+        return apiRequest("POST", "/api/vendors", data);
       }
     },
     onSuccess: () => {
