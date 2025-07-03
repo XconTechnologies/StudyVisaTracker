@@ -30,10 +30,11 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
       name: vendor?.name || "",
       type: vendor?.type || "",
       contactPerson: vendor?.contactPerson || "",
-      email: vendor?.email || "",
-      phone: vendor?.phone || "",
+      contactEmail: vendor?.contactEmail || "",
+      contactPhone: vendor?.contactPhone || "",
       address: vendor?.address || "",
-      description: vendor?.description || "",
+      paymentTerms: vendor?.paymentTerms || "",
+      taxId: vendor?.taxId || "",
     },
   });
 
@@ -114,21 +115,10 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
-                        <SelectItem value="legal">Legal Services</SelectItem>
-                        <SelectItem value="marketing">Marketing & Advertising</SelectItem>
-                        <SelectItem value="it">IT Services & Software</SelectItem>
-                        <SelectItem value="translation">Translation Services</SelectItem>
-                        <SelectItem value="office_supplies">Office Supplies & Equipment</SelectItem>
-                        <SelectItem value="consulting">Educational Consulting</SelectItem>
-                        <SelectItem value="printing">Printing & Stationery</SelectItem>
-                        <SelectItem value="travel">Travel & Accommodation</SelectItem>
-                        <SelectItem value="training">Training & Development</SelectItem>
-                        <SelectItem value="courier">Courier & Logistics</SelectItem>
-                        <SelectItem value="telecommunications">Telecommunications</SelectItem>
-                        <SelectItem value="banking">Banking & Financial Services</SelectItem>
-                        <SelectItem value="real_estate">Real Estate & Property</SelectItem>
-                        <SelectItem value="utilities">Utilities & Maintenance</SelectItem>
-                        <SelectItem value="other">Other</SelectItem>
+                        <SelectItem value="PORTAL">Portal Company</SelectItem>
+                        <SelectItem value="UNIVERSITY">University</SelectItem>
+                        <SelectItem value="SERVICE">Service Provider</SelectItem>
+                        <SelectItem value="OTHER">Other</SelectItem>
                       </SelectContent>
                     </Select>
                     <FormMessage />
@@ -154,7 +144,7 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
 
               <FormField
                 control={form.control}
-                name="email"
+                name="contactEmail"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Email</FormLabel>
@@ -169,7 +159,7 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
 
             <FormField
               control={form.control}
-              name="phone"
+              name="contactPhone"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Phone</FormLabel>
@@ -197,12 +187,12 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
 
             <FormField
               control={form.control}
-              name="description"
+              name="paymentTerms"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Description</FormLabel>
+                  <FormLabel>Universities/Services</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Services provided, notes, etc." {...field} />
+                    <Textarea placeholder="Universities managed by this portal..." {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

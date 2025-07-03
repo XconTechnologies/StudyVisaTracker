@@ -67,23 +67,12 @@ export default function VendorManagement() {
 
   const getVendorTypeColor = (type: string) => {
     const colors = {
-      legal: "bg-purple-100 text-purple-800",
-      marketing: "bg-blue-100 text-blue-800",
-      it: "bg-green-100 text-green-800",
-      translation: "bg-orange-100 text-orange-800",
-      office_supplies: "bg-gray-100 text-gray-800",
-      consulting: "bg-yellow-100 text-yellow-800",
-      printing: "bg-pink-100 text-pink-800",
-      travel: "bg-cyan-100 text-cyan-800",
-      training: "bg-indigo-100 text-indigo-800",
-      courier: "bg-red-100 text-red-800",
-      telecommunications: "bg-emerald-100 text-emerald-800",
-      banking: "bg-amber-100 text-amber-800",
-      real_estate: "bg-violet-100 text-violet-800",
-      utilities: "bg-slate-100 text-slate-800",
-      other: "bg-neutral-100 text-neutral-800",
+      PORTAL: "bg-blue-100 text-blue-800",
+      UNIVERSITY: "bg-green-100 text-green-800",
+      SERVICE: "bg-purple-100 text-purple-800",
+      OTHER: "bg-gray-100 text-gray-800",
     };
-    return colors[type as keyof typeof colors] || colors.other;
+    return colors[type as keyof typeof colors] || colors.OTHER;
   };
 
   return (
@@ -165,17 +154,17 @@ export default function VendorManagement() {
                       </div>
                     )}
                     
-                    {vendor.email && (
+                    {vendor.contactEmail && (
                       <div className="flex items-center text-sm text-gray-600">
                         <Mail className="w-4 h-4 mr-2" />
-                        <span className="truncate">{vendor.email}</span>
+                        <span className="truncate">{vendor.contactEmail}</span>
                       </div>
                     )}
                     
-                    {vendor.phone && (
+                    {vendor.contactPhone && (
                       <div className="flex items-center text-sm text-gray-600">
                         <Phone className="w-4 h-4 mr-2" />
-                        <span>{vendor.phone}</span>
+                        <span>{vendor.contactPhone}</span>
                       </div>
                     )}
                     
@@ -186,9 +175,12 @@ export default function VendorManagement() {
                       </div>
                     )}
                     
-                    {vendor.description && (
-                      <div className="text-sm text-gray-500 line-clamp-3">
-                        {vendor.description}
+                    {vendor.paymentTerms && (
+                      <div className="text-sm text-gray-500">
+                        <span className="font-medium text-gray-700">Universities:</span>
+                        <div className="mt-1 text-xs line-clamp-4">
+                          {vendor.paymentTerms.replace('Universities: ', '')}
+                        </div>
                       </div>
                     )}
                   </CardContent>
