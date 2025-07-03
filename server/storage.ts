@@ -53,6 +53,8 @@ export interface IStorage {
   getStudent(id: number): Promise<Student | undefined>;
   searchStudents(query: string): Promise<Student[]>;
   createStudent(student: InsertStudent): Promise<Student>;
+  updateStudent(id: number, student: InsertStudent): Promise<Student | undefined>;
+  deleteStudent(id: number): Promise<void>;
 
   // Invoices
   getInvoices(): Promise<Invoice[]>;
@@ -197,6 +199,21 @@ export class DatabaseStorage implements IStorage {
   async createStudent(insertStudent: InsertStudent): Promise<Student> {
     const [student] = await db.insert(students).values(insertStudent).returning();
     return student;
+  }
+
+  async updateStudent(id: number, insertStudent: InsertStudent): Promise<Student | undefined> {
+    const [student] = await db
+      .update(students)
+      .set(insertStudent)
+      .where(eq(students.id, id))
+      .returning();
+    return student;
+  }
+
+  async deleteStudent(id: number): Promise<void> {
+    await db
+      .delete(students)
+      .where(eq(students.id, id));
   }
 
   async getInvoices(): Promise<Invoice[]> {

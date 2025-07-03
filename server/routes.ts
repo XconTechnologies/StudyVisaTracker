@@ -136,6 +136,119 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/students/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const student = await storage.getStudent(id);
+      if (!student) {
+        res.status(404).json({ message: "Student not found" });
+        return;
+      }
+      res.json(student);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch student" });
+    }
+  });
+
+  app.post("/api/students", async (req, res) => {
+    try {
+      const validatedStudent = insertStudentSchema.parse(req.body);
+      const student = await storage.createStudent(validatedStudent);
+      res.status(201).json(student);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create student" });
+      }
+    }
+  });
+
+  // Bulk import students
+  app.post("/api/students/bulk-import", async (req, res) => {
+    try {
+      const { students } = req.body;
+      if (!Array.isArray(students)) {
+        res.status(400).json({ message: "Students must be an array" });
+        return;
+      }
+
+      const importedStudents = [];
+      let successCount = 0;
+      let errorCount = 0;
+      const errors: any[] = [];
+
+      for (let i = 0; i < students.length; i++) {
+        try {
+          const studentData = students[i];
+          
+          // Convert string dates to Date objects
+          if (studentData.firstPaymentDate && typeof studentData.firstPaymentDate === 'string') {
+            studentData.firstPaymentDate = new Date(studentData.firstPaymentDate);
+          }
+          if (studentData.secondPaymentDate && typeof studentData.secondPaymentDate === 'string') {
+            studentData.secondPaymentDate = new Date(studentData.secondPaymentDate);
+          }
+          if (studentData.thirdPaymentDate && typeof studentData.thirdPaymentDate === 'string') {
+            studentData.thirdPaymentDate = new Date(studentData.thirdPaymentDate);
+          }
+
+          // Validate and create student
+          const validatedStudent = insertStudentSchema.parse(studentData);
+          const createdStudent = await storage.createStudent(validatedStudent);
+          importedStudents.push(createdStudent);
+          successCount++;
+        } catch (error) {
+          errorCount++;
+          errors.push({
+            row: i + 1,
+            data: students[i],
+            error: error instanceof z.ZodError ? error.errors : error.message
+          });
+        }
+      }
+
+      res.status(201).json({
+        success: true,
+        imported: successCount,
+        failed: errorCount,
+        errors: errors.length > 0 ? errors.slice(0, 10) : [], // Return first 10 errors
+        students: importedStudents
+      });
+    } catch (error) {
+      res.status(500).json({ message: "Failed to import students" });
+    }
+  });
+
+  app.put("/api/students/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedStudent = insertStudentSchema.parse(req.body);
+      const student = await storage.updateStudent(id, validatedStudent);
+      if (!student) {
+        res.status(404).json({ message: "Student not found" });
+        return;
+      }
+      res.json(student);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to update student" });
+      }
+    }
+  });
+
+  app.delete("/api/students/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteStudent(id);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete student" });
+    }
+  });
+
   // Invoices
   app.get("/api/invoices", async (req, res) => {
     try {
