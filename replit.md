@@ -236,6 +236,28 @@ The system now supports three official portal categories with their associated u
 - Anglia Ruskin University
 - QA Northumbria
 
+## Email Notification System
+
+The system now includes a comprehensive email notification service for payment management:
+
+### Features
+- **Payment Reminders**: Automated reminders for pending invoice payments
+- **Payment Confirmations**: Instant confirmations when payments are processed
+- **Overdue Notifications**: Urgent alerts for payments past due date
+- **Flexible Configuration**: Works with or without SendGrid API key
+
+### Technical Implementation
+- **SendGrid Integration**: Professional email service with HTML templates
+- **Simulation Mode**: Console logging when API key not provided
+- **REST API Endpoints**: `/api/notifications/` for all email functions
+- **Email Templates**: Professional branded templates with invoice/payment details
+- **Error Handling**: Graceful fallback to simulation mode
+
+### Email Types
+1. **Payment Reminder**: Standard notification for upcoming due dates
+2. **Payment Confirmation**: Success notification with transaction details
+3. **Overdue Notice**: Urgent notification with days past due calculation
+
 ## Changelog
 
 Changelog:
@@ -246,6 +268,7 @@ Changelog:
 - July 02, 2025. Implemented advanced reporting with interactive charts and analytics using Recharts
 - July 03, 2025. Complete student management system with Excel import/export capabilities
 - July 03, 2025. Updated portal categories with complete university lists (ADVENTUS, CRIZAC, DIRECT) and color-coded badges
+- July 03, 2025. Implemented comprehensive email notification system for payment reminders and confirmations
 
 ## User Preferences
 
