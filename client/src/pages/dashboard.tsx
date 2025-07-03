@@ -6,6 +6,9 @@ import Header from "@/components/layout/header";
 import PaymentModal from "@/components/modals/payment-modal";
 import InvoiceModal from "@/components/modals/invoice-modal";
 import ExchangeRateModal from "@/components/modals/exchange-rate-modal";
+import VendorModal from "@/components/modals/vendor-modal";
+import UniversityModal from "@/components/modals/university-modal";
+import BranchPaymentModal from "@/components/modals/branch-payment-modal";
 import CurrencyConverter from "@/components/currency-converter";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -32,6 +35,9 @@ export default function Dashboard() {
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
   const [isInvoiceModalOpen, setIsInvoiceModalOpen] = useState(false);
   const [isExchangeRateModalOpen, setIsExchangeRateModalOpen] = useState(false);
+  const [isVendorModalOpen, setIsVendorModalOpen] = useState(false);
+  const [isUniversityModalOpen, setIsUniversityModalOpen] = useState(false);
+  const [isBranchPaymentModalOpen, setIsBranchPaymentModalOpen] = useState(false);
 
   const { data: stats } = useQuery({
     queryKey: ["/api/dashboard/stats"],
@@ -110,7 +116,7 @@ export default function Dashboard() {
               <Button 
                 variant="outline" 
                 className="h-16 text-base font-semibold border-2 border-gray-300 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200"
-                onClick={() => setLocation('/entity-mapping')}
+                onClick={() => setIsVendorModalOpen(true)}
               >
                 <Plus className="w-5 h-5 mr-2" />
                 Add Vendor
@@ -118,7 +124,7 @@ export default function Dashboard() {
               <Button 
                 variant="outline" 
                 className="h-16 text-base font-semibold border-2 border-gray-300 hover:border-green-500 hover:bg-green-50 transition-all duration-200"
-                onClick={() => setLocation('/entity-mapping')}
+                onClick={() => setIsUniversityModalOpen(true)}
               >
                 <Plus className="w-5 h-5 mr-2" />
                 Add University
@@ -134,7 +140,7 @@ export default function Dashboard() {
               <Button 
                 variant="outline" 
                 className="h-16 text-base font-semibold border-2 border-gray-300 hover:border-orange-500 hover:bg-orange-50 transition-all duration-200"
-                onClick={() => setLocation('/commission-payments')}
+                onClick={() => setIsBranchPaymentModalOpen(true)}
               >
                 <DollarSign className="w-5 h-5 mr-2" />
                 Payment Sent To Branch
@@ -426,6 +432,21 @@ export default function Dashboard() {
       <ExchangeRateModal 
         isOpen={isExchangeRateModalOpen} 
         onClose={() => setIsExchangeRateModalOpen(false)} 
+      />
+
+      <VendorModal 
+        isOpen={isVendorModalOpen} 
+        onClose={() => setIsVendorModalOpen(false)} 
+      />
+
+      <UniversityModal 
+        isOpen={isUniversityModalOpen} 
+        onClose={() => setIsUniversityModalOpen(false)} 
+      />
+
+      <BranchPaymentModal 
+        isOpen={isBranchPaymentModalOpen} 
+        onClose={() => setIsBranchPaymentModalOpen(false)} 
       />
     </div>
   );
