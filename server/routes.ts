@@ -388,9 +388,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { payment, studentCommissions } = req.body;
       
+      // Calculate tax amount
+      const totalAmountPKR = parseFloat(payment.totalAmountPKR);
+      const taxPercentage = parseFloat(payment.taxPercentage);
+      const taxAmountPKR = (totalAmountPKR * taxPercentage / 100).toFixed(2);
+      
       const paymentData = {
         ...payment,
         universityId: null, // Branch payments don't have university
+        taxAmountPKR: taxAmountPKR,
         type: "branch_payment",
         paymentDate: new Date(payment.paymentDate),
       };
