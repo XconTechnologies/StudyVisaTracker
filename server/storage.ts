@@ -281,17 +281,36 @@ export class DatabaseStorage implements IStorage {
   private async createPaymentLedgerEntries(payment: CommissionPayment): Promise<void> {
     // Handle branch payments differently (no university involved)
     if (payment.universityId === null) {
-      // For branch payments, create head office debit entry
+      // For branch payments, create comprehensive ledger entries
+      
+      // 1. Head office debit entry (money going out)
       await this.createLedgerEntry({
         entityType: "head_office",
         entityId: 1, // Assuming head office has ID 1
         type: "debit",
         amountGBP: payment.totalAmountGBP.toString(),
         amountPKR: payment.totalAmountPKR.toString(),
-        description: "Payment to branch",
+        description: "Payment sent to branch",
         referenceType: "commission_payment",
         referenceId: payment.id,
       });
+
+      // 2. Branch credit entry (money received by branch)
+      // Extract branchId from payment object
+      const branchId = payment.branchId;
+      if (branchId) {
+        await this.createLedgerEntry({
+          entityType: "branch",
+          entityId: branchId,
+          type: "credit",
+          amountGBP: payment.totalAmountGBP.toString(),
+          amountPKR: payment.totalAmountPKR.toString(),
+          description: "Payment received from head office",
+          referenceType: "commission_payment",
+          referenceId: payment.id,
+        });
+      }
+
       return;
     }
 

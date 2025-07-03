@@ -128,6 +128,7 @@ export const invoices = pgTable("invoices", {
 export const commissionPayments = pgTable("commission_payments", {
   id: serial("id").primaryKey(),
   universityId: integer("university_id").references(() => universities.id),
+  branchId: integer("branch_id").references(() => branches.id),
   bankId: integer("bank_id").notNull().references(() => banks.id),
   totalAmountPKR: decimal("total_amount_pkr", { precision: 15, scale: 2 }).notNull(),
   taxPercentage: decimal("tax_percentage", { precision: 5, scale: 2 }).notNull(),

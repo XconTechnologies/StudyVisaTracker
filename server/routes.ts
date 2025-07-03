@@ -415,6 +415,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
             };
             const createdCommission = await storage.createStudentCommission(commissionWithPaymentId);
             createdCommissions.push(createdCommission);
+
+            // Create ledger entries for each student commission
+            await storage.createLedgerEntry({
+              entityType: "student",
+              entityId: commission.studentId,
+              type: "credit",
+              amountGBP: commission.amountGBP,
+              amountPKR: commission.amountPKR,
+              description: `Commission from branch payment #${createdPayment.id}`,
+              referenceType: "student_commission",
+              referenceId: createdCommission.id,
+            });
           }
         }
       }
