@@ -13,6 +13,7 @@ import EntityMapping from "@/pages/entity-mapping";
 import Ledger from "@/pages/ledger";
 import VendorManagement from "@/pages/vendor-management";
 import UniversityManagement from "@/pages/university-management";
+import Reminders from "@/pages/reminders";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -29,6 +30,7 @@ function Router() {
       <Route path="/reports" component={Reports} />
       <Route path="/vendor-management" component={VendorManagement} />
       <Route path="/university-management" component={UniversityManagement} />
+      <Route path="/reminders" component={Reminders} />
       <Route component={NotFound} />
     </Switch>
   );

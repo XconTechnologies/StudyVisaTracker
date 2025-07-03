@@ -711,6 +711,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Reminders API
+  app.get("/api/reminders", async (req, res) => {
+    try {
+      const reminders = await storage.getSystemReminders();
+      res.json(reminders);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch reminders" });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

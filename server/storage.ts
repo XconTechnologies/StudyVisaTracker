@@ -98,6 +98,14 @@ export interface IStorage {
     activeStudents: number;
     unpaidInvoicesCount: number;
   }>;
+
+  // System Reminders
+  getSystemReminders(): Promise<{
+    bankReceipts: any[];
+    unpaidBranches: any[];
+    overdueInvoices: any[];
+    vendorConflicts: any[];
+  }>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -527,6 +535,134 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return payment;
+  }
+
+  async getSystemReminders(): Promise<{
+    bankReceipts: any[];
+    unpaidBranches: any[];
+    overdueInvoices: any[];
+    vendorConflicts: any[];
+  }> {
+    // Bank receipts - payments that need receipts/confirmations
+    const paymentsNeedingReceipts = await db
+      .select({
+        id: commissionPayments.id,
+        bankId: commissionPayments.bankId,
+        totalAmountGBP: commissionPayments.totalAmountGBP,
+        totalAmountPKR: commissionPayments.totalAmountPKR,
+        paymentDate: commissionPayments.paymentDate,
+        status: commissionPayments.status,
+        universityId: commissionPayments.universityId,
+        branchId: commissionPayments.branchId
+      })
+      .from(commissionPayments)
+      .where(eq(commissionPayments.status, 'received'));
+
+    const bankReceipts = paymentsNeedingReceipts.map((payment, index) => ({
+      id: `bank_${payment.id}`,
+      title: `Payment Receipt Required - ID #${payment.id}`,
+      description: `Bank confirmation needed for payment processed on ${payment.paymentDate.toDateString()}`,
+      priority: index % 2 === 0 ? 'high' : 'medium',
+      amount: payment.totalAmountGBP ? `£${payment.totalAmountGBP}` : `₨${payment.totalAmountPKR}`,
+      entity: payment.universityId ? 'University Payment' : payment.branchId ? 'Branch Payment' : 'Unknown',
+      dueDate: new Date(payment.paymentDate.getTime() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0]
+    }));
+
+    // Unpaid branches - commission payments pending
+    const unpaidBranchPayments = await db
+      .select({
+        id: commissionPayments.id,
+        branchId: commissionPayments.branchId,
+        totalAmountGBP: commissionPayments.totalAmountGBP,
+        totalAmountPKR: commissionPayments.totalAmountPKR,
+        paymentDate: commissionPayments.paymentDate,
+        status: commissionPayments.status
+      })
+      .from(commissionPayments)
+      .where(eq(commissionPayments.status, 'pending'));
+
+    const unpaidBranches = unpaidBranchPayments.map((payment, index) => {
+      const daysPending = Math.floor((Date.now() - payment.paymentDate.getTime()) / (1000 * 60 * 60 * 24));
+      return {
+        id: `branch_${payment.id}`,
+        title: `Branch Payment Pending - ID #${payment.id}`,
+        description: `Commission payment pending for ${daysPending} days`,
+        priority: daysPending > 10 ? 'high' : 'medium',
+        daysOverdue: daysPending,
+        amount: payment.totalAmountGBP ? `£${payment.totalAmountGBP}` : `₨${payment.totalAmountPKR}`,
+        entity: `Branch ID: ${payment.branchId}`
+      };
+    });
+
+    // Overdue invoices
+    const currentDate = new Date();
+    const overdueInvoicesList = await db
+      .select({
+        id: invoices.id,
+        invoiceNumber: invoices.invoiceNumber,
+        universityId: invoices.universityId,
+        amountGBP: invoices.amountGBP,
+        amountPKR: invoices.amountPKR,
+        dueDate: invoices.dueDate,
+        status: invoices.status
+      })
+      .from(invoices)
+      .where(eq(invoices.status, 'pending'));
+
+    const overdueInvoices = overdueInvoicesList
+      .filter(invoice => invoice.dueDate && invoice.dueDate < currentDate)
+      .map((invoice, index) => {
+        const daysOverdue = Math.floor((currentDate.getTime() - (invoice.dueDate?.getTime() || 0)) / (1000 * 60 * 60 * 24));
+        return {
+          id: `invoice_${invoice.id}`,
+          title: `Overdue Invoice - ${invoice.invoiceNumber || `#${invoice.id}`}`,
+          description: `Invoice overdue by ${daysOverdue} days`,
+          priority: daysOverdue > 20 ? 'high' : 'medium',
+          daysOverdue,
+          amount: invoice.amountGBP ? `£${invoice.amountGBP}` : `₨${invoice.amountPKR}`,
+          entity: `University ID: ${invoice.universityId}`,
+          dueDate: invoice.dueDate?.toISOString().split('T')[0]
+        };
+      });
+
+    // Vendor conflicts - universities assigned to multiple vendors
+    const allVendors = await db.select().from(vendors);
+    const vendorConflicts: any[] = [];
+
+    // Check for duplicate university assignments
+    const universityAssignments: { [key: string]: string[] } = {};
+    
+    allVendors.forEach(vendor => {
+      if (vendor.universities && Array.isArray(vendor.universities)) {
+        vendor.universities.forEach((universityId: any) => {
+          const key = universityId.toString();
+          if (!universityAssignments[key]) {
+            universityAssignments[key] = [];
+          }
+          universityAssignments[key].push(vendor.name);
+        });
+      }
+    });
+
+    Object.entries(universityAssignments).forEach(([universityId, vendorNames], index) => {
+      if (vendorNames.length > 1) {
+        vendorConflicts.push({
+          id: `conflict_${index}`,
+          title: `Multiple Vendor Assignment Conflict`,
+          description: `University ID ${universityId} assigned to ${vendorNames.join(', ')}`,
+          priority: 'high',
+          entity: `University ID: ${universityId}`,
+          status: 'conflict'
+        });
+      }
+    });
+
+    return {
+      bankReceipts: bankReceipts.slice(0, 10), // Limit to 10 items
+      unpaidBranches: unpaidBranches.slice(0, 10),
+      overdueInvoices: overdueInvoices.slice(0, 10),
+      vendorConflicts: vendorConflicts.slice(0, 10)
+    };
   }
 }
 
