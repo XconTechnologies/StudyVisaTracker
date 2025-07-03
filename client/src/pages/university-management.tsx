@@ -23,6 +23,7 @@ export default function UniversityManagement() {
   const [selectedUniversity, setSelectedUniversity] = useState<University | null>(null);
   const [selectedPortal, setSelectedPortal] = useState<string | null>(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [showAll, setShowAll] = useState(true);
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -54,6 +55,9 @@ export default function UniversityManagement() {
     const portal = getUniversityPortal(university.name);
     return matchesSearch && portal === selectedPortal;
   }) || [];
+
+  // Get display universities based on showAll state
+  const displayUniversities = showAll ? filteredUniversities : filteredUniversities.slice(0, 6);
 
   const createUniversityMutation = useMutation({
     mutationFn: (data: InsertUniversity) => 
@@ -169,25 +173,9 @@ export default function UniversityManagement() {
   return (
     <div className="p-6">
       <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-4">
-          {selectedPortal && (
-            <Button 
-              variant="outline" 
-              onClick={() => setSelectedPortal(null)}
-              className="flex items-center gap-2"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back to All Portals
-            </Button>
-          )}
-          <div>
-            <h1 className="text-2xl font-bold text-gray-900">
-              {selectedPortal ? `${selectedPortal} Universities` : 'University Management'}
-            </h1>
-            <p className="text-gray-600">
-              {selectedPortal ? `Manage universities for ${selectedPortal} portal` : 'Manage partner universities and portal categories'}
-            </p>
-          </div>
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">University Management</h1>
+          <p className="text-gray-600">Manage partner universities and portal categories</p>
         </div>
         <Button onClick={() => setIsModalOpen(true)}>
           <Plus className="h-4 w-4 mr-2" />
@@ -195,114 +183,95 @@ export default function UniversityManagement() {
         </Button>
       </div>
 
-      {!selectedPortal ? (
-        <>
-          {/* Portal Summary Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <Card>
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-gray-900">{universities?.length || 0}</div>
-                <div className="text-sm text-gray-500">Total Universities</div>
-              </CardContent>
-            </Card>
-            <Card 
-              className="cursor-pointer hover:shadow-md transition-shadow"
-              onClick={() => setSelectedPortal("ADVENTUS")}
-            >
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-green-600">{adventusUniversities.length}</div>
-                <div className="text-sm text-gray-500">ADVENTUS</div>
-              </CardContent>
-            </Card>
-            <Card 
-              className="cursor-pointer hover:shadow-md transition-shadow"
-              onClick={() => setSelectedPortal("CRIZAC")}
-            >
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-blue-600">{crizacUniversities.length}</div>
-                <div className="text-sm text-gray-500">CRIZAC</div>
-              </CardContent>
-            </Card>
-            <Card 
-              className="cursor-pointer hover:shadow-md transition-shadow"
-              onClick={() => setSelectedPortal("DIRECT")}
-            >
-              <CardContent className="p-4 text-center">
-                <div className="text-2xl font-bold text-orange-600">{directUniversities.length}</div>
-                <div className="text-sm text-gray-500">DIRECT</div>
-              </CardContent>
-            </Card>
-          </div>
+      {/* Portal Filter Tabs */}
+      <div className="mb-6">
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant={selectedPortal === null ? "default" : "outline"}
+            onClick={() => {
+              setSelectedPortal(null);
+              setShowAll(true);
+            }}
+            className="flex items-center gap-2"
+          >
+            All Universities ({universities?.length || 0})
+          </Button>
+          <Button
+            variant={selectedPortal === "ADVENTUS" ? "default" : "outline"}
+            onClick={() => {
+              setSelectedPortal("ADVENTUS");
+              setShowAll(true);
+            }}
+            className="flex items-center gap-2"
+          >
+            <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+            ADVENTUS ({adventusUniversities.length})
+          </Button>
+          <Button
+            variant={selectedPortal === "CRIZAC" ? "default" : "outline"}
+            onClick={() => {
+              setSelectedPortal("CRIZAC");
+              setShowAll(true);
+            }}
+            className="flex items-center gap-2"
+          >
+            <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+            CRIZAC ({crizacUniversities.length})
+          </Button>
+          <Button
+            variant={selectedPortal === "DIRECT" ? "default" : "outline"}
+            onClick={() => {
+              setSelectedPortal("DIRECT");
+              setShowAll(true);
+            }}
+            className="flex items-center gap-2"
+          >
+            <div className="w-3 h-3 bg-orange-500 rounded-full"></div>
+            DIRECT ({directUniversities.length})
+          </Button>
+        </div>
+      </div>
 
-          {/* Portal Sections */}
-          <div className="space-y-8">
-            {["ADVENTUS", "CRIZAC", "DIRECT"].map((portal) => {
-              const portalUniversities = universities?.filter(u => getUniversityPortal(u.name) === portal) || [];
-              const portalStyle = PORTAL_MAPPING[portal as keyof typeof PORTAL_MAPPING];
-              
-              return (
-                <div key={portal}>
-                  <div 
-                    className="flex items-center gap-3 mb-4 cursor-pointer"
-                    onClick={() => setSelectedPortal(portal)}
-                  >
-                    <Badge className={`${portalStyle.color} border-0 text-base px-3 py-1`}>
-                      🟦 {portal}
-                    </Badge>
-                    <span className="text-lg font-semibold">{portalUniversities.length} Universities</span>
-                  </div>
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                    {portalUniversities.slice(0, 6).map(renderUniversityCard)}
-                    {portalUniversities.length > 6 && (
-                      <Card 
-                        className="cursor-pointer hover:shadow-md transition-shadow border-dashed"
-                        onClick={() => setSelectedPortal(portal)}
-                      >
-                        <CardContent className="p-4 flex items-center justify-center">
-                          <div className="text-center text-muted-foreground">
-                            <Building2 className="h-8 w-8 mx-auto mb-2" />
-                            <p>+{portalUniversities.length - 6} more universities</p>
-                            <p className="text-sm">Click to view all</p>
-                          </div>
-                        </CardContent>
-                      </Card>
-                    )}
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </>
-      ) : (
-        <>
-          {/* Search Bar for Selected Portal */}
-          <div className="mb-6">
-            <div className="relative">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-              <Input
-                placeholder="Search universities..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
-            </div>
-          </div>
+      {/* Search Bar */}
+      <div className="mb-6">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+          <Input
+            placeholder="Search universities..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+      </div>
 
-          {/* Universities Grid for Selected Portal */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredUniversities.map(renderUniversityCard)}
-          </div>
+      {/* Universities Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        {displayUniversities.map(renderUniversityCard)}
+      </div>
 
-          {filteredUniversities.length === 0 && (
-            <div className="text-center py-12">
-              <Building2 className="h-12 w-12 mx-auto text-gray-400 mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">No universities found</h3>
-              <p className="text-gray-600">
-                {searchTerm ? "Try adjusting your search criteria" : "No universities available for this portal"}
-              </p>
-            </div>
-          )}
-        </>
+      {/* Show More Button */}
+      {!showAll && filteredUniversities.length > 6 && (
+        <div className="text-center mt-6">
+          <Button 
+            variant="outline" 
+            onClick={() => setShowAll(true)}
+            className="flex items-center gap-2"
+          >
+            <Building2 className="h-4 w-4" />
+            Show {filteredUniversities.length - 6} more universities
+          </Button>
+        </div>
+      )}
+
+      {filteredUniversities.length === 0 && (
+        <div className="text-center py-12">
+          <Building2 className="h-12 w-12 mx-auto text-gray-400 mb-4" />
+          <h3 className="text-lg font-medium text-gray-900 mb-2">No universities found</h3>
+          <p className="text-gray-600">
+            {searchTerm ? "Try adjusting your search criteria" : `No universities available${selectedPortal ? ` for ${selectedPortal} portal` : ""}`}
+          </p>
+        </div>
       )}
 
       <UniversityModal
