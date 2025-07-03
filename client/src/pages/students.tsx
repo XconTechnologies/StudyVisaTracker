@@ -73,7 +73,6 @@ const studentSchema = z.object({
   branch: z.string().optional(),
   portal: z.string().optional(),
   universityId: z.number().optional(),
-  vendorId: z.number().optional(),
   studentId: z.string().optional(),
   portalId: z.string().optional(),
   dcId: z.string().optional(),
@@ -242,19 +241,12 @@ export default function Students() {
     queryKey: ["/api/vendors"],
   });
 
-  // Get universities filtered by selected vendor
-  const getFilteredUniversities = (vendorId: number | null) => {
-    if (!vendorId) return universities;
-    
-    const vendor = vendors.find((v: any) => v.id === vendorId);
-    if (!vendor) return universities;
-    
-    // Map vendor name to portal
-    const vendorPortal = VENDOR_TO_PORTAL[vendor.name as keyof typeof VENDOR_TO_PORTAL];
-    if (!vendorPortal) return universities;
+  // Get universities filtered by selected portal
+  const getFilteredUniversities = (portal: string | null | undefined) => {
+    if (!portal) return universities;
     
     // Get university names for this portal
-    const portalUniversityNames = PORTAL_UNIVERSITIES[vendorPortal as keyof typeof PORTAL_UNIVERSITIES];
+    const portalUniversityNames = PORTAL_UNIVERSITIES[portal as keyof typeof PORTAL_UNIVERSITIES];
     if (!portalUniversityNames) return universities;
     
     // Filter universities by matching names
@@ -637,7 +629,11 @@ export default function Students() {
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>Portal</FormLabel>
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <Select onValueChange={(value) => {
+                                field.onChange(value);
+                                // Clear university selection when portal changes
+                                form.setValue('universityId', undefined);
+                              }} defaultValue={field.value}>
                                 <FormControl>
                                   <SelectTrigger>
                                     <SelectValue placeholder="Select portal" />
@@ -659,8 +655,8 @@ export default function Students() {
                           control={form.control}
                           name="universityId"
                           render={({ field }) => {
-                            const selectedVendorId = form.watch('vendorId');
-                            const filteredUniversities = getFilteredUniversities(selectedVendorId);
+                            const selectedPortal = form.watch('portal');
+                            const filteredUniversities = getFilteredUniversities(selectedPortal);
                             
                             return (
                               <FormItem>
@@ -685,35 +681,7 @@ export default function Students() {
                             );
                           }}
                         />
-                        <FormField
-                          control={form.control}
-                          name="vendorId"
-                          render={({ field }) => (
-                            <FormItem>
-                              <FormLabel>Vendor</FormLabel>
-                              <Select onValueChange={(value) => {
-                                field.onChange(parseInt(value));
-                                // Clear university selection when vendor changes
-                                form.setValue('universityId', undefined);
-                              }} 
-                                      defaultValue={field.value?.toString()}>
-                                <FormControl>
-                                  <SelectTrigger>
-                                    <SelectValue placeholder="Select vendor" />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent>
-                                  {vendors.map((vendor: any) => (
-                                    <SelectItem key={vendor.id} value={vendor.id.toString()}>
-                                      {vendor.name}
-                                    </SelectItem>
-                                  ))}
-                                </SelectContent>
-                              </Select>
-                              <FormMessage />
-                            </FormItem>
-                          )}
-                        />
+
                         <FormField
                           control={form.control}
                           name="studentId"
@@ -1312,12 +1280,7 @@ export default function Students() {
                         {universities.find((u: any) => u.id === selectedStudent.universityId)?.name || '-'}
                       </p>
                     </div>
-                    <div>
-                      <Label>Vendor</Label>
-                      <p className="text-sm font-medium">
-                        {vendors.find((v: any) => v.id === selectedStudent.vendorId)?.name || '-'}
-                      </p>
-                    </div>
+
                     <div>
                       <Label>Student ID</Label>
                       <p className="text-sm font-medium">{selectedStudent.studentId || '-'}</p>
