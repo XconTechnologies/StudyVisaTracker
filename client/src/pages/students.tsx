@@ -113,11 +113,70 @@ const BRANCH_OPTIONS = [
 ];
 
 const PORTAL_OPTIONS = [
-  "Portal A",
-  "Portal B", 
-  "Portal C",
-  "Portal D"
+  "ADVENTUS",
+  "CRIZAC",
+  "DIRECT"
 ];
+
+const PORTAL_UNIVERSITIES = {
+  ADVENTUS: [
+    "London Metropolitan University",
+    "Glasgow Caledonian University (GCU)",
+    "Ulster University (QA)",
+    "Leeds Beckett University",
+    "Northumbria University",
+    "University of Salford",
+    "University of Sunderland",
+    "London South Bank University (LSBU)",
+    "University of Suffolk",
+    "UWE Bristol",
+    "University of Chester",
+    "Edge Hill University",
+    "Robert Gordon University",
+    "Royal Holloway, University of London",
+    "University of Surrey",
+  ],
+  CRIZAC: [
+    "Lincoln University",
+    "Buckinghamshire New University",
+    "Coventry University",
+    "De Montfort University",
+    "Hertfordshire University",
+    "Essex University",
+    "University of Greenwich",
+    "University of Stirling",
+    "Middlesex University",
+    "Nottingham Trent University",
+    "Liverpool John Moores University",
+    "University of West London",
+    "Aston University",
+    "University of Hull - London",
+    "University of East London",
+    "Brunel University London",
+    "Anglia Ruskin University",
+    "Roehampton University",
+    "University of Derby",
+    "Bedfordshire University",
+    "Staffordshire University",
+    "Birmingham City University",
+  ],
+  DIRECT: [
+    "University of Northampton",
+    "Canterbury Christ Church University (CCCU)",
+    "University of Gloucestershire (UOG)",
+    "University for the Creative Arts (UCA)",
+    "University of Law (ULAW)",
+    "Bangor University",
+    "Leeds Trinity University",
+    "Heriot-Watt University",
+    "Ulster University (Belfast)",
+    "Teesside University",
+    "University of Huddersfield",
+    "University of East Anglia",
+    "Anglia Ruskin University",
+    "QA Northumbria",
+  ],
+};
 
 // Format currency helper
 const formatCurrency = (amount: number | string | null, currency: string) => {
@@ -133,6 +192,20 @@ const formatCurrency = (amount: number | string | null, currency: string) => {
 const formatDate = (dateString: string | null) => {
   if (!dateString) return '';
   return new Date(dateString).toLocaleDateString();
+};
+
+// Portal badge helper
+const getPortalBadge = (portal: string) => {
+  switch (portal) {
+    case 'ADVENTUS':
+      return <Badge className="bg-green-100 text-green-800 border-green-200">🟩 ADVENTUS</Badge>;
+    case 'CRIZAC':
+      return <Badge className="bg-blue-100 text-blue-800 border-blue-200">🟦 CRIZAC</Badge>;
+    case 'DIRECT':
+      return <Badge className="bg-orange-100 text-orange-800 border-orange-200">🟧 DIRECT</Badge>;
+    default:
+      return <Badge variant="outline">{portal}</Badge>;
+  }
 };
 
 export default function Students() {
@@ -1031,6 +1104,7 @@ export default function Students() {
                   <TableHead>Sr No.</TableHead>
                   <TableHead>Student Name</TableHead>
                   <TableHead>Branch</TableHead>
+                  <TableHead>Portal</TableHead>
                   <TableHead>University</TableHead>
                   <TableHead>Student ID</TableHead>
                   <TableHead>Commission %</TableHead>
@@ -1061,6 +1135,7 @@ export default function Students() {
                         <TableCell>{student.srNo || '-'}</TableCell>
                         <TableCell className="font-medium">{student.name}</TableCell>
                         <TableCell>{student.branch || '-'}</TableCell>
+                        <TableCell>{student.portal ? getPortalBadge(student.portal) : '-'}</TableCell>
                         <TableCell>{university?.name || '-'}</TableCell>
                         <TableCell>{student.studentId || '-'}</TableCell>
                         <TableCell>{student.commissionPercentage ? `${student.commissionPercentage}%` : '-'}</TableCell>
@@ -1162,7 +1237,9 @@ export default function Students() {
                     </div>
                     <div>
                       <Label>Portal</Label>
-                      <p className="text-sm font-medium">{selectedStudent.portal || '-'}</p>
+                      <div className="mt-1">
+                        {selectedStudent.portal ? getPortalBadge(selectedStudent.portal) : '-'}
+                      </div>
                     </div>
                     <div>
                       <Label>University</Label>

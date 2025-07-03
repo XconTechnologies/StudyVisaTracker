@@ -175,6 +175,67 @@ The system now includes comprehensive reporting capabilities with interactive ch
 - **Real-time Analytics**: Live data processing and chart updates
 - **Mobile Responsive**: Charts adapt to different screen sizes
 
+## Portal Categories
+
+The system now supports three official portal categories with their associated universities:
+
+### 🟩 ADVENTUS Portal (Green)
+- London Metropolitan University
+- Glasgow Caledonian University (GCU)
+- Ulster University (QA)
+- Leeds Beckett University
+- Northumbria University
+- University of Salford
+- University of Sunderland
+- London South Bank University (LSBU)
+- University of Suffolk
+- UWE Bristol
+- University of Chester
+- Edge Hill University
+- Robert Gordon University
+- Royal Holloway, University of London
+- University of Surrey
+
+### 🟦 CRIZAC Portal (Blue)
+- Lincoln University
+- Buckinghamshire New University
+- Coventry University
+- De Montfort University
+- Hertfordshire University
+- Essex University
+- University of Greenwich
+- University of Stirling
+- Middlesex University
+- Nottingham Trent University
+- Liverpool John Moores University
+- University of West London
+- Aston University
+- University of Hull - London
+- University of East London
+- Brunel University London
+- Anglia Ruskin University
+- Roehampton University
+- University of Derby
+- Bedfordshire University
+- Staffordshire University
+- Birmingham City University
+
+### 🟧 DIRECT Portal (Orange)
+- University of Northampton
+- Canterbury Christ Church University (CCCU)
+- University of Gloucestershire (UOG)
+- University for the Creative Arts (UCA)
+- University of Law (ULAW)
+- Bangor University
+- Leeds Trinity University
+- Heriot-Watt University
+- Ulster University (Belfast)
+- Teesside University
+- University of Huddersfield
+- University of East Anglia
+- Anglia Ruskin University
+- QA Northumbria
+
 ## Changelog
 
 Changelog:
@@ -183,6 +244,8 @@ Changelog:
 - July 02, 2025. Comprehensive ledger system with multi-entity double-entry bookkeeping
 - July 02, 2025. Added Entity Mapping dashboard for relationship visualization
 - July 02, 2025. Implemented advanced reporting with interactive charts and analytics using Recharts
+- July 03, 2025. Complete student management system with Excel import/export capabilities
+- July 03, 2025. Updated portal categories with complete university lists (ADVENTUS, CRIZAC, DIRECT) and color-coded badges
 
 ## User Preferences
 
