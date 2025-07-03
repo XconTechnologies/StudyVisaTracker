@@ -250,7 +250,9 @@ export default function Students() {
     if (!portalUniversityNames) return universities;
     
     // Filter universities by matching names
-    return universities.filter((u: any) => portalUniversityNames.includes(u.name));
+    const filtered = universities.filter((u: any) => portalUniversityNames.includes(u.name));
+    console.log(`Portal: ${portal}, Available universities: ${universities.length}, Filtered: ${filtered.length}`);
+    return filtered;
   };
 
   // Form for adding/editing students
@@ -662,10 +664,10 @@ export default function Students() {
                               <FormItem>
                                 <FormLabel>University</FormLabel>
                                 <Select onValueChange={(value) => field.onChange(parseInt(value))} 
-                                        defaultValue={field.value?.toString()}>
+                                        value={field.value?.toString() || ""}>
                                   <FormControl>
                                     <SelectTrigger>
-                                      <SelectValue placeholder="Select university" />
+                                      <SelectValue placeholder={selectedPortal ? `Select ${selectedPortal} university` : "Select university"} />
                                     </SelectTrigger>
                                   </FormControl>
                                   <SelectContent>
