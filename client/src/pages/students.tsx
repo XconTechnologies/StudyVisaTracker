@@ -105,11 +105,26 @@ const studentSchema = z.object({
 type StudentFormData = z.infer<typeof studentSchema>;
 
 const BRANCH_OPTIONS = [
-  "Lahore",
-  "Karachi", 
+  // Pakistan Branches
+  "Lahore – DHA Phase 1",
+  "Lahore – Johar Town",
+  "Sargodha",
+  "Mian Channu",
+  "Mandi Bahauddin",
+  "Sheikhupura",
+  "Multan",
+  "Jehlum",
+  "Peshawar",
+  "Mardan",
   "Islamabad",
+  "Karachi",
+  "Gujranwala",
   "Faisalabad",
-  "Rawalpindi"
+  "Sialkot",
+  // International Branches
+  "Jeddah – Saudi Arabia",
+  "Istanbul – Turkey",
+  "Edinburgh – United Kingdom"
 ];
 
 const PORTAL_OPTIONS = [
