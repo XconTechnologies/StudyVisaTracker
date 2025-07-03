@@ -26,6 +26,8 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
   const [isLoading, setIsLoading] = useState(false);
   const [selectedUniversities, setSelectedUniversities] = useState<string[]>([]);
   const [availableUniversities, setAvailableUniversities] = useState<string[]>([]);
+  const [showFullForm, setShowFullForm] = useState(false);
+  const [vendorName, setVendorName] = useState("");
 
   const form = useForm({
     resolver: zodResolver(insertVendorSchema),
@@ -120,70 +122,45 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
 
   const syncUniversitiesWithVendorData = async () => {
     try {
-      // Get all current universities
       const universities = await apiRequest("/api/universities", "GET");
       
-      // Update or create universities based on vendor data
       for (const universityName of selectedUniversities) {
         const existingUniversity = universities.find((u: any) => u.name === universityName);
         
         if (!existingUniversity) {
-          // Create new university
           await apiRequest("/api/universities", "POST", {
             name: universityName,
-            country: "United Kingdom", // Default country for portal universities
+            country: "United Kingdom",
             commissionRate: 0,
             isActive: true,
           });
         }
       }
     } catch (error) {
-      console.error("Error syncing universities with vendor data:", error);
+      console.error("Error syncing universities:", error);
     }
   };
-
-  const removeUniversity = (university: string) => {
-    const newSelected = selectedUniversities.filter(u => u !== university);
-    setSelectedUniversities(newSelected);
-    form.setValue('paymentTerms', `Universities: ${newSelected.join(', ')}`);
-  };
-
-  // Initialize universities when editing an existing vendor
-  useEffect(() => {
-    if (vendor?.paymentTerms && isOpen) {
-      const universitiesText = vendor.paymentTerms.replace('Universities: ', '');
-      const universities = universitiesText.split(', ').filter(u => u.trim());
-      setSelectedUniversities(universities);
-    } else if (isOpen) {
-      setSelectedUniversities([]);
-    }
-  }, [vendor, isOpen]);
 
   const mutation = useMutation({
-    mutationFn: async (data: any) => {
+    mutationFn: (data: any) => {
       if (vendor?.id) {
-        return await apiRequest("PUT", `/api/vendors/${vendor.id}`, data);
+        return apiRequest(`/api/vendors/${vendor.id}`, "PUT", data);
       } else {
-        return await apiRequest("POST", "/api/vendors", data);
+        return apiRequest("/api/vendors", "POST", data);
       }
     },
-    onSuccess: async () => {
-      // Sync universities with the vendor data
-      await syncUniversitiesWithVendorData();
-      
+    onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/vendors"] });
-      queryClient.invalidateQueries({ queryKey: ["/api/universities"] });
       toast({
         title: "Success",
-        description: vendor?.id ? "Vendor updated successfully" : "Vendor added successfully",
+        description: vendor?.id ? "Vendor updated successfully" : "Vendor created successfully",
       });
-      form.reset();
       onClose();
     },
     onError: (error: any) => {
       toast({
         title: "Error",
-        description: error.message || "Failed to add vendor",
+        description: error.message || "Failed to save vendor",
         variant: "destructive",
       });
     },
@@ -192,9 +169,11 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
   const onSubmit = async (data: any) => {
     setIsLoading(true);
     try {
-      // Add universities array to the vendor data
+      await syncUniversitiesWithVendorData();
+      
       const vendorData = {
         ...data,
+        type: "PORTAL",
         universities: selectedUniversities,
       };
       await mutation.mutateAsync(vendorData);
@@ -203,191 +182,257 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
     }
   };
 
+  useEffect(() => {
+    if (vendor) {
+      setSelectedUniversities(vendor.universities || []);
+      setVendorName(vendor.name || "");
+      setShowFullForm(true);
+      form.reset({
+        name: vendor.name || "",
+        type: vendor.type || "PORTAL",
+        contactPerson: vendor.contactPerson || "",
+        contactEmail: vendor.contactEmail || "",
+        contactPhone: vendor.contactPhone || "",
+        address: vendor.address || "",
+        paymentTerms: vendor.paymentTerms || "",
+        taxId: vendor.taxId || "",
+      });
+    } else {
+      setSelectedUniversities([]);
+      setVendorName("");
+      setShowFullForm(false);
+      form.reset({
+        name: "",
+        type: "PORTAL",
+        contactPerson: "",
+        contactEmail: "",
+        contactPhone: "",
+        address: "",
+        paymentTerms: "",
+        taxId: "",
+      });
+    }
+  }, [vendor, form]);
+
+  const handleClose = () => {
+    setShowFullForm(false);
+    setVendorName("");
+    setSelectedUniversities([]);
+    form.reset();
+    onClose();
+  };
+
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={isOpen} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>
           <DialogTitle className="flex items-center justify-between">
             {vendor?.id ? "Edit Vendor" : "Add New Vendor"}
-            <Button variant="ghost" size="sm" onClick={onClose}>
+            <Button variant="ghost" size="sm" onClick={handleClose}>
               <X className="h-4 w-4" />
             </Button>
           </DialogTitle>
         </DialogHeader>
 
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="name"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Vendor Name *</FormLabel>
-                  <FormControl>
-                    <Select onValueChange={(value) => {
-                      field.onChange(value);
-                      handlePortalChange(value);
-                    }} defaultValue={field.value}>
-                      <SelectTrigger>
-                        <SelectValue placeholder="Select portal company" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="CRIZAC">CRIZAC</SelectItem>
-                        <SelectItem value="ADVENTUS">ADVENTUS</SelectItem>
-                        <SelectItem value="DIRECT">DIRECT</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="contactPerson"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Contact Person</FormLabel>
-                    <FormControl>
-                      <Input placeholder="John Doe" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="contactEmail"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input type="email" placeholder="contact@vendor.com" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+        {!showFullForm ? (
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm font-medium">Vendor Name *</label>
+              <Select 
+                onValueChange={(value) => {
+                  setVendorName(value);
+                  form.setValue('name', value);
+                  handlePortalChange(value);
+                  setShowFullForm(true);
+                }} 
+                defaultValue={vendorName}
+              >
+                <SelectTrigger className="mt-2">
+                  <SelectValue placeholder="Select portal company" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="CRIZAC">CRIZAC</SelectItem>
+                  <SelectItem value="ADVENTUS">ADVENTUS</SelectItem>
+                  <SelectItem value="DIRECT">DIRECT</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
-
-            <FormField
-              control={form.control}
-              name="contactPhone"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Phone</FormLabel>
-                  <FormControl>
-                    <Input placeholder="+92 300 1234567" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="address"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Address</FormLabel>
-                  <FormControl>
-                    <Input placeholder="Business address" {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <FormLabel>Universities/Services</FormLabel>
-                <span className="text-sm text-gray-500">
-                  {selectedUniversities.length} universities
-                </span>
-              </div>
-              
-              {/* Selected Universities */}
-              <div className="space-y-2 max-h-48 overflow-y-auto border rounded-md p-3">
-                {selectedUniversities.length > 0 ? (
-                  selectedUniversities.map((university, index) => (
-                    <div key={index} className="flex items-center justify-between bg-gray-50 p-2 rounded-sm">
-                      <span className="text-sm text-gray-700">{university}</span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => removeUniversity(university)}
-                        className="h-6 w-6 p-0 text-red-500 hover:text-red-700"
-                      >
-                        <Minus className="h-3 w-3" />
-                      </Button>
-                    </div>
-                  ))
-                ) : (
-                  <div className="text-center py-4 text-gray-500 text-sm">
-                    Select a portal to load universities
-                  </div>
-                )}
-              </div>
-
-              {/* Add Custom University */}
-              <div className="flex gap-2">
-                <Input
-                  placeholder="Add custom university..."
-                  onKeyPress={(e) => {
-                    if (e.key === 'Enter') {
-                      e.preventDefault();
-                      const value = (e.target as HTMLInputElement).value.trim();
-                      if (value) {
-                        addUniversity(value);
-                        (e.target as HTMLInputElement).value = '';
-                      }
-                    }
-                  }}
-                />
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={(e) => {
-                    const input = (e.target as HTMLElement).parentElement?.querySelector('input');
-                    const value = input?.value.trim();
-                    if (value) {
-                      addUniversity(value);
-                      if (input) input.value = '';
-                    }
-                  }}
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="outline" onClick={handleClose}>
+                Cancel
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <div className="p-3 bg-gray-50 rounded-md">
+                <div className="text-sm text-gray-600">Selected Vendor:</div>
+                <div className="text-lg font-semibold text-gray-900">{vendorName}</div>
+                <Button 
+                  type="button" 
+                  variant="link" 
+                  size="sm" 
+                  onClick={() => setShowFullForm(false)}
+                  className="p-0 h-auto text-blue-600"
                 >
-                  <Plus className="h-4 w-4" />
+                  Change vendor
                 </Button>
               </div>
 
-              {/* Hidden field for form submission */}
+              <input type="hidden" {...form.register('name')} value={vendorName} />
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="contactPerson"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Contact Person</FormLabel>
+                      <FormControl>
+                        <Input placeholder="John Doe" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="contactEmail"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Email</FormLabel>
+                      <FormControl>
+                        <Input placeholder="contact@vendor.com" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="contactPhone"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phone</FormLabel>
+                      <FormControl>
+                        <Input placeholder="+92 300 1234567" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="taxId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Tax ID</FormLabel>
+                      <FormControl>
+                        <Input placeholder="TAX123456" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
               <FormField
                 control={form.control}
-                name="paymentTerms"
+                name="address"
                 render={({ field }) => (
-                  <input type="hidden" {...field} />
+                  <FormItem>
+                    <FormLabel>Address</FormLabel>
+                    <FormControl>
+                      <Textarea placeholder="Business address" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )}
               />
-            </div>
 
-            <div className="flex justify-end space-x-3 pt-4">
-              <Button type="button" variant="outline" onClick={onClose}>
-                Cancel
-              </Button>
-              <Button type="submit" disabled={isLoading}>
-                {isLoading 
-                  ? (vendor?.id ? "Updating..." : "Adding...") 
-                  : (vendor?.id ? "Update Vendor" : "Add Vendor")
-                }
-              </Button>
-            </div>
-          </form>
-        </Form>
+              <div>
+                <label className="text-sm font-medium">
+                  Universities/Services ({selectedUniversities.length} universities)
+                </label>
+                <div className="mt-2 flex flex-wrap gap-2 max-h-32 overflow-y-auto">
+                  {selectedUniversities.map((university, index) => (
+                    <Badge key={index} variant="secondary" className="text-xs">
+                      {university}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const newSelected = selectedUniversities.filter(u => u !== university);
+                          setSelectedUniversities(newSelected);
+                          form.setValue('paymentTerms', `Universities: ${newSelected.join(', ')}`);
+                        }}
+                        className="ml-1 hover:text-red-600"
+                      >
+                        <Minus className="h-3 w-3" />
+                      </button>
+                    </Badge>
+                  ))}
+                </div>
+
+                <div className="flex gap-2 mt-2">
+                  <Input
+                    placeholder="Add custom university..."
+                    onKeyPress={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const value = (e.target as HTMLInputElement).value.trim();
+                        if (value) {
+                          addUniversity(value);
+                          (e.target as HTMLInputElement).value = '';
+                        }
+                      }
+                    }}
+                  />
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={(e) => {
+                      const input = (e.target as HTMLElement).parentElement?.querySelector('input');
+                      const value = input?.value.trim();
+                      if (value) {
+                        addUniversity(value);
+                        if (input) input.value = '';
+                      }
+                    }}
+                  >
+                    <Plus className="h-4 w-4" />
+                  </Button>
+                </div>
+
+                <FormField
+                  control={form.control}
+                  name="paymentTerms"
+                  render={({ field }) => (
+                    <input type="hidden" {...field} />
+                  )}
+                />
+              </div>
+
+              <div className="flex justify-end space-x-3 pt-4">
+                <Button type="button" variant="outline" onClick={handleClose}>
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={isLoading}>
+                  {isLoading 
+                    ? (vendor?.id ? "Updating..." : "Adding...") 
+                    : (vendor?.id ? "Update Vendor" : "Add Vendor")
+                  }
+                </Button>
+              </div>
+            </form>
+          </Form>
+        )}
       </DialogContent>
     </Dialog>
   );
