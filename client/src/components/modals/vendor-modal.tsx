@@ -28,7 +28,7 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
     resolver: zodResolver(insertVendorSchema),
     defaultValues: {
       name: vendor?.name || "",
-      type: vendor?.type || "",
+      type: "PORTAL",
       contactPerson: vendor?.contactPerson || "",
       contactEmail: vendor?.contactEmail || "",
       contactPhone: vendor?.contactPhone || "",
@@ -37,6 +37,17 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
       taxId: vendor?.taxId || "",
     },
   });
+
+  const portalUniversities = {
+    CRIZAC: "Lincoln University, Buckinghamshire New University, Coventry University, De Montfort University, Hertfordshire University, Essex University, University of Greenwich, University of Stirling, Middlesex University, Nottingham Trent University, Liverpool John Moores University, University of West London, Aston University, University of Hull - London, University of East London, Brunel University London, Anglia Ruskin University, Roehampton University, University of Derby, Bedfordshire University, Staffordshire University, Birmingham City University",
+    ADVENTUS: "London Metropolitan University, Glasgow Caledonian University (GCU), Ulster University (QA), Leeds Beckett University, Northumbria University, University of Salford, University of Sunderland, London South Bank University (LSBU), University of Suffolk, UWE Bristol, University of Chester, Edge Hill University, Robert Gordon University, Royal Holloway University of London, University of Surrey",
+    DIRECT: "University of Northampton, Canterbury Christ Church University (CCCU), University of Gloucestershire (UOG), University for the Creative Arts (UCA), University of Law (ULAW), Bangor University, Leeds Trinity University, Heriot-Watt University, Ulster University (Belfast), Teesside University, University of Huddersfield, University of East Anglia, Anglia Ruskin University, QA Northumbria"
+  };
+
+  const handlePortalChange = (portal: string) => {
+    form.setValue('name', portal);
+    form.setValue('paymentTerms', `Universities: ${portalUniversities[portal as keyof typeof portalUniversities]}`);
+  };
 
   const mutation = useMutation({
     mutationFn: async (data: any) => {
@@ -87,45 +98,31 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
 
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="name"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Vendor Name *</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Legal Associates LLP" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="type"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Vendor Type *</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue placeholder="Select type" />
-                        </SelectTrigger>
-                      </FormControl>
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Vendor Name *</FormLabel>
+                  <FormControl>
+                    <Select onValueChange={(value) => {
+                      field.onChange(value);
+                      handlePortalChange(value);
+                    }} defaultValue={field.value}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select portal company" />
+                      </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="PORTAL">Portal Company</SelectItem>
-                        <SelectItem value="UNIVERSITY">University</SelectItem>
-                        <SelectItem value="SERVICE">Service Provider</SelectItem>
-                        <SelectItem value="OTHER">Other</SelectItem>
+                        <SelectItem value="CRIZAC">CRIZAC</SelectItem>
+                        <SelectItem value="ADVENTUS">ADVENTUS</SelectItem>
+                        <SelectItem value="DIRECT">DIRECT</SelectItem>
                       </SelectContent>
                     </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
 
             <div className="grid grid-cols-2 gap-4">
               <FormField
@@ -178,7 +175,7 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
                 <FormItem>
                   <FormLabel>Address</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Business address" {...field} />
+                    <Input placeholder="Business address" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -192,7 +189,12 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
                 <FormItem>
                   <FormLabel>Universities/Services</FormLabel>
                   <FormControl>
-                    <Textarea placeholder="Universities managed by this portal..." {...field} />
+                    <Textarea 
+                      placeholder="Universities managed by this portal..." 
+                      className="min-h-[120px]"
+                      readOnly
+                      {...field} 
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
