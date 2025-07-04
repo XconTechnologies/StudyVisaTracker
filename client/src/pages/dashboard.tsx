@@ -73,7 +73,7 @@ export default function Dashboard() {
       <div className="flex-1 overflow-hidden">
         <Header title="Dashboard" />
         
-        <main className="flex-1 overflow-auto p-3 max-w-full dashboard-container">
+        <main className="flex-1 overflow-x-auto overflow-y-auto p-3 w-full min-w-0" style={{ maxHeight: 'calc(100vh - 60px)' }}>
           {/* Dashboard Header */}
           <div className="mb-3">
             <div className="flex items-center justify-between">
@@ -238,9 +238,11 @@ export default function Dashboard() {
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Quick Actions</h2>
             
-            <div className="dashboard-grid">
+            <div className="overflow-x-auto w-full">
+              <div className="flex flex-wrap gap-4 min-w-max"
+                   style={{ minWidth: '1200px' }}>
               {/* Add Vendor */}
-              <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200 min-w-0">
+              <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200 min-w-0 flex-shrink-0 w-48">
                 <CardContent className="p-4">
                   <div className="text-center min-w-0">
                     <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-3">
@@ -392,11 +394,9 @@ export default function Dashboard() {
                   </div>
                 </CardContent>
               </Card>
+              </div>
             </div>
           </div>
-
-
-
 
         </main>
       </div>
