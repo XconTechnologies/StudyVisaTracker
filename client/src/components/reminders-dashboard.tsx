@@ -117,7 +117,16 @@ export default function RemindersDashboard() {
           </Alert>
           
           <div className="grid gap-4">
-            {reminders?.bankReceipts.map((item) => (
+            {reminders?.bankReceipts.length === 0 ? (
+              <Card className="border-dashed border-2 border-gray-200">
+                <CardContent className="p-8 text-center">
+                  <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">All Bank Receipts Complete</h3>
+                  <p className="text-gray-600">No pending bank receipts require attention at this time.</p>
+                </CardContent>
+              </Card>
+            ) : (
+              reminders?.bankReceipts.map((item) => (
               <Card key={item.id} className="border-l-4 border-l-blue-500 hover:shadow-md transition-shadow">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
@@ -152,7 +161,7 @@ export default function RemindersDashboard() {
                       Due: {item.dueDate}
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => setSelectedReminder(item)}>
                         <FileText className="h-4 w-4 mr-1" />
                         View Details
                       </Button>
@@ -162,9 +171,22 @@ export default function RemindersDashboard() {
                       </Button>
                     </div>
                   </div>
+
+                  {/* Resolution Steps */}
+                  <div className="mt-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+                    <h4 className="font-medium text-blue-800 mb-2">How to Resolve:</h4>
+                    <ul className="text-sm text-blue-700 space-y-1">
+                      <li>• Go to Receipt Management → Find pending receipt</li>
+                      <li>• Upload bank receipt document or screenshot</li>
+                      <li>• Verify transaction details match payment record</li>
+                      <li>• Update receipt status to "processed"</li>
+                      <li>• Notify accounts department of receipt completion</li>
+                    </ul>
+                  </div>
                 </CardContent>
               </Card>
-            ))}
+              ))
+            )}
           </div>
         </TabsContent>
 
@@ -213,15 +235,26 @@ export default function RemindersDashboard() {
                       Amount: {item.amount}
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm">
-                        <Clock className="h-4 w-4 mr-1" />
-                        View History
+                      <Button variant="outline" size="sm" onClick={() => setSelectedReminder(item)}>
+                        <FileText className="h-4 w-4 mr-1" />
+                        View Details
                       </Button>
                       <Button size="sm" className="bg-orange-600 hover:bg-orange-700">
                         <Send className="h-4 w-4 mr-1" />
                         Process Payment
                       </Button>
                     </div>
+                  </div>
+
+                  {/* Resolution Steps */}
+                  <div className="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-200">
+                    <h4 className="font-medium text-orange-800 mb-2">How to Resolve:</h4>
+                    <ul className="text-sm text-orange-700 space-y-1">
+                      <li>• Go to Branch Payments → Find Payment ID {item.id.replace('branch_', '')}</li>
+                      <li>• Update distribution status from "not_distributed" to "fully_distributed"</li>
+                      <li>• Set distribution date and branch allocation amounts</li>
+                      <li>• Generate payment vouchers for branch offices</li>
+                    </ul>
                   </div>
                 </CardContent>
               </Card>
@@ -239,7 +272,16 @@ export default function RemindersDashboard() {
           </Alert>
           
           <div className="grid gap-4">
-            {reminders?.overdueInvoices.map((item) => (
+            {reminders?.overdueInvoices.length === 0 ? (
+              <Card className="border-dashed border-2 border-gray-200">
+                <CardContent className="p-8 text-center">
+                  <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-4" />
+                  <h3 className="text-lg font-medium text-gray-900 mb-2">No Overdue Invoices</h3>
+                  <p className="text-gray-600">All invoices are current and up to date. Great work!</p>
+                </CardContent>
+              </Card>
+            ) : (
+              reminders?.overdueInvoices.map((item) => (
               <Card key={item.id} className="border-l-4 border-l-red-500 hover:shadow-md transition-shadow">
                 <CardHeader className="pb-3">
                   <div className="flex items-center justify-between">
@@ -274,7 +316,7 @@ export default function RemindersDashboard() {
                       Original Due: {item.dueDate}
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => setSelectedReminder(item)}>
                         <FileText className="h-4 w-4 mr-1" />
                         View Invoice
                       </Button>
@@ -284,9 +326,22 @@ export default function RemindersDashboard() {
                       </Button>
                     </div>
                   </div>
+
+                  {/* Resolution Steps */}
+                  <div className="mt-4 p-3 bg-red-50 rounded-lg border border-red-200">
+                    <h4 className="font-medium text-red-800 mb-2">How to Resolve:</h4>
+                    <ul className="text-sm text-red-700 space-y-1">
+                      <li>• Go to Invoice Management → Find overdue invoice</li>
+                      <li>• Contact university finance department immediately</li>
+                      <li>• Send formal overdue notice via email</li>
+                      <li>• Update payment status when payment received</li>
+                      <li>• Consider applying late payment fees if applicable</li>
+                    </ul>
+                  </div>
                 </CardContent>
               </Card>
-            ))}
+              ))
+            )}
           </div>
         </TabsContent>
 
@@ -335,7 +390,7 @@ export default function RemindersDashboard() {
                       Requires manual resolution
                     </div>
                     <div className="flex gap-2">
-                      <Button variant="outline" size="sm">
+                      <Button variant="outline" size="sm" onClick={() => setSelectedReminder(item)}>
                         <FileText className="h-4 w-4 mr-1" />
                         View Details
                       </Button>
@@ -344,6 +399,18 @@ export default function RemindersDashboard() {
                         Resolve Conflict
                       </Button>
                     </div>
+                  </div>
+
+                  {/* Resolution Steps */}
+                  <div className="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-200">
+                    <h4 className="font-medium text-purple-800 mb-2">How to Resolve:</h4>
+                    <ul className="text-sm text-purple-700 space-y-1">
+                      <li>• Go to Vendor Management → Review university assignments</li>
+                      <li>• Identify duplicate vendor-university mappings</li>
+                      <li>• Remove conflicting assignments (keep primary vendor only)</li>
+                      <li>• Update commission rates to match primary vendor</li>
+                      <li>• Verify no overlapping portal responsibilities</li>
+                    </ul>
                   </div>
                 </CardContent>
               </Card>

@@ -22,6 +22,7 @@ import ManageBanks from "@/pages/manage-banks";
 import ManageUsers from "@/pages/manage-users";
 import InvoiceManagement from "@/pages/invoice-management";
 import ReceiptManagement from "@/pages/receipt-management";
+import Reminders from "@/pages/reminders";
 
 import NotFound from "@/pages/not-found";
 
@@ -47,6 +48,7 @@ function Router() {
         <Route path="/manage-users" component={ManageUsers} />
         <Route path="/invoice-management" component={InvoiceManagement} />
         <Route path="/receipt-management" component={ReceiptManagement} />
+        <Route path="/reminders" component={Reminders} />
 
         <Route component={NotFound} />
       </Switch>
