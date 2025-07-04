@@ -29,6 +29,7 @@ import PaymentModal from "@/components/modals/payment-modal";
 import VendorModal from "@/components/modals/vendor-modal";
 import UniversityModal from "@/components/modals/university-modal";
 import BranchPaymentModal from "@/components/modals/branch-payment-modal";
+import StudentModal from "@/components/modals/student-modal";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -43,6 +44,7 @@ export default function Dashboard() {
   const [isVendorModalOpen, setIsVendorModalOpen] = useState(false);
   const [isUniversityModalOpen, setIsUniversityModalOpen] = useState(false);
   const [isBranchPaymentModalOpen, setIsBranchPaymentModalOpen] = useState(false);
+  const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
 
   const { data: reminders = {} } = useQuery({
     queryKey: ["/api/reminders"],
@@ -132,14 +134,13 @@ export default function Dashboard() {
                       <Users className="text-white" size={20} />
                     </div>
                     <h3 className="text-sm font-medium text-gray-700 mb-3">Add Student</h3>
-                    <Link href="/students">
-                      <Button 
-                        className="w-full bg-blue-500 hover:bg-blue-600 text-white"
-                        size="sm"
-                      >
-                        Add Student
-                      </Button>
-                    </Link>
+                    <Button 
+                      onClick={() => setIsStudentModalOpen(true)}
+                      className="w-full bg-blue-500 hover:bg-blue-600 text-white"
+                      size="sm"
+                    >
+                      Add Student
+                    </Button>
                   </div>
                 </CardContent>
               </Card>
@@ -273,6 +274,11 @@ export default function Dashboard() {
       <BranchPaymentModal
         isOpen={isBranchPaymentModalOpen}
         onClose={() => setIsBranchPaymentModalOpen(false)}
+      />
+
+      <StudentModal
+        isOpen={isStudentModalOpen}
+        onClose={() => setIsStudentModalOpen(false)}
       />
     </div>
   );
