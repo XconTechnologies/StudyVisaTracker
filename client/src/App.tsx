@@ -30,7 +30,6 @@ function Router() {
     <MainLayout>
       <Switch>
         <Route path="/" component={Dashboard} />
-        <Route path="/dashboard" component={Dashboard} />
         <Route path="/invoices" component={Invoices} />
         <Route path="/commission-payments" component={CommissionPayments} />
         <Route path="/commission-lifecycle" component={CommissionLifecycle} />
@@ -41,8 +40,7 @@ function Router() {
         <Route path="/vendor-management" component={VendorManagement} />
         <Route path="/university-management" component={UniversityManagement} />
         
-        {/* New Management Routes */}
-        <Route path="/manage-students" component={Students} />
+        {/* Management Routes */}
         <Route path="/manage-vendors" component={ManageVendors} />
         <Route path="/manage-universities" component={ManageUniversities} />
         <Route path="/manage-banks" component={ManageBanks} />

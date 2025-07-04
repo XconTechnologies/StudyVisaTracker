@@ -69,44 +69,37 @@ export default function Dashboard() {
   };
 
   return (
-    <div className="flex h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-50">
-      <Sidebar />
-      
-      <div className="flex-1 overflow-hidden">
-        <Header title="Dashboard" />
-        
-        <main className="flex-1 overflow-x-auto overflow-y-auto p-3 w-full min-w-0" style={{ maxHeight: 'calc(100vh - 60px)' }}>
-          {/* Dashboard Header */}
-          <div className="mb-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-                  Dashboard
-                </h1>
-                <p className="text-slate-600 text-sm font-medium">Study visa accounting system</p>
-              </div>
-              <div className="flex items-center space-x-4">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button variant="outline" size="sm">
-                      <Download className="h-4 w-4 mr-2" />
-                      Export
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent>
-                    <DropdownMenuItem onClick={handleExportStats}>
-                      <Download className="h-4 w-4 mr-2" />
-                      Export Dashboard Stats
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </div>
+    <>
+      <div className="space-y-6">
+        {/* Dashboard Header */}
+        <div className="flex items-center justify-between">
+          <div>
+            <h1 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
+              Dashboard
+            </h1>
+            <p className="text-slate-600 text-sm font-medium">Study visa accounting system</p>
           </div>
+          <div className="flex items-center space-x-4">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="sm">
+                  <Download className="h-4 w-4 mr-2" />
+                  Export
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent>
+                <DropdownMenuItem onClick={handleExportStats}>
+                  <Download className="h-4 w-4 mr-2" />
+                  Export Dashboard Stats
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </div>
 
-          {/* Reminders Section */}
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-slate-800 mb-6">Reminders</h2>
+      {/* Reminders Section */}
+      <div className="mb-8">
+        <h2 className="text-2xl font-bold text-slate-800 mb-6">Reminders</h2>
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 w-full min-w-0">
               {/* Payments Not Sent to Branches */}
@@ -377,9 +370,7 @@ export default function Dashboard() {
               </Link>
             </div>
           </div>
-
-        </main>
-      </div>
+        </div>
 
       {/* Modals */}
       <InvoiceModal
@@ -416,6 +407,6 @@ export default function Dashboard() {
         isOpen={isBankModalOpen}
         onClose={() => setIsBankModalOpen(false)}
       />
-    </div>
+    </>
   );
 }
