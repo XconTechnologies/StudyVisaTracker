@@ -102,6 +102,93 @@ export default function Dashboard() {
             </div>
           </div>
 
+          {/* Reminders Section */}
+          <div className="mb-8">
+            <h2 className="text-2xl font-bold text-slate-800 mb-6">Reminders</h2>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              {/* Payments Not Sent to Branches */}
+              <Card className="bg-orange-50 border-l-4 border-orange-500 shadow-sm hover:shadow-md transition-shadow duration-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center">
+                        <Building className="text-white" size={18} />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-semibold text-orange-800">Unpaid Branches</h3>
+                        <p className="text-xs text-orange-600">Payments pending</p>
+                      </div>
+                    </div>
+                    <Badge variant="outline" className="bg-orange-100 text-orange-700 border-orange-300">
+                      {remindersData.unpaidBranches?.length || 0}
+                    </Badge>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Overdue Invoices */}
+              <Card className="bg-red-50 border-l-4 border-red-500 shadow-sm hover:shadow-md transition-shadow duration-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center">
+                        <AlertTriangle className="text-white" size={18} />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-semibold text-red-800">Overdue Invoices</h3>
+                        <p className="text-xs text-red-600">Past due date</p>
+                      </div>
+                    </div>
+                    <Badge variant="outline" className="bg-red-100 text-red-700 border-red-300">
+                      {remindersData.overdueInvoices?.length || 0}
+                    </Badge>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Vendor Conflicts */}
+              <Card className="bg-purple-50 border-l-4 border-purple-500 shadow-sm hover:shadow-md transition-shadow duration-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center">
+                        <Info className="text-white" size={18} />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-semibold text-purple-800">Vendor Conflicts</h3>
+                        <p className="text-xs text-purple-600">Issues needing attention</p>
+                      </div>
+                    </div>
+                    <Badge variant="outline" className="bg-purple-100 text-purple-700 border-purple-300">
+                      {remindersData.vendorConflicts?.length || 0}
+                    </Badge>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Bank Reminders */}
+              <Card className="bg-blue-50 border-l-4 border-blue-500 shadow-sm hover:shadow-md transition-shadow duration-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                        <Landmark className="text-white" size={18} />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-semibold text-blue-800">Bank Receipts</h3>
+                        <p className="text-xs text-blue-600">Pending processing</p>
+                      </div>
+                    </div>
+                    <Badge variant="outline" className="bg-blue-100 text-blue-700 border-blue-300">
+                      {remindersData.bankReceipts?.length || 0}
+                    </Badge>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+
           {/* Quick Actions Section */}
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Quick Actions</h2>
