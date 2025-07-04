@@ -14,6 +14,14 @@ import Ledger from "@/pages/ledger";
 import VendorManagement from "@/pages/vendor-management";
 import UniversityManagement from "@/pages/university-management";
 
+// New Management Pages
+import ManageVendors from "@/pages/manage-vendors";
+import ManageUniversities from "@/pages/manage-universities";
+import ManageBanks from "@/pages/manage-banks";
+import ManageUsers from "@/pages/manage-users";
+import InvoiceManagement from "@/pages/invoice-management";
+import ReceiptManagement from "@/pages/receipt-management";
+
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -30,6 +38,15 @@ function Router() {
       <Route path="/reports" component={Reports} />
       <Route path="/vendor-management" component={VendorManagement} />
       <Route path="/university-management" component={UniversityManagement} />
+      
+      {/* New Management Routes */}
+      <Route path="/manage-students" component={Students} />
+      <Route path="/manage-vendors" component={ManageVendors} />
+      <Route path="/manage-universities" component={ManageUniversities} />
+      <Route path="/manage-banks" component={ManageBanks} />
+      <Route path="/manage-users" component={ManageUsers} />
+      <Route path="/invoice-management" component={InvoiceManagement} />
+      <Route path="/receipt-management" component={ReceiptManagement} />
 
       <Route component={NotFound} />
     </Switch>
