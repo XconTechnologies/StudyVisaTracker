@@ -5,6 +5,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { 
   Receipt, 
   Send, 
@@ -423,6 +424,205 @@ export default function RemindersDashboard() {
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* Detailed View Modal */}
+      <Dialog open={!!selectedReminder} onOpenChange={(open) => !open && setSelectedReminder(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              {selectedReminder && getPriorityIcon(selectedReminder.priority)}
+              {selectedReminder?.title}
+            </DialogTitle>
+            <DialogDescription>
+              Detailed information and resolution steps for this reminder
+            </DialogDescription>
+          </DialogHeader>
+
+          {selectedReminder && (
+            <div className="space-y-6">
+              {/* Priority and Status */}
+              <div className="flex items-center gap-4">
+                <Badge className={`${getPriorityColor(selectedReminder.priority)} flex items-center gap-1`}>
+                  {getPriorityIcon(selectedReminder.priority)}
+                  {selectedReminder.priority.toUpperCase()} PRIORITY
+                </Badge>
+                {selectedReminder.amount && (
+                  <Badge variant="outline" className="text-blue-600 border-blue-200">
+                    Amount: {selectedReminder.amount}
+                  </Badge>
+                )}
+                {selectedReminder.status && (
+                  <Badge variant="outline">
+                    Status: {selectedReminder.status}
+                  </Badge>
+                )}
+              </div>
+
+              {/* Description */}
+              <div>
+                <h3 className="font-semibold text-gray-900 mb-2">Description</h3>
+                <p className="text-gray-600">{selectedReminder.description}</p>
+              </div>
+
+              {/* Timeline Information */}
+              <div className="grid grid-cols-2 gap-4">
+                {selectedReminder.dueDate && (
+                  <div>
+                    <h4 className="font-medium text-gray-700 mb-1">Due Date</h4>
+                    <div className="flex items-center gap-2 text-sm text-gray-600">
+                      <Calendar className="h-4 w-4" />
+                      {selectedReminder.dueDate}
+                    </div>
+                  </div>
+                )}
+                {selectedReminder.daysOverdue && (
+                  <div>
+                    <h4 className="font-medium text-gray-700 mb-1">Days Overdue</h4>
+                    <div className="flex items-center gap-2 text-sm text-red-600">
+                      <Clock className="h-4 w-4" />
+                      {selectedReminder.daysOverdue} days
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Entity Information */}
+              {selectedReminder.entity && (
+                <div>
+                  <h4 className="font-medium text-gray-700 mb-1">Related Entity</h4>
+                  <div className="flex items-center gap-2 text-sm text-gray-600">
+                    <Building2 className="h-4 w-4" />
+                    {selectedReminder.entity}
+                  </div>
+                </div>
+              )}
+
+              {/* Resolution Steps */}
+              <div>
+                <h3 className="font-semibold text-gray-900 mb-3">Resolution Steps</h3>
+                {selectedReminder.id.startsWith('bank') && (
+                  <div className="p-4 bg-blue-50 rounded-lg border border-blue-200">
+                    <ul className="text-sm text-blue-700 space-y-2">
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Go to Receipt Management and locate the pending receipt
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Upload the bank receipt document or screenshot
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Verify transaction details match the payment record
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Update receipt status to "Processed"
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-blue-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Notify accounts department of completion
+                      </li>
+                    </ul>
+                  </div>
+                )}
+
+                {selectedReminder.id.startsWith('branch') && (
+                  <div className="p-4 bg-orange-50 rounded-lg border border-orange-200">
+                    <ul className="text-sm text-orange-700 space-y-2">
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-orange-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Access Branch Payment Management system
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-orange-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Generate payment voucher for the branch
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-orange-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Process bank transfer to branch account
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-orange-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Update payment status to "Sent"
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-orange-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Send confirmation to branch manager
+                      </li>
+                    </ul>
+                  </div>
+                )}
+
+                {selectedReminder.id.startsWith('invoice') && (
+                  <div className="p-4 bg-red-50 rounded-lg border border-red-200">
+                    <ul className="text-sm text-red-700 space-y-2">
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-red-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Review university payment terms and agreements
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-red-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Send payment reminder email to university
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-red-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Schedule follow-up call with accounts department
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-red-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Consider applying late payment penalties
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-red-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Update invoice status and add follow-up notes
+                      </li>
+                    </ul>
+                  </div>
+                )}
+
+                {selectedReminder.id.startsWith('vendor') && (
+                  <div className="p-4 bg-purple-50 rounded-lg border border-purple-200">
+                    <ul className="text-sm text-purple-700 space-y-2">
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-purple-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Review vendor-university assignment conflicts
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-purple-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Identify duplicate portal responsibilities
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-purple-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Remove conflicting assignments (keep primary vendor)
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-purple-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Update commission rates to match primary vendor
+                      </li>
+                      <li className="flex items-start gap-2">
+                        <div className="w-2 h-2 bg-purple-600 rounded-full mt-2 flex-shrink-0"></div>
+                        Notify affected parties of changes
+                      </li>
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              {/* Action Buttons */}
+              <div className="flex items-center justify-end gap-3 pt-4 border-t">
+                <Button variant="outline" onClick={() => setSelectedReminder(null)}>
+                  Close
+                </Button>
+                <Button className="bg-green-600 hover:bg-green-700">
+                  <CheckCircle className="h-4 w-4 mr-2" />
+                  Mark as Resolved
+                </Button>
+              </div>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
