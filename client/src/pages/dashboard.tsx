@@ -103,7 +103,8 @@ export default function Dashboard() {
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 w-full min-w-0">
               {/* Payments Not Sent to Branches */}
-              <Card className="bg-orange-50 border-l-4 border-orange-500 shadow-sm hover:shadow-md transition-shadow duration-200">
+              <Link href="/reminders">
+                <Card className="bg-orange-50 border-l-4 border-orange-500 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-pointer">
                 <CardContent className="p-4">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -129,10 +130,12 @@ export default function Dashboard() {
                     )}
                   </div>
                 </CardContent>
-              </Card>
+                </Card>
+              </Link>
 
               {/* Overdue Invoices */}
-              <Card className="bg-red-50 border-l-4 border-red-500 shadow-sm hover:shadow-md transition-shadow duration-200">
+              <Link href="/reminders">
+                <Card className="bg-red-50 border-l-4 border-red-500 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-pointer">
                 <CardContent className="p-4">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -163,10 +166,12 @@ export default function Dashboard() {
                     )}
                   </div>
                 </CardContent>
-              </Card>
+                </Card>
+              </Link>
 
               {/* Vendor Conflicts */}
-              <Card className="bg-purple-50 border-l-4 border-purple-500 shadow-sm hover:shadow-md transition-shadow duration-200">
+              <Link href="/reminders">
+                <Card className="bg-purple-50 border-l-4 border-purple-500 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-pointer">
                 <CardContent className="p-4">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -194,10 +199,12 @@ export default function Dashboard() {
                     )}
                   </div>
                 </CardContent>
-              </Card>
+                </Card>
+              </Link>
 
               {/* Bank Reminders */}
-              <Card className="bg-blue-50 border-l-4 border-blue-500 shadow-sm hover:shadow-md transition-shadow duration-200">
+              <Link href="/reminders">
+                <Card className="bg-blue-50 border-l-4 border-blue-500 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-pointer">
                 <CardContent className="p-4">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -225,7 +232,8 @@ export default function Dashboard() {
                     )}
                   </div>
                 </CardContent>
-              </Card>
+                </Card>
+              </Link>
             </div>
           </div>
 
