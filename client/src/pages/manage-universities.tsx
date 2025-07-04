@@ -96,7 +96,7 @@ export default function ManageUniversities() {
       name: "",
       country: "",
       city: "",
-      portal: "",
+      portal: "none",
       commissionRate: "0.00",
       isActive: true,
     },
@@ -187,10 +187,16 @@ export default function ManageUniversities() {
   });
 
   const onSubmit = (data: UniversityFormData) => {
+    // Convert "none" back to empty string for database
+    const submitData = {
+      ...data,
+      portal: data.portal === "none" ? "" : data.portal
+    };
+    
     if (editingUniversity) {
-      updateUniversityMutation.mutate(data);
+      updateUniversityMutation.mutate(submitData);
     } else {
-      createUniversityMutation.mutate(data);
+      createUniversityMutation.mutate(submitData);
     }
   };
 
@@ -200,7 +206,7 @@ export default function ManageUniversities() {
       name: university.name,
       country: university.country,
       city: university.city || "",
-      portal: university.portal || "",
+      portal: university.portal && university.portal !== "" ? university.portal : "none",
       commissionRate: university.commissionRate || "0.00",
       isActive: university.isActive,
     });
@@ -234,7 +240,9 @@ export default function ManageUniversities() {
     const matchesSearch = university.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
                          university.city?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCountry = filterCountry === "all" || university.country === filterCountry;
-    const matchesPortal = filterPortal === "all" || university.portal === filterPortal;
+    const matchesPortal = filterPortal === "all" || 
+                         (filterPortal === "none" && (!university.portal || university.portal === "" || university.portal === "none")) ||
+                         university.portal === filterPortal;
     return matchesSearch && matchesCountry && matchesPortal;
   });
 
@@ -276,7 +284,7 @@ export default function ManageUniversities() {
                   name: "",
                   country: "",
                   city: "",
-                  portal: "",
+                  portal: "none",
                   commissionRate: "0.00",
                   isActive: true,
                 });
@@ -348,7 +356,7 @@ export default function ManageUniversities() {
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
-                              <SelectItem value="">No Portal</SelectItem>
+                              <SelectItem value="none">No Portal</SelectItem>
                               <SelectItem value="ADVENTUS">ADVENTUS</SelectItem>
                               <SelectItem value="CRIZAC">CRIZAC</SelectItem>
                               <SelectItem value="DIRECT">DIRECT</SelectItem>
@@ -424,7 +432,7 @@ export default function ManageUniversities() {
             <SelectItem value="ADVENTUS">ADVENTUS</SelectItem>
             <SelectItem value="CRIZAC">CRIZAC</SelectItem>
             <SelectItem value="DIRECT">DIRECT</SelectItem>
-            <SelectItem value="">No Portal</SelectItem>
+            <SelectItem value="none">No Portal</SelectItem>
           </SelectContent>
         </Select>
       </div>
