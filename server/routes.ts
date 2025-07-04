@@ -8,6 +8,7 @@ import {
   insertStudentCommissionSchema,
   insertLedgerEntrySchema,
   insertBranchSchema,
+  insertBankSchema,
   insertVendorSchema,
   insertUniversitySchema,
   insertHeadOfficeSchema,
@@ -87,6 +88,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(banks);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch banks" });
+    }
+  });
+
+  app.post("/api/banks", async (req, res) => {
+    try {
+      const validatedData = insertBankSchema.parse(req.body);
+      const bank = await storage.createBank(validatedData);
+      res.status(201).json(bank);
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        res.status(400).json({ message: "Invalid data", errors: error.errors });
+      } else {
+        res.status(500).json({ message: "Failed to create bank" });
+      }
     }
   });
 

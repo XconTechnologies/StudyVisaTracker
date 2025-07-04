@@ -26,6 +26,9 @@ export const banks = pgTable("banks", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   code: text("code"),
+  branchId: integer("branch_id").references(() => branches.id),
+  iban: text("iban"),
+  remarks: text("remarks"),
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -212,11 +215,16 @@ export const universitiesRelations = relations(universities, ({ many }) => ({
   students: many(students),
 }));
 
-export const banksRelations = relations(banks, ({ many }) => ({
+export const banksRelations = relations(banks, ({ one, many }) => ({
+  branch: one(branches, {
+    fields: [banks.branchId],
+    references: [branches.id],
+  }),
   commissionPayments: many(commissionPayments),
 }));
 
 export const branchesRelations = relations(branches, ({ many }) => ({
+  banks: many(banks),
   ledgerEntries: many(ledgerEntries),
 }));
 

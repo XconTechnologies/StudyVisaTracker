@@ -30,6 +30,7 @@ import VendorModal from "@/components/modals/vendor-modal";
 import UniversityModal from "@/components/modals/university-modal";
 import BranchPaymentModal from "@/components/modals/branch-payment-modal";
 import StudentModal from "@/components/modals/student-modal";
+import BankModal from "@/components/modals/bank-modal";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -45,6 +46,7 @@ export default function Dashboard() {
   const [isUniversityModalOpen, setIsUniversityModalOpen] = useState(false);
   const [isBranchPaymentModalOpen, setIsBranchPaymentModalOpen] = useState(false);
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
+  const [isBankModalOpen, setIsBankModalOpen] = useState(false);
 
   const { data: reminders = {} } = useQuery({
     queryKey: ["/api/reminders"],
@@ -342,20 +344,21 @@ export default function Dashboard() {
               </button>
 
               {/* Add Bank */}
-              <Link href="/banks">
-                <button className="group relative bg-gradient-to-br from-slate-50 to-slate-100 hover:from-slate-500 hover:to-slate-600 
+              <button
+                onClick={() => setIsBankModalOpen(true)}
+                className="group relative bg-gradient-to-br from-slate-50 to-slate-100 hover:from-slate-500 hover:to-slate-600 
                          border border-slate-200 hover:border-slate-500 rounded-xl p-4 transition-all duration-300 
-                         hover:shadow-lg hover:scale-105 active:scale-95 w-full">
-                  <div className="flex flex-col items-center space-y-2">
-                    <div className="w-8 h-8 flex items-center justify-center">
-                      <Landmark className="text-slate-600 group-hover:text-white transition-colors" size={20} />
-                    </div>
-                    <span className="text-sm font-medium text-slate-700 group-hover:text-white transition-colors">
-                      Add Bank
-                    </span>
+                         hover:shadow-lg hover:scale-105 active:scale-95"
+              >
+                <div className="flex flex-col items-center space-y-2">
+                  <div className="w-8 h-8 flex items-center justify-center">
+                    <Landmark className="text-slate-600 group-hover:text-white transition-colors" size={20} />
                   </div>
-                </button>
-              </Link>
+                  <span className="text-sm font-medium text-slate-700 group-hover:text-white transition-colors">
+                    Add Bank
+                  </span>
+                </div>
+              </button>
 
               {/* Add User */}
               <Link href="/users">
@@ -407,6 +410,11 @@ export default function Dashboard() {
       <StudentModal
         isOpen={isStudentModalOpen}
         onClose={() => setIsStudentModalOpen(false)}
+      />
+      
+      <BankModal
+        isOpen={isBankModalOpen}
+        onClose={() => setIsBankModalOpen(false)}
       />
     </div>
   );
