@@ -10,7 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import { Building2, MapPin, Users, Banknote } from "lucide-react";
+import { Building2, MapPin, Users, Banknote, Upload, X, FileText, Eye } from "lucide-react";
 import { z } from "zod";
 
 const branchPaymentSchema = z.object({
@@ -21,6 +21,7 @@ const branchPaymentSchema = z.object({
   taxPercentage: z.string().min(1, "Tax percentage is required"),
   bankId: z.string().min(1, "Bank is required"),
   paymentDate: z.string().min(1, "Payment date is required"),
+  receiptUrl: z.string().optional(),
   remarks: z.string().optional(),
   studentCommissions: z.array(z.object({
     studentId: z.number(),
@@ -70,6 +71,8 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
     amountPKR: string;
     intake?: string;
   }[]>([]);
+  const [receiptFile, setReceiptFile] = useState<File | null>(null);
+  const [receiptPreview, setReceiptPreview] = useState<string | null>(null);
 
   const form = useForm({
     resolver: zodResolver(branchPaymentSchema),
@@ -81,6 +84,7 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
       taxPercentage: "1.00",
       bankId: "",
       paymentDate: new Date().toISOString().split('T')[0],
+      receiptUrl: "",
       remarks: "",
     },
   });
@@ -155,6 +159,58 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
     }
   }, [studentCommissions.length, form.watch("totalAmountGBP"), form.watch("totalAmountPKR")]);
 
+  // File handling functions
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Validate file type
+      const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'application/pdf'];
+      if (!allowedTypes.includes(file.type)) {
+        toast({
+          title: "Invalid file type",
+          description: "Please upload a JPG, PNG, or PDF file",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Validate file size (5MB limit)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "File too large",
+          description: "Please upload a file smaller than 5MB",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      setReceiptFile(file);
+
+      // Create preview URL
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        setReceiptPreview(result);
+        form.setValue("receiptUrl", result);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemoveReceipt = () => {
+    setReceiptFile(null);
+    setReceiptPreview(null);
+    form.setValue("receiptUrl", "");
+  };
+
+  const handleClose = () => {
+    form.reset();
+    setStudentCommissions([]);
+    setReceiptFile(null);
+    setReceiptPreview(null);
+    onClose();
+  };
+
   const mutation = useMutation({
     mutationFn: async (data: any) => {
       return apiRequest("POST", "/api/branch-payments", data);
@@ -168,6 +224,9 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
         description: "Branch payment recorded successfully",
       });
       form.reset();
+      setStudentCommissions([]);
+      setReceiptFile(null);
+      setReceiptPreview(null);
       onClose();
     },
     onError: (error: any) => {
@@ -620,6 +679,82 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
               )}
             </div>
 
+            {/* Receipt Upload Field */}
+            <FormField
+              control={form.control}
+              name="receiptUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Payment Receipt</FormLabel>
+                  <FormControl>
+                    <div className="space-y-4">
+                      {!receiptPreview ? (
+                        <div className="relative">
+                          <input
+                            type="file"
+                            accept="image/*,application/pdf"
+                            onChange={handleFileUpload}
+                            className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+                          />
+                          <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors">
+                            <Upload className="h-8 w-8 mx-auto mb-2 text-gray-400" />
+                            <p className="text-sm text-gray-600">
+                              Click to upload or drag and drop
+                            </p>
+                            <p className="text-xs text-gray-500 mt-1">
+                              PNG, JPG, or PDF (max 5MB)
+                            </p>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="relative border rounded-lg p-4 bg-gray-50">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-3">
+                              <FileText className="h-5 w-5 text-gray-400" />
+                              <div>
+                                <p className="text-sm font-medium text-gray-700">
+                                  {receiptFile?.name || 'Receipt uploaded'}
+                                </p>
+                                <p className="text-xs text-gray-500">
+                                  {receiptFile ? `${(receiptFile.size / 1024 / 1024).toFixed(2)} MB` : 'File uploaded'}
+                                </p>
+                              </div>
+                            </div>
+                            <div className="flex items-center space-x-2">
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => {
+                                  if (receiptPreview) {
+                                    const link = document.createElement('a');
+                                    link.href = receiptPreview;
+                                    link.download = receiptFile?.name || 'receipt';
+                                    link.click();
+                                  }
+                                }}
+                              >
+                                <Eye className="h-4 w-4" />
+                              </Button>
+                              <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={handleRemoveReceipt}
+                              >
+                                <X className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
             {/* Remarks */}
             <FormField
               control={form.control}
@@ -641,7 +776,7 @@ export default function BranchPaymentModal({ isOpen, onClose }: BranchPaymentMod
 
             {/* Actions */}
             <div className="flex justify-end space-x-4 pt-4">
-              <Button type="button" variant="outline" onClick={onClose}>
+              <Button type="button" variant="outline" onClick={handleClose}>
                 Cancel
               </Button>
               <Button type="submit" disabled={isLoading}>
