@@ -69,9 +69,9 @@ export default function Dashboard() {
       <div className="flex-1 overflow-hidden">
         <Header title="Dashboard" />
         
-        <main className="flex-1 overflow-auto p-6">
+        <main className="flex-1 overflow-auto p-4">
           {/* Dashboard Header */}
-          <div className="mb-8">
+          <div className="mb-4">
             <div className="flex items-center justify-between">
               <div>
                 <h1 className="text-3xl font-bold text-gray-900">Dashboard</h1>
@@ -97,7 +97,7 @@ export default function Dashboard() {
           </div>
 
           {/* Quick Actions Section */}
-          <div className="mb-8">
+          <div className="mb-4">
             <div className="flex items-center mb-6">
               <h2 className="text-xl font-semibold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                 Quick Actions
@@ -172,24 +172,24 @@ export default function Dashboard() {
           </div>
 
           {/* ======================= ENHANCED SYSTEM REMINDERS SECTION ======================= */}
-          <div className="mb-8">
+          <div className="mb-4">
             {/* Ultra-Prominent Header Banner */}
-            <div className="bg-gradient-to-r from-red-500 via-red-600 to-orange-500 rounded-2xl p-10 mb-8 shadow-2xl border-4 border-red-300 relative overflow-hidden">
+            <div className="bg-gradient-to-r from-red-500 via-red-600 to-orange-500 rounded-xl p-6 mb-4 shadow-2xl border-2 border-red-300 relative overflow-hidden">
               {/* Background Pattern */}
               <div className="absolute inset-0 bg-gradient-to-br from-red-400/20 to-orange-400/20"></div>
               <div className="absolute top-0 left-0 w-32 h-32 bg-white/10 rounded-full -translate-x-16 -translate-y-16"></div>
               <div className="absolute bottom-0 right-0 w-40 h-40 bg-white/10 rounded-full translate-x-20 translate-y-20"></div>
               
               <div className="relative z-10 flex items-center justify-between">
-                <div className="flex items-center space-x-6">
-                  <div className="w-20 h-20 bg-white/25 rounded-3xl flex items-center justify-center shadow-2xl border-2 border-white/30">
-                    <AlertTriangle className="text-white" size={40} />
+                <div className="flex items-center space-x-4">
+                  <div className="w-14 h-14 bg-white/25 rounded-2xl flex items-center justify-center shadow-xl border border-white/30">
+                    <AlertTriangle className="text-white" size={28} />
                   </div>
                   <div>
-                    <h2 className="text-5xl font-black text-white mb-3 drop-shadow-lg">
+                    <h2 className="text-3xl font-black text-white mb-1 drop-shadow-lg">
                       SYSTEM REMINDERS
                     </h2>
-                    <p className="text-white/95 text-xl font-medium">
+                    <p className="text-white/95 text-base font-medium">
                       🚨 Critical operational alerts requiring immediate attention
                     </p>
                   </div>
@@ -212,77 +212,77 @@ export default function Dashboard() {
             </div>
             
             {/* Highly Emphasized Reminder Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* Bank Receipts */}
-              <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-l-8 border-blue-500 hover:shadow-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-2 border-4 border-blue-200">
-                <CardContent className="p-8">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="w-16 h-16 bg-blue-500 rounded-3xl flex items-center justify-center shadow-2xl">
-                      <FileText className="text-white" size={28} />
+              <Card className="bg-gradient-to-br from-blue-50 to-blue-100 border-l-4 border-blue-500 hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-2 border-blue-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center shadow-lg">
+                      <FileText className="text-white" size={20} />
                     </div>
-                    <Badge variant="secondary" className="bg-blue-100 text-blue-800 text-xl px-5 py-2 shadow-lg font-bold border-2 border-blue-300">
+                    <Badge variant="secondary" className="bg-blue-100 text-blue-800 text-base px-3 py-1 shadow-sm font-bold border border-blue-300">
                       {remindersData.bankReceipts?.length || 0}
                     </Badge>
                   </div>
-                  <h3 className="text-2xl font-black text-blue-900 mb-3">BANK RECEIPTS</h3>
-                  <p className="text-blue-700 text-lg font-semibold">⏳ Pending bank receipt processing</p>
+                  <h3 className="text-lg font-black text-blue-900 mb-2">BANK RECEIPTS</h3>
+                  <p className="text-blue-700 text-sm font-semibold">⏳ Pending processing</p>
                 </CardContent>
               </Card>
 
               {/* Unpaid Branches */}
-              <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-l-8 border-orange-500 hover:shadow-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-2 border-4 border-orange-200">
-                <CardContent className="p-8">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="w-16 h-16 bg-orange-500 rounded-3xl flex items-center justify-center shadow-2xl">
-                      <Clock className="text-white" size={28} />
+              <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-l-4 border-orange-500 hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-2 border-orange-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center shadow-lg">
+                      <Clock className="text-white" size={20} />
                     </div>
-                    <Badge variant="secondary" className="bg-orange-100 text-orange-800 text-xl px-5 py-2 shadow-lg font-bold border-2 border-orange-300">
+                    <Badge variant="secondary" className="bg-orange-100 text-orange-800 text-base px-3 py-1 shadow-sm font-bold border border-orange-300">
                       {remindersData.unpaidBranches?.length || 0}
                     </Badge>
                   </div>
-                  <h3 className="text-2xl font-black text-orange-900 mb-3">UNPAID BRANCHES</h3>
-                  <p className="text-orange-700 text-lg font-semibold">💰 Branches with pending payments</p>
+                  <h3 className="text-lg font-black text-orange-900 mb-2">UNPAID BRANCHES</h3>
+                  <p className="text-orange-700 text-sm font-semibold">💰 Pending payments</p>
                 </CardContent>
               </Card>
 
               {/* Overdue Invoices */}
-              <Card className="bg-gradient-to-br from-red-50 to-red-100 border-l-8 border-red-500 hover:shadow-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-2 border-4 border-red-200">
-                <CardContent className="p-8">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="w-16 h-16 bg-red-500 rounded-3xl flex items-center justify-center shadow-2xl">
-                      <AlertTriangle className="text-white" size={28} />
+              <Card className="bg-gradient-to-br from-red-50 to-red-100 border-l-4 border-red-500 hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-2 border-red-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-12 h-12 bg-red-500 rounded-xl flex items-center justify-center shadow-lg">
+                      <AlertTriangle className="text-white" size={20} />
                     </div>
-                    <Badge variant="secondary" className="bg-red-100 text-red-800 text-xl px-5 py-2 shadow-lg font-bold border-2 border-red-300">
+                    <Badge variant="secondary" className="bg-red-100 text-red-800 text-base px-3 py-1 shadow-sm font-bold border border-red-300">
                       {remindersData.overdueInvoices?.length || 0}
                     </Badge>
                   </div>
-                  <h3 className="text-2xl font-black text-red-900 mb-3">OVERDUE INVOICES</h3>
-                  <p className="text-red-700 text-lg font-semibold">🔴 Invoices past due date</p>
+                  <h3 className="text-lg font-black text-red-900 mb-2">OVERDUE INVOICES</h3>
+                  <p className="text-red-700 text-sm font-semibold">🔴 Past due date</p>
                 </CardContent>
               </Card>
 
               {/* Vendor Conflicts */}
-              <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-l-8 border-purple-500 hover:shadow-2xl transition-all duration-300 transform hover:scale-110 hover:-translate-y-2 border-4 border-purple-200">
-                <CardContent className="p-8">
-                  <div className="flex items-center justify-between mb-6">
-                    <div className="w-16 h-16 bg-purple-500 rounded-3xl flex items-center justify-center shadow-2xl">
-                      <Info className="text-white" size={28} />
+              <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-l-4 border-purple-500 hover:shadow-xl transition-all duration-300 transform hover:scale-105 border-2 border-purple-200">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center shadow-lg">
+                      <Info className="text-white" size={20} />
                     </div>
-                    <Badge variant="secondary" className="bg-purple-100 text-purple-800 text-xl px-5 py-2 shadow-lg font-bold border-2 border-purple-300">
+                    <Badge variant="secondary" className="bg-purple-100 text-purple-800 text-base px-3 py-1 shadow-sm font-bold border border-purple-300">
                       {remindersData.vendorConflicts?.length || 0}
                     </Badge>
                   </div>
-                  <h3 className="text-2xl font-black text-purple-900 mb-3">VENDOR CONFLICTS</h3>
-                  <p className="text-purple-700 text-lg font-semibold">⚠️ Vendor issues requiring attention</p>
+                  <h3 className="text-lg font-black text-purple-900 mb-2">VENDOR CONFLICTS</h3>
+                  <p className="text-purple-700 text-sm font-semibold">⚠️ Issues needing attention</p>
                 </CardContent>
               </Card>
             </div>
           </div>
 
           {/* Main Features Navigation */}
-          <div className="mb-8">
-            <div className="flex items-center mb-6">
-              <h2 className="text-xl font-semibold text-gray-900">System Features</h2>
+          <div className="mb-4">
+            <div className="flex items-center mb-3">
+              <h2 className="text-lg font-semibold text-gray-900">System Features</h2>
               <div className="ml-4 flex-1 h-px bg-gray-200"></div>
             </div>
             
