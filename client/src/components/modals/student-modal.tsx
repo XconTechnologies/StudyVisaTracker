@@ -100,18 +100,11 @@ const PORTAL_UNIVERSITIES = {
 
 const studentSchema = z.object({
   name: z.string().min(1, "Student name is required"),
-  email: z.string().email("Valid email is required"),
-  phone: z.string().min(1, "Phone number is required"),
   branch: z.string().min(1, "Branch is required"),
   portal: z.string().min(1, "Portal is required"),
   intake: z.string().min(1, "Intake is required"),
   remarks: z.string().optional(),
-  cnic: z.string().optional(),
-  passport: z.string().optional(),
   universityId: z.string().min(1, "University is required"),
-  counselorName: z.string().optional(),
-  counselorWhatsapp: z.string().optional(),
-  studentWhatsapp: z.string().optional(),
   course: z.string().optional(),
   courseFee: z.string().optional(),
   commission: z.string().optional(),
@@ -161,18 +154,11 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
     resolver: zodResolver(studentSchema),
     defaultValues: {
       name: "",
-      email: "",
-      phone: "",
       branch: "",
       portal: "",
       intake: "",
       remarks: "",
-      cnic: "",
-      passport: "",
       universityId: "",
-      counselorName: "",
-      counselorWhatsapp: "",
-      studentWhatsapp: "",
       course: "",
       courseFee: "",
       commission: "",
@@ -254,75 +240,9 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
                     )}
                   />
 
-                  <FormField
-                    control={form.control}
-                    name="email"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Email *</FormLabel>
-                        <FormControl>
-                          <Input type="email" placeholder="student@example.com" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
 
-                  <FormField
-                    control={form.control}
-                    name="phone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Phone *</FormLabel>
-                        <FormControl>
-                          <Input placeholder="+92 300 1234567" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
 
-                  <FormField
-                    control={form.control}
-                    name="studentWhatsapp"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Student WhatsApp</FormLabel>
-                        <FormControl>
-                          <Input placeholder="+92 300 1234567" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
 
-                  <FormField
-                    control={form.control}
-                    name="cnic"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>CNIC</FormLabel>
-                        <FormControl>
-                          <Input placeholder="12345-6789012-3" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="passport"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Passport Number</FormLabel>
-                        <FormControl>
-                          <Input placeholder="AB1234567" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
 
                   <FormField
                     control={form.control}
@@ -423,33 +343,7 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
                     )}
                   />
 
-                  <FormField
-                    control={form.control}
-                    name="counselorName"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Counselor Name</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Enter counselor name" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
 
-                  <FormField
-                    control={form.control}
-                    name="counselorWhatsapp"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Counselor WhatsApp</FormLabel>
-                        <FormControl>
-                          <Input placeholder="+92 300 1234567" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
                 </div>
 
                 <FormField
@@ -657,7 +551,7 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
 
               <TabsContent value="payments" className="space-y-4">
                 <div className="text-center text-gray-500">
-                  <p>Payment history will be available after student is created</p>
+                  <p>Payments section for future tracking</p>
                 </div>
               </TabsContent>
             </Tabs>
