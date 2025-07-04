@@ -1236,194 +1236,210 @@ export default function Students() {
 
       {/* Student Details Modal */}
       <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Student Details</DialogTitle>
+            <DialogTitle className="text-xl font-semibold">Student Details</DialogTitle>
           </DialogHeader>
           {selectedStudent && (
-            <div className="space-y-6">
-              <Tabs defaultValue="basic" className="w-full">
-                <TabsList className="grid w-full grid-cols-4">
-                  <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                  <TabsTrigger value="academic">Academic</TabsTrigger>
-                  <TabsTrigger value="financial">Financial</TabsTrigger>
-                  <TabsTrigger value="payments">Payment History</TabsTrigger>
-                </TabsList>
-                
-                <TabsContent value="basic" className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Sr No.</Label>
-                      <p className="text-sm font-medium">{selectedStudent.srNo || '-'}</p>
-                    </div>
-                    <div>
-                      <Label>Student Name</Label>
-                      <p className="text-sm font-medium">{selectedStudent.name}</p>
-                    </div>
-                    <div>
-                      <Label>Email</Label>
-                      <p className="text-sm font-medium">{selectedStudent.email || '-'}</p>
-                    </div>
-                    <div>
-                      <Label>Phone</Label>
-                      <p className="text-sm font-medium">{selectedStudent.phone || '-'}</p>
-                    </div>
-                    <div>
-                      <Label>Passport Number</Label>
-                      <p className="text-sm font-medium">{selectedStudent.passportNumber || '-'}</p>
-                    </div>
-                    <div>
-                      <Label>Branch</Label>
-                      <p className="text-sm font-medium">{selectedStudent.branch || '-'}</p>
+            <div className="space-y-8">
+              {/* Basic Information Section */}
+              <div className="bg-gray-50 p-6 rounded-lg">
+                <h3 className="text-lg font-semibold mb-4 flex items-center">
+                  <Users className="w-5 h-5 mr-2" />
+                  Basic Information
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div>
+                    <Label className="text-gray-600">Sr No.</Label>
+                    <p className="text-sm font-medium mt-1">{selectedStudent.srNo || '-'}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Student Name</Label>
+                    <p className="text-sm font-medium mt-1">{selectedStudent.name}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Email</Label>
+                    <p className="text-sm font-medium mt-1">{selectedStudent.email || '-'}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Phone</Label>
+                    <p className="text-sm font-medium mt-1">{selectedStudent.phone || '-'}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Passport Number</Label>
+                    <p className="text-sm font-medium mt-1">{selectedStudent.passportNumber || '-'}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Branch</Label>
+                    <p className="text-sm font-medium mt-1">{selectedStudent.branch || '-'}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Academic Information Section */}
+              <div className="bg-blue-50 p-6 rounded-lg">
+                <h3 className="text-lg font-semibold mb-4 flex items-center">
+                  <Building2 className="w-5 h-5 mr-2" />
+                  Academic Information
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div>
+                    <Label className="text-gray-600">Intake</Label>
+                    <p className="text-sm font-medium mt-1">{selectedStudent.intake || '-'}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Portal</Label>
+                    <div className="mt-1">
+                      {selectedStudent.portal ? getPortalBadge(selectedStudent.portal) : '-'}
                     </div>
                   </div>
-                </TabsContent>
-
-                <TabsContent value="academic" className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Intake</Label>
-                      <p className="text-sm font-medium">{selectedStudent.intake || '-'}</p>
-                    </div>
-                    <div>
-                      <Label>Portal</Label>
-                      <div className="mt-1">
-                        {selectedStudent.portal ? getPortalBadge(selectedStudent.portal) : '-'}
-                      </div>
-                    </div>
-                    <div>
-                      <Label>University</Label>
-                      <p className="text-sm font-medium">
-                        {universities.find((u: any) => u.id === selectedStudent.universityId)?.name || '-'}
-                      </p>
-                    </div>
-
-                    <div>
-                      <Label>Student ID</Label>
-                      <p className="text-sm font-medium">{selectedStudent.studentId || '-'}</p>
-                    </div>
-                    <div>
-                      <Label>Portal ID</Label>
-                      <p className="text-sm font-medium">{selectedStudent.portalId || '-'}</p>
-                    </div>
-                    <div>
-                      <Label>DC ID</Label>
-                      <p className="text-sm font-medium">{selectedStudent.dcId || '-'}</p>
-                    </div>
+                  <div>
+                    <Label className="text-gray-600">University</Label>
+                    <p className="text-sm font-medium mt-1">
+                      {universities.find((u: any) => u.id === selectedStudent.universityId)?.name || '-'}
+                    </p>
                   </div>
-                </TabsContent>
-
-                <TabsContent value="financial" className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <Label>Course Fee</Label>
-                      <p className="text-sm font-medium">{formatCurrency(selectedStudent.courseFee || 0, 'GBP')}</p>
-                    </div>
-                    <div>
-                      <Label>Net Fee</Label>
-                      <p className="text-sm font-medium">{formatCurrency(selectedStudent.netFee || 0, 'GBP')}</p>
-                    </div>
-                    <div>
-                      <Label>Commission %</Label>
-                      <p className="text-sm font-medium">{selectedStudent.commissionPercentage ? `${selectedStudent.commissionPercentage}%` : '-'}</p>
-                    </div>
-                    <div>
-                      <Label>Total Commission GBP</Label>
-                      <p className="text-sm font-medium">{formatCurrency(selectedStudent.totalCommissionGBP || 0, 'GBP')}</p>
-                    </div>
-                    <div>
-                      <Label>Commission Received GBP</Label>
-                      <p className="text-sm font-medium">{formatCurrency(selectedStudent.commissionReceivedGBP || 0, 'GBP')}</p>
-                    </div>
+                  <div>
+                    <Label className="text-gray-600">Student ID</Label>
+                    <p className="text-sm font-medium mt-1">{selectedStudent.studentId || '-'}</p>
                   </div>
-                </TabsContent>
+                  <div>
+                    <Label className="text-gray-600">Portal ID</Label>
+                    <p className="text-sm font-medium mt-1">{selectedStudent.portalId || '-'}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">DC ID</Label>
+                    <p className="text-sm font-medium mt-1">{selectedStudent.dcId || '-'}</p>
+                  </div>
+                </div>
+              </div>
 
-                <TabsContent value="payments" className="space-y-6">
+              {/* Financial Information Section */}
+              <div className="bg-green-50 p-6 rounded-lg">
+                <h3 className="text-lg font-semibold mb-4 flex items-center">
+                  <DollarSign className="w-5 h-5 mr-2" />
+                  Financial Information
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div>
+                    <Label className="text-gray-600">Course Fee</Label>
+                    <p className="text-sm font-medium mt-1">{formatCurrency(selectedStudent.courseFee || 0, 'GBP')}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Net Fee</Label>
+                    <p className="text-sm font-medium mt-1">{formatCurrency(selectedStudent.netFee || 0, 'GBP')}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Commission %</Label>
+                    <p className="text-sm font-medium mt-1">{selectedStudent.commissionPercentage ? `${selectedStudent.commissionPercentage}%` : '-'}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Total Commission GBP</Label>
+                    <p className="text-sm font-medium mt-1">{formatCurrency(selectedStudent.totalCommissionGBP || 0, 'GBP')}</p>
+                  </div>
+                  <div>
+                    <Label className="text-gray-600">Commission Received GBP</Label>
+                    <p className="text-sm font-medium mt-1">{formatCurrency(selectedStudent.commissionReceivedGBP || 0, 'GBP')}</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Payment History Section */}
+              <div className="bg-purple-50 p-6 rounded-lg">
+                <h3 className="text-lg font-semibold mb-4 flex items-center">
+                  <CreditCard className="w-5 h-5 mr-2" />
+                  Payment History
+                </h3>
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                   {/* First Payment */}
-                  <div className="border rounded-lg p-4">
-                    <h4 className="font-medium mb-3">First Payment</h4>
-                    <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div className="border border-purple-200 rounded-lg p-4 bg-white">
+                    <h4 className="font-medium mb-3 text-purple-700">First Payment</h4>
+                    <div className="space-y-3">
                       <div>
-                        <Label>Pound Rate</Label>
-                        <p className="font-medium">{selectedStudent.firstPaymentPoundRate || '-'}</p>
+                        <Label className="text-gray-600 text-xs">Pound Rate</Label>
+                        <p className="text-sm font-medium">{selectedStudent.firstPaymentPoundRate || '-'}</p>
                       </div>
                       <div>
-                        <Label>Commission PKR</Label>
-                        <p className="font-medium">{formatCurrency(selectedStudent.firstPaymentCommissionPKR || 0, 'PKR')}</p>
+                        <Label className="text-gray-600 text-xs">Commission PKR</Label>
+                        <p className="text-sm font-medium">{formatCurrency(selectedStudent.firstPaymentCommissionPKR || 0, 'PKR')}</p>
                       </div>
                       <div>
-                        <Label>Date</Label>
-                        <p className="font-medium">{formatDate(selectedStudent.firstPaymentDate)}</p>
+                        <Label className="text-gray-600 text-xs">Date</Label>
+                        <p className="text-sm font-medium">{formatDate(selectedStudent.firstPaymentDate)}</p>
                       </div>
                       <div>
-                        <Label>Pending</Label>
-                        <p className="font-medium">{formatCurrency(selectedStudent.firstPaymentPending || 0, 'GBP')}</p>
+                        <Label className="text-gray-600 text-xs">Pending</Label>
+                        <p className="text-sm font-medium">{formatCurrency(selectedStudent.firstPaymentPending || 0, 'GBP')}</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Second Payment */}
-                  <div className="border rounded-lg p-4">
-                    <h4 className="font-medium mb-3">Second Payment</h4>
-                    <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div className="border border-purple-200 rounded-lg p-4 bg-white">
+                    <h4 className="font-medium mb-3 text-purple-700">Second Payment</h4>
+                    <div className="space-y-3">
                       <div>
-                        <Label>Received GBP</Label>
-                        <p className="font-medium">{formatCurrency(selectedStudent.secondPaymentReceivedGBP || 0, 'GBP')}</p>
+                        <Label className="text-gray-600 text-xs">Received GBP</Label>
+                        <p className="text-sm font-medium">{formatCurrency(selectedStudent.secondPaymentReceivedGBP || 0, 'GBP')}</p>
                       </div>
                       <div>
-                        <Label>Pound Rate</Label>
-                        <p className="font-medium">{selectedStudent.secondPaymentPoundRate || '-'}</p>
+                        <Label className="text-gray-600 text-xs">Pound Rate</Label>
+                        <p className="text-sm font-medium">{selectedStudent.secondPaymentPoundRate || '-'}</p>
                       </div>
                       <div>
-                        <Label>Commission PKR</Label>
-                        <p className="font-medium">{formatCurrency(selectedStudent.secondPaymentCommissionPKR || 0, 'PKR')}</p>
+                        <Label className="text-gray-600 text-xs">Commission PKR</Label>
+                        <p className="text-sm font-medium">{formatCurrency(selectedStudent.secondPaymentCommissionPKR || 0, 'PKR')}</p>
                       </div>
                       <div>
-                        <Label>Date</Label>
-                        <p className="font-medium">{formatDate(selectedStudent.secondPaymentDate)}</p>
+                        <Label className="text-gray-600 text-xs">Date</Label>
+                        <p className="text-sm font-medium">{formatDate(selectedStudent.secondPaymentDate)}</p>
                       </div>
                       <div>
-                        <Label>Pending</Label>
-                        <p className="font-medium">{formatCurrency(selectedStudent.secondPaymentPending || 0, 'GBP')}</p>
+                        <Label className="text-gray-600 text-xs">Pending</Label>
+                        <p className="text-sm font-medium">{formatCurrency(selectedStudent.secondPaymentPending || 0, 'GBP')}</p>
                       </div>
                     </div>
                   </div>
 
                   {/* Third Payment */}
-                  <div className="border rounded-lg p-4">
-                    <h4 className="font-medium mb-3">Third Payment</h4>
-                    <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div className="border border-purple-200 rounded-lg p-4 bg-white">
+                    <h4 className="font-medium mb-3 text-purple-700">Third Payment</h4>
+                    <div className="space-y-3">
                       <div>
-                        <Label>Received GBP</Label>
-                        <p className="font-medium">{formatCurrency(selectedStudent.thirdPaymentReceivedGBP || 0, 'GBP')}</p>
+                        <Label className="text-gray-600 text-xs">Received GBP</Label>
+                        <p className="text-sm font-medium">{formatCurrency(selectedStudent.thirdPaymentReceivedGBP || 0, 'GBP')}</p>
                       </div>
                       <div>
-                        <Label>Pound Rate</Label>
-                        <p className="font-medium">{selectedStudent.thirdPaymentPoundRate || '-'}</p>
+                        <Label className="text-gray-600 text-xs">Pound Rate</Label>
+                        <p className="text-sm font-medium">{selectedStudent.thirdPaymentPoundRate || '-'}</p>
                       </div>
                       <div>
-                        <Label>Commission PKR</Label>
-                        <p className="font-medium">{formatCurrency(selectedStudent.thirdPaymentCommissionPKR || 0, 'PKR')}</p>
+                        <Label className="text-gray-600 text-xs">Commission PKR</Label>
+                        <p className="text-sm font-medium">{formatCurrency(selectedStudent.thirdPaymentCommissionPKR || 0, 'PKR')}</p>
                       </div>
                       <div>
-                        <Label>Date</Label>
-                        <p className="font-medium">{formatDate(selectedStudent.thirdPaymentDate)}</p>
+                        <Label className="text-gray-600 text-xs">Date</Label>
+                        <p className="text-sm font-medium">{formatDate(selectedStudent.thirdPaymentDate)}</p>
                       </div>
                       <div>
-                        <Label>Pending</Label>
-                        <p className="font-medium">{formatCurrency(selectedStudent.thirdPaymentPending || 0, 'GBP')}</p>
+                        <Label className="text-gray-600 text-xs">Pending</Label>
+                        <p className="text-sm font-medium">{formatCurrency(selectedStudent.thirdPaymentPending || 0, 'GBP')}</p>
                       </div>
                     </div>
                   </div>
+                </div>
+              </div>
 
-                  {selectedStudent.remarks && (
-                    <div>
-                      <Label>Remarks</Label>
-                      <p className="text-sm mt-1 p-3 bg-gray-50 rounded border">{selectedStudent.remarks}</p>
-                    </div>
-                  )}
-                </TabsContent>
-              </Tabs>
+              {/* Remarks Section */}
+              {selectedStudent.remarks && (
+                <div className="bg-yellow-50 p-6 rounded-lg">
+                  <h3 className="text-lg font-semibold mb-4 flex items-center">
+                    <FileText className="w-5 h-5 mr-2" />
+                    Remarks
+                  </h3>
+                  <p className="text-sm p-4 bg-white rounded border border-yellow-200">{selectedStudent.remarks}</p>
+                </div>
+              )}
             </div>
           )}
         </DialogContent>
