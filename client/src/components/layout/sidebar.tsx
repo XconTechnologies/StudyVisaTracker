@@ -13,8 +13,7 @@ import {
   Landmark,
   UserCog,
   LogOut,
-  Activity,
-  Bell
+  Activity
 } from "lucide-react";
 
 const navigation = [
@@ -26,7 +25,6 @@ const navigation = [
   { name: "Entity Mapping", href: "/entity-mapping", icon: Users },
   { name: "Reports & Analytics", href: "/reports", icon: TrendingUp },
   { name: "Ledger", href: "/ledger", icon: BookOpen },
-  { name: "System Reminders", href: "/reminders", icon: Bell },
 ];
 
 const settings = [

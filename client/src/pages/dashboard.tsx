@@ -60,6 +60,10 @@ export default function Dashboard() {
     },
   });
 
+  const { data: reminders, isLoading: isRemindersLoading } = useQuery({
+    queryKey: ['/api/reminders']
+  });
+
   // Get recent invoices (first 5)
   const recentInvoices = invoices.slice(0, 5);
 
@@ -412,6 +416,132 @@ export default function Dashboard() {
                       </div>
                     </div>
                   </div>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+
+          {/* System Reminders Section */}
+          <div className="mt-8">
+            <div className="mb-6">
+              <h2 className="text-xl font-bold text-gray-900 mb-2">System Reminders</h2>
+              <p className="text-sm text-gray-600">Important alerts and notifications for your accounting system</p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* Bank Receipts */}
+              <Card className="border-blue-200 bg-blue-50">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-semibold text-blue-900">Bank Receipts</h3>
+                    <Badge variant="outline" className="text-blue-700 border-blue-300">
+                      {reminders?.bankReceipts?.length || 0}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-blue-700 mb-3">
+                    Payments requiring bank confirmations
+                  </p>
+                  <div className="space-y-2">
+                    {reminders?.bankReceipts?.slice(0, 2).map((item: any) => (
+                      <div key={item.id} className="text-xs text-blue-600">
+                        • {item.title.split(' - ')[1] || item.title} - {item.amount}
+                      </div>
+                    )) || (
+                      <div className="text-xs text-blue-600">
+                        No pending receipts
+                      </div>
+                    )}
+                  </div>
+                  <Button size="sm" className="w-full mt-3 bg-blue-600 hover:bg-blue-700">
+                    View Details
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Unpaid Branches */}
+              <Card className="border-orange-200 bg-orange-50">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-semibold text-orange-900">Unpaid Branches</h3>
+                    <Badge variant="outline" className="text-orange-700 border-orange-300">
+                      {reminders?.unpaidBranches?.length || 0}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-orange-700 mb-3">
+                    Commission payments pending
+                  </p>
+                  <div className="space-y-2">
+                    {reminders?.unpaidBranches?.slice(0, 2).map((item: any) => (
+                      <div key={item.id} className="text-xs text-orange-600">
+                        • {item.entity} - {item.daysOverdue} days
+                      </div>
+                    )) || (
+                      <div className="text-xs text-orange-600">
+                        No pending payments
+                      </div>
+                    )}
+                  </div>
+                  <Button size="sm" className="w-full mt-3 bg-orange-600 hover:bg-orange-700">
+                    Process Payments
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Overdue Invoices */}
+              <Card className="border-red-200 bg-red-50">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-semibold text-red-900">Overdue Invoices</h3>
+                    <Badge variant="outline" className="text-red-700 border-red-300">
+                      {reminders?.overdueInvoices?.length || 0}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-red-700 mb-3">
+                    Invoices past due date
+                  </p>
+                  <div className="space-y-2">
+                    {reminders?.overdueInvoices?.slice(0, 2).map((item: any) => (
+                      <div key={item.id} className="text-xs text-red-600">
+                        • {item.title.split(' - ')[1] || item.entity} - {item.daysOverdue} days overdue
+                      </div>
+                    )) || (
+                      <div className="text-xs text-red-600">
+                        No overdue invoices
+                      </div>
+                    )}
+                  </div>
+                  <Button size="sm" className="w-full mt-3 bg-red-600 hover:bg-red-700">
+                    Send Reminders
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Vendor Conflicts */}
+              <Card className="border-purple-200 bg-purple-50">
+                <CardContent className="p-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="text-sm font-semibold text-purple-900">Vendor Conflicts</h3>
+                    <Badge variant="outline" className="text-purple-700 border-purple-300">
+                      {reminders?.vendorConflicts?.length || 0}
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-purple-700 mb-3">
+                    Assignment conflicts to resolve
+                  </p>
+                  <div className="space-y-2">
+                    {reminders?.vendorConflicts?.slice(0, 2).map((item: any) => (
+                      <div key={item.id} className="text-xs text-purple-600">
+                        • {item.entity}
+                      </div>
+                    )) || (
+                      <div className="text-xs text-purple-600">
+                        No conflicts detected
+                      </div>
+                    )}
+                  </div>
+                  <Button size="sm" className="w-full mt-3 bg-purple-600 hover:bg-purple-700">
+                    Resolve Conflicts
+                  </Button>
                 </CardContent>
               </Card>
             </div>
