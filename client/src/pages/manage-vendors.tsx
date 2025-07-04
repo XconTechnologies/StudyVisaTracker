@@ -1,30 +1,23 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import * as XLSX from 'xlsx';
-import html2canvas from 'html2canvas';
 import { 
   Plus, 
   Search, 
-  Filter, 
-  MoreHorizontal,
   Download,
-  Upload,
-  Eye,
   Edit,
   Trash2,
   Building2,
   Users,
-  FileText,
-  Camera,
-  Printer
+  Globe,
+  GraduationCap
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -43,12 +36,6 @@ import {
   DialogTrigger 
 } from "@/components/ui/dialog";
 import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
-} from "@/components/ui/dropdown-menu";
-import { 
   Form, 
   FormControl, 
   FormField, 
@@ -63,33 +50,63 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
+import { 
+  Tabs, 
+  TabsContent, 
+  TabsList, 
+  TabsTrigger 
+} from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
-import { insertVendorSchema, type Vendor } from "@shared/schema";
+import { insertVendorSchema } from "@shared/schema";
+
+type Vendor = {
+  id: number;
+  name: string;
+  type: string;
+  isActive: boolean;
+  universities: string[];
+  createdAt: string;
+};
+
+type University = {
+  id: number;
+  name: string;
+  country: string;
+  city: string;
+  portal: string;
+  commissionRate: string;
+  isActive: boolean;
+};
 
 type VendorFormData = z.infer<typeof insertVendorSchema>;
 
 const vendorSchema = insertVendorSchema.extend({
   name: z.string().min(1, "Name is required"),
-  type: z.enum(["PORTAL", "VENDOR"], {
-    required_error: "Type is required",
-  }),
+  type: z.enum(["PORTAL", "VENDOR"], { required_error: "Type is required" }),
 });
+
+const PORTAL_COLORS = {
+  'CRIZAC': 'bg-blue-500 text-white',
+  'ADVENTUS': 'bg-green-500 text-white', 
+  'DIRECT': 'bg-orange-500 text-white'
+};
 
 export default function ManageVendors() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
-  const [filterType, setFilterType] = useState("all");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
-  const [selectedVendor, setSelectedVendor] = useState<any>(null);
-  const [editingVendor, setEditingVendor] = useState<any>(null);
-  const modalContentRef = useRef<HTMLDivElement>(null);
+  const [editingVendor, setEditingVendor] = useState<Vendor | null>(null);
+  const [activeTab, setActiveTab] = useState("crizac");
 
   // Fetch vendors
-  const { data: vendors = [], isLoading: vendorsLoading } = useQuery({
+  const { data: vendors = [], isLoading: vendorsLoading } = useQuery<Vendor[]>({
     queryKey: ["/api/vendors"],
+  });
+
+  // Fetch universities
+  const { data: universities = [], isLoading: universitiesLoading } = useQuery<University[]>({
+    queryKey: ["/api/universities"],
   });
 
   // Form for adding/editing vendors
@@ -98,11 +115,8 @@ export default function ManageVendors() {
     defaultValues: {
       name: "",
       type: "VENDOR",
-      contactPerson: "",
-      email: "",
-      phone: "",
-      address: "",
       universities: [],
+      isActive: true,
     },
   });
 
@@ -138,7 +152,7 @@ export default function ManageVendors() {
   // Update vendor mutation
   const updateVendorMutation = useMutation({
     mutationFn: async (data: VendorFormData) => {
-      const response = await fetch(`/api/vendors/${editingVendor.id}`, {
+      const response = await fetch(`/api/vendors/${editingVendor?.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -154,6 +168,7 @@ export default function ManageVendors() {
       });
       setEditingVendor(null);
       form.reset();
+      setIsAddDialogOpen(false);
     },
     onError: (error) => {
       toast({
@@ -197,16 +212,13 @@ export default function ManageVendors() {
     }
   };
 
-  const handleEdit = (vendor: any) => {
+  const handleEdit = (vendor: Vendor) => {
     setEditingVendor(vendor);
     form.reset({
       name: vendor.name,
-      type: vendor.type,
-      contactPerson: vendor.contactPerson || "",
-      email: vendor.email || "",
-      phone: vendor.phone || "",
-      address: vendor.address || "",
+      type: vendor.type as "PORTAL" | "VENDOR",
       universities: vendor.universities || [],
+      isActive: vendor.isActive,
     });
     setIsAddDialogOpen(true);
   };
@@ -230,112 +242,29 @@ export default function ManageVendors() {
     });
   };
 
-  const handleExportJPG = async () => {
-    if (!modalContentRef.current || !selectedVendor) return;
-    
-    try {
-      const canvas = await html2canvas(modalContentRef.current, {
-        backgroundColor: '#ffffff',
-        scale: 2,
-        useCORS: true,
-      });
-      
-      const link = document.createElement('a');
-      link.download = `vendor-${selectedVendor.name}-details.jpg`;
-      link.href = canvas.toDataURL('image/jpeg', 0.8);
-      link.click();
-      
-      toast({
-        title: "Export Successful",
-        description: "Vendor details exported as JPG",
-      });
-    } catch (error) {
-      toast({
-        title: "Export Failed",
-        description: "Could not export vendor details",
-        variant: "destructive",
-      });
-    }
+  // Get portal vendors and their universities
+  const portalVendors = vendors.filter(v => v.type === "PORTAL");
+  const serviceVendors = vendors.filter(v => v.type === "VENDOR");
+
+  const getUniversitiesForPortal = (portalName: string) => {
+    return universities.filter(u => u.portal === portalName);
   };
 
-  const handlePrint = () => {
-    if (!modalContentRef.current) return;
-    
-    const printContent = modalContentRef.current.cloneNode(true) as HTMLElement;
-    const printWindow = window.open('', '_blank');
-    
-    if (printWindow) {
-      printWindow.document.write(`
-        <html>
-          <head>
-            <title>Vendor Details - ${selectedVendor?.name || 'Unknown'}</title>
-            <style>
-              body { font-family: Arial, sans-serif; margin: 20px; }
-              .bg-gray-50 { background-color: #f9fafb !important; }
-              .bg-blue-50 { background-color: #eff6ff !important; }
-              .bg-green-50 { background-color: #f0fdf4 !important; }
-              .text-lg { font-size: 1.125rem; }
-              .text-sm { font-size: 0.875rem; }
-              .font-semibold { font-weight: 600; }
-              .font-medium { font-weight: 500; }
-              .p-6 { padding: 1.5rem; }
-              .p-4 { padding: 1rem; }
-              .mb-4 { margin-bottom: 1rem; }
-              .mt-1 { margin-top: 0.25rem; }
-              .space-y-6 > * + * { margin-top: 1.5rem; }
-              .grid { display: grid; }
-              .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
-              .gap-4 { gap: 1rem; }
-              .rounded-lg { border-radius: 0.5rem; }
-              .border { border: 1px solid #e5e7eb; }
-              .flex { display: flex; }
-              .items-center { align-items: center; }
-              .w-5 { width: 1.25rem; }
-              .h-5 { height: 1.25rem; }
-              .mr-2 { margin-right: 0.5rem; }
-              @media print {
-                body { margin: 0; }
-                .space-y-6 > * + * { margin-top: 1rem; }
-              }
-            </style>
-          </head>
-          <body>
-            ${printContent.innerHTML}
-          </body>
-        </html>
-      `);
-      
-      printWindow.document.close();
-      printWindow.print();
-      printWindow.close();
-      
-      toast({
-        title: "Print Initiated",
-        description: "Vendor details sent to printer",
-      });
-    }
+  const getPortalVendor = (portalName: string) => {
+    return portalVendors.find(v => v.name === portalName);
   };
 
-  // Filter vendors
-  const filteredVendors = vendors.filter((vendor: any) => {
-    const matchesSearch = vendor.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         vendor.contactPerson?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         vendor.email?.toLowerCase().includes(searchTerm.toLowerCase());
-    const matchesType = filterType === "all" || vendor.type === filterType;
-    return matchesSearch && matchesType;
-  });
-
-  if (vendorsLoading) {
-    return <div>Loading vendors...</div>;
+  if (vendorsLoading || universitiesLoading) {
+    return <div>Loading vendors and universities...</div>;
   }
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Manage Vendors</h1>
+          <h1 className="text-2xl font-bold">Portal Management</h1>
           <p className="text-muted-foreground">
-            Manage portal vendors and service providers
+            Manage university portals and service providers
           </p>
         </div>
         <div className="flex space-x-2">
@@ -345,12 +274,20 @@ export default function ManageVendors() {
           </Button>
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={() => { setEditingVendor(null); form.reset(); }}>
+              <Button onClick={() => { 
+                setEditingVendor(null); 
+                form.reset({
+                  name: "",
+                  type: "VENDOR",
+                  universities: [],
+                  isActive: true,
+                });
+              }}>
                 <Plus className="w-4 h-4 mr-2" />
                 Add Vendor
               </Button>
             </DialogTrigger>
-            <DialogContent className="max-w-2xl">
+            <DialogContent className="max-w-xl">
               <DialogHeader>
                 <DialogTitle>
                   {editingVendor ? "Edit Vendor" : "Add New Vendor"}
@@ -358,76 +295,12 @@ export default function ManageVendors() {
               </DialogHeader>
               <Form {...form}>
                 <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="name"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Name</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="type"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Type</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select type" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="PORTAL">Portal</SelectItem>
-                              <SelectItem value="VENDOR">Vendor</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="contactPerson"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Contact Person</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="email"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Email</FormLabel>
-                          <FormControl>
-                            <Input {...field} type="email" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
                   <FormField
                     control={form.control}
-                    name="phone"
+                    name="name"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Phone</FormLabel>
+                        <FormLabel>Vendor Name</FormLabel>
                         <FormControl>
                           <Input {...field} />
                         </FormControl>
@@ -437,13 +310,21 @@ export default function ManageVendors() {
                   />
                   <FormField
                     control={form.control}
-                    name="address"
+                    name="type"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Address</FormLabel>
-                        <FormControl>
-                          <Textarea {...field} />
-                        </FormControl>
+                        <FormLabel>Type</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select vendor type" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            <SelectItem value="PORTAL">Portal Vendor</SelectItem>
+                            <SelectItem value="VENDOR">Service Vendor</SelectItem>
+                          </SelectContent>
+                        </Select>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -452,7 +333,7 @@ export default function ManageVendors() {
                     <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
                       Cancel
                     </Button>
-                    <Button type="submit" disabled={createVendorMutation.isPending || updateVendorMutation.isPending}>
+                    <Button type="submit">
                       {editingVendor ? "Update" : "Create"} Vendor
                     </Button>
                   </div>
@@ -463,238 +344,222 @@ export default function ManageVendors() {
         </div>
       </div>
 
-      {/* Search and Filter */}
-      <div className="flex space-x-4">
-        <div className="flex-1">
-          <div className="relative">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search vendors..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
-          </div>
-        </div>
-        <Select value={filterType} onValueChange={setFilterType}>
-          <SelectTrigger className="w-48">
-            <SelectValue placeholder="Filter by type" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Types</SelectItem>
-            <SelectItem value="PORTAL">Portal</SelectItem>
-            <SelectItem value="VENDOR">Vendor</SelectItem>
-          </SelectContent>
-        </Select>
-      </div>
-
-      {/* Stats Cards */}
+      {/* Portal Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
+        <Card className="border-blue-200 bg-blue-50">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Vendors</CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-lg font-semibold text-blue-800">CRIZAC Portal</CardTitle>
+            <Globe className="h-6 w-6 text-blue-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{vendors.length}</div>
+            <div className="text-3xl font-bold text-blue-800 mb-2">
+              {getUniversitiesForPortal('CRIZAC').length}
+            </div>
+            <p className="text-sm text-blue-600 mb-3">Partner Universities</p>
+            <Badge className="bg-blue-500 text-white">
+              {getPortalVendor('CRIZAC') ? 'Active' : 'Inactive'}
+            </Badge>
           </CardContent>
         </Card>
-        <Card>
+
+        <Card className="border-green-200 bg-green-50">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Portal Vendors</CardTitle>
-            <Users className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-lg font-semibold text-green-800">ADVENTUS Portal</CardTitle>
+            <Globe className="h-6 w-6 text-green-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {vendors.filter((v: any) => v.type === 'PORTAL').length}
+            <div className="text-3xl font-bold text-green-800 mb-2">
+              {getUniversitiesForPortal('ADVENTUS').length}
             </div>
+            <p className="text-sm text-green-600 mb-3">Partner Universities</p>
+            <Badge className="bg-green-500 text-white">
+              {getPortalVendor('ADVENTUS') ? 'Active' : 'Inactive'}
+            </Badge>
           </CardContent>
         </Card>
-        <Card>
+
+        <Card className="border-orange-200 bg-orange-50">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Service Vendors</CardTitle>
-            <FileText className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-lg font-semibold text-orange-800">DIRECT Portal</CardTitle>
+            <Globe className="h-6 w-6 text-orange-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {vendors.filter((v: any) => v.type === 'VENDOR').length}
+            <div className="text-3xl font-bold text-orange-800 mb-2">
+              {getUniversitiesForPortal('DIRECT').length}
             </div>
+            <p className="text-sm text-orange-600 mb-3">Partner Universities</p>
+            <Badge className="bg-orange-500 text-white">
+              {getPortalVendor('DIRECT') ? 'Active' : 'Inactive'}
+            </Badge>
           </CardContent>
         </Card>
       </div>
 
-      {/* Vendors Table */}
+      {/* Portal Universities Tabs */}
       <Card>
         <CardHeader>
-          <CardTitle>Vendors ({filteredVendors.length})</CardTitle>
+          <CardTitle className="flex items-center">
+            <Building2 className="w-5 h-5 mr-2" />
+            Portal Universities
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Type</TableHead>
-                  <TableHead>Contact Person</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Phone</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredVendors.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8">
-                      No vendors found
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  filteredVendors.map((vendor: any) => (
-                    <TableRow key={vendor.id}>
-                      <TableCell className="font-medium">{vendor.name}</TableCell>
-                      <TableCell>
-                        <Badge variant={vendor.type === 'PORTAL' ? 'default' : 'secondary'}>
-                          {vendor.type}
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="crizac" className="data-[state=active]:bg-blue-500 data-[state=active]:text-white">
+                🟦 CRIZAC ({getUniversitiesForPortal('CRIZAC').length})
+              </TabsTrigger>
+              <TabsTrigger value="adventus" className="data-[state=active]:bg-green-500 data-[state=active]:text-white">
+                🟩 ADVENTUS ({getUniversitiesForPortal('ADVENTUS').length})
+              </TabsTrigger>
+              <TabsTrigger value="direct" className="data-[state=active]:bg-orange-500 data-[state=active]:text-white">
+                🟧 DIRECT ({getUniversitiesForPortal('DIRECT').length})
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="crizac" className="mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {getUniversitiesForPortal('CRIZAC').map((university) => (
+                  <Card key={university.id} className="border-blue-200 hover:shadow-md transition-shadow">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-2">
+                        <GraduationCap className="w-5 h-5 text-blue-600 mt-1" />
+                        <Badge className="bg-blue-100 text-blue-800 text-xs">
+                          {university.commissionRate}%
                         </Badge>
-                      </TableCell>
-                      <TableCell>{vendor.contactPerson || '-'}</TableCell>
-                      <TableCell>{vendor.email || '-'}</TableCell>
-                      <TableCell>{vendor.phone || '-'}</TableCell>
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem 
-                              onClick={() => {
-                                setSelectedVendor(vendor);
-                                setIsViewDialogOpen(true);
-                              }}
-                            >
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Details
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleEdit(vendor)}>
-                              <Edit className="mr-2 h-4 w-4" />
-                              Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuItem 
-                              className="text-red-600"
-                              onClick={() => handleDelete(vendor.id)}
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                      </div>
+                      <h3 className="font-semibold text-sm mb-1 text-blue-900">
+                        {university.name}
+                      </h3>
+                      <p className="text-xs text-blue-600">
+                        {university.city}, {university.country}
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="adventus" className="mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {getUniversitiesForPortal('ADVENTUS').map((university) => (
+                  <Card key={university.id} className="border-green-200 hover:shadow-md transition-shadow">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-2">
+                        <GraduationCap className="w-5 h-5 text-green-600 mt-1" />
+                        <Badge className="bg-green-100 text-green-800 text-xs">
+                          {university.commissionRate}%
+                        </Badge>
+                      </div>
+                      <h3 className="font-semibold text-sm mb-1 text-green-900">
+                        {university.name}
+                      </h3>
+                      <p className="text-xs text-green-600">
+                        {university.city}, {university.country}
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="direct" className="mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {getUniversitiesForPortal('DIRECT').map((university) => (
+                  <Card key={university.id} className="border-orange-200 hover:shadow-md transition-shadow">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-2">
+                        <GraduationCap className="w-5 h-5 text-orange-600 mt-1" />
+                        <Badge className="bg-orange-100 text-orange-800 text-xs">
+                          {university.commissionRate}%
+                        </Badge>
+                      </div>
+                      <h3 className="font-semibold text-sm mb-1 text-orange-900">
+                        {university.name}
+                      </h3>
+                      <p className="text-xs text-orange-600">
+                        {university.city}, {university.country}
+                      </p>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
 
-      {/* Vendor Details Modal */}
-      <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader className="flex flex-row items-center justify-between">
-            <DialogTitle className="text-xl font-semibold">Vendor Details</DialogTitle>
-            <div className="flex space-x-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleExportJPG}
-                className="flex items-center"
-              >
-                <Camera className="w-4 h-4 mr-2" />
-                Export JPG
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handlePrint}
-                className="flex items-center"
-              >
-                <Printer className="w-4 h-4 mr-2" />
-                Print
-              </Button>
+      {/* Service Vendors */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center">
+            <Users className="w-5 h-5 mr-2" />
+            Service Vendors ({serviceVendors.length})
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center space-x-4 mb-4">
+            <div className="flex-1">
+              <Input
+                placeholder="Search service vendors..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full"
+              />
             </div>
-          </DialogHeader>
-          {selectedVendor && (
-            <div ref={modalContentRef} className="space-y-6">
-              {/* Basic Information */}
-              <div className="bg-gray-50 p-6 rounded-lg">
-                <h3 className="text-lg font-semibold mb-4 flex items-center">
-                  <Building2 className="w-5 h-5 mr-2" />
-                  Basic Information
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-gray-600">Name</Label>
-                    <p className="text-sm font-medium mt-1">{selectedVendor.name}</p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Type</Label>
-                    <p className="text-sm font-medium mt-1">
-                      <Badge variant={selectedVendor.type === 'PORTAL' ? 'default' : 'secondary'}>
-                        {selectedVendor.type}
-                      </Badge>
-                    </p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Contact Person</Label>
-                    <p className="text-sm font-medium mt-1">{selectedVendor.contactPerson || '-'}</p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Email</Label>
-                    <p className="text-sm font-medium mt-1">{selectedVendor.email || '-'}</p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Phone</Label>
-                    <p className="text-sm font-medium mt-1">{selectedVendor.phone || '-'}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Address Information */}
-              {selectedVendor.address && (
-                <div className="bg-blue-50 p-6 rounded-lg">
-                  <h3 className="text-lg font-semibold mb-4 flex items-center">
-                    <FileText className="w-5 h-5 mr-2" />
-                    Address
-                  </h3>
-                  <p className="text-sm p-4 bg-white rounded border border-blue-200">
-                    {selectedVendor.address}
-                  </p>
-                </div>
-              )}
-
-              {/* Associated Universities */}
-              {selectedVendor.universities && selectedVendor.universities.length > 0 && (
-                <div className="bg-green-50 p-6 rounded-lg">
-                  <h3 className="text-lg font-semibold mb-4 flex items-center">
-                    <Users className="w-5 h-5 mr-2" />
-                    Associated Universities
-                  </h3>
-                  <div className="grid grid-cols-2 gap-2">
-                    {selectedVendor.universities.map((university: string, index: number) => (
-                      <div key={index} className="p-2 bg-white rounded border border-green-200">
-                        <p className="text-sm">{university}</p>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
+          </div>
+          
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Type</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {serviceVendors
+                .filter(vendor => 
+                  vendor.name.toLowerCase().includes(searchTerm.toLowerCase())
+                )
+                .map((vendor) => (
+                <TableRow key={vendor.id}>
+                  <TableCell className="font-medium">{vendor.name}</TableCell>
+                  <TableCell>
+                    <Badge variant="outline">
+                      {vendor.type}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant={vendor.isActive ? "default" : "secondary"}>
+                      {vendor.isActive ? "Active" : "Inactive"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex space-x-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleEdit(vendor)}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDelete(vendor.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
     </div>
   );
 }
