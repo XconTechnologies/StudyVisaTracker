@@ -110,19 +110,28 @@ export default function Dashboard() {
               {/* Payments Not Sent to Branches */}
               <Card className="bg-orange-50 border-l-4 border-orange-500 shadow-sm hover:shadow-md transition-shadow duration-200">
                 <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center">
-                        <Building className="text-white" size={18} />
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center">
+                          <Building className="text-white" size={18} />
+                        </div>
+                        <div>
+                          <h3 className="text-sm font-semibold text-orange-800">Unpaid Branches</h3>
+                          <p className="text-xs text-orange-600">Commission payments pending</p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-sm font-semibold text-orange-800">Unpaid Branches</h3>
-                        <p className="text-xs text-orange-600">Payments pending</p>
-                      </div>
+                      <Badge variant="outline" className="bg-orange-100 text-orange-700 border-orange-300">
+                        {remindersData.unpaidBranches?.length || 0}
+                      </Badge>
                     </div>
-                    <Badge variant="outline" className="bg-orange-100 text-orange-700 border-orange-300">
-                      {remindersData.unpaidBranches?.length || 0}
-                    </Badge>
+                    {remindersData.unpaidBranches?.length > 0 && (
+                      <div className="text-xs text-orange-700 bg-orange-100 p-2 rounded">
+                        <p className="font-medium">Latest pending:</p>
+                        <p>{remindersData.unpaidBranches[0]?.title || 'Branch payment distribution required'}</p>
+                        <p className="text-orange-600 mt-1">Amount: {remindersData.unpaidBranches[0]?.amount || 'Various amounts'}</p>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -130,19 +139,33 @@ export default function Dashboard() {
               {/* Overdue Invoices */}
               <Card className="bg-red-50 border-l-4 border-red-500 shadow-sm hover:shadow-md transition-shadow duration-200">
                 <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center">
-                        <AlertTriangle className="text-white" size={18} />
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center">
+                          <AlertTriangle className="text-white" size={18} />
+                        </div>
+                        <div>
+                          <h3 className="text-sm font-semibold text-red-800">Overdue Invoices</h3>
+                          <p className="text-xs text-red-600">Past payment due dates</p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-sm font-semibold text-red-800">Overdue Invoices</h3>
-                        <p className="text-xs text-red-600">Past due date</p>
-                      </div>
+                      <Badge variant="outline" className="bg-red-100 text-red-700 border-red-300">
+                        {remindersData.overdueInvoices?.length || 0}
+                      </Badge>
                     </div>
-                    <Badge variant="outline" className="bg-red-100 text-red-700 border-red-300">
-                      {remindersData.overdueInvoices?.length || 0}
-                    </Badge>
+                    {remindersData.overdueInvoices?.length > 0 && (
+                      <div className="text-xs text-red-700 bg-red-100 p-2 rounded">
+                        <p className="font-medium">Most overdue:</p>
+                        <p>{remindersData.overdueInvoices[0]?.title || 'University payment overdue'}</p>
+                        <p className="text-red-600 mt-1">
+                          {remindersData.overdueInvoices[0]?.daysOverdue ? 
+                            `${remindersData.overdueInvoices[0].daysOverdue} days overdue` : 
+                            'Follow up required'
+                          }
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -150,19 +173,30 @@ export default function Dashboard() {
               {/* Vendor Conflicts */}
               <Card className="bg-purple-50 border-l-4 border-purple-500 shadow-sm hover:shadow-md transition-shadow duration-200">
                 <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center">
-                        <Info className="text-white" size={18} />
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center">
+                          <Info className="text-white" size={18} />
+                        </div>
+                        <div>
+                          <h3 className="text-sm font-semibold text-purple-800">Vendor Conflicts</h3>
+                          <p className="text-xs text-purple-600">Portal & payment disputes</p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-sm font-semibold text-purple-800">Vendor Conflicts</h3>
-                        <p className="text-xs text-purple-600">Issues needing attention</p>
-                      </div>
+                      <Badge variant="outline" className="bg-purple-100 text-purple-700 border-purple-300">
+                        {remindersData.vendorConflicts?.length || 0}
+                      </Badge>
                     </div>
-                    <Badge variant="outline" className="bg-purple-100 text-purple-700 border-purple-300">
-                      {remindersData.vendorConflicts?.length || 0}
-                    </Badge>
+                    {remindersData.vendorConflicts?.length > 0 && (
+                      <div className="text-xs text-purple-700 bg-purple-100 p-2 rounded">
+                        <p className="font-medium">Active conflict:</p>
+                        <p>{remindersData.vendorConflicts[0]?.title || 'Vendor issue requiring resolution'}</p>
+                        <p className="text-purple-600 mt-1">
+                          Status: {remindersData.vendorConflicts[0]?.status || 'Investigation needed'}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
@@ -170,19 +204,30 @@ export default function Dashboard() {
               {/* Bank Reminders */}
               <Card className="bg-blue-50 border-l-4 border-blue-500 shadow-sm hover:shadow-md transition-shadow duration-200">
                 <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
-                        <Landmark className="text-white" size={18} />
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                          <Landmark className="text-white" size={18} />
+                        </div>
+                        <div>
+                          <h3 className="text-sm font-semibold text-blue-800">Bank Receipts</h3>
+                          <p className="text-xs text-blue-600">Awaiting reconciliation</p>
+                        </div>
                       </div>
-                      <div>
-                        <h3 className="text-sm font-semibold text-blue-800">Bank Receipts</h3>
-                        <p className="text-xs text-blue-600">Pending processing</p>
-                      </div>
+                      <Badge variant="outline" className="bg-blue-100 text-blue-700 border-blue-300">
+                        {remindersData.bankReceipts?.length || 0}
+                      </Badge>
                     </div>
-                    <Badge variant="outline" className="bg-blue-100 text-blue-700 border-blue-300">
-                      {remindersData.bankReceipts?.length || 0}
-                    </Badge>
+                    {remindersData.bankReceipts?.length > 0 && (
+                      <div className="text-xs text-blue-700 bg-blue-100 p-2 rounded">
+                        <p className="font-medium">Recent receipt:</p>
+                        <p>{remindersData.bankReceipts[0]?.title || 'Bank transaction pending'}</p>
+                        <p className="text-blue-600 mt-1">
+                          Entity: {remindersData.bankReceipts[0]?.entity || 'Various accounts'}
+                        </p>
+                      </div>
+                    )}
                   </div>
                 </CardContent>
               </Card>
