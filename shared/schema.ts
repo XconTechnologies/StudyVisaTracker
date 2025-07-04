@@ -108,6 +108,10 @@ export const students = pgTable("students", {
   phone: text("phone"),
   passportNumber: text("passport_number"),
   counselorId: integer("counselor_id").references(() => users.id),
+  scholarshipType: text("scholarship_type"), // Merit, Need-based, Sports, Academic Excellence, etc.
+  scholarshipAmount: decimal("scholarship_amount", { precision: 15, scale: 2 }),
+  scholarshipCurrency: text("scholarship_currency").default("GBP"), // GBP, PKR, USD
+  scholarshipPercentage: decimal("scholarship_percentage", { precision: 5, scale: 2 }), // % off total fees
   isActive: boolean("is_active").notNull().default(true),
   remarks: text("remarks"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
