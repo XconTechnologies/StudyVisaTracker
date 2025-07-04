@@ -99,24 +99,40 @@ const PORTAL_UNIVERSITIES = {
 };
 
 const studentSchema = z.object({
+  srNo: z.string().optional(),
+  intake: z.string().min(1, "Intake is required"),
   name: z.string().min(1, "Student name is required"),
   branch: z.string().min(1, "Branch is required"),
   portal: z.string().min(1, "Portal is required"),
-  intake: z.string().min(1, "Intake is required"),
-  remarks: z.string().optional(),
   universityId: z.string().min(1, "University is required"),
-  course: z.string().optional(),
+  studentId: z.string().optional(),
+  portalId: z.string().optional(),
+  dcId: z.string().optional(),
   courseFee: z.string().optional(),
-  commission: z.string().optional(),
-  commissionType: z.enum(["fixed", "percentage"]).optional(),
-  applicationFee: z.string().optional(),
-  visaFee: z.string().optional(),
+  netFee: z.string().optional(),
+  commissionPercentage: z.string().optional(),
+  totalCommissionGbp: z.string().optional(),
+  commissionReceivedGbp: z.string().optional(),
+  poundRate: z.string().optional(),
+  commissionReceivedPkr: z.string().optional(),
+  date: z.string().optional(),
+  pending: z.string().optional(),
+  secondPaymentReceivedGbp: z.string().optional(),
+  secondPoundRate: z.string().optional(),
+  secondCommissionReceivedPkr: z.string().optional(),
+  secondDate: z.string().optional(),
+  secondPending: z.string().optional(),
+  remarks: z.string().optional(),
+  // Academic fields
+  course: z.string().optional(),
   ieltsScore: z.string().optional(),
   academicPercentage: z.string().optional(),
   submissionDate: z.string().optional(),
   offerDate: z.string().optional(),
   visaDate: z.string().optional(),
   departureDate: z.string().optional(),
+  applicationFee: z.string().optional(),
+  visaFee: z.string().optional(),
 });
 
 type StudentFormData = z.infer<typeof studentSchema>;
@@ -153,16 +169,31 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
   const form = useForm<StudentFormData>({
     resolver: zodResolver(studentSchema),
     defaultValues: {
+      srNo: "",
+      intake: "",
       name: "",
       branch: "",
       portal: "",
-      intake: "",
-      remarks: "",
       universityId: "",
-      course: "",
+      studentId: "",
+      portalId: "",
+      dcId: "",
       courseFee: "",
-      commission: "",
-      commissionType: "fixed",
+      netFee: "",
+      commissionPercentage: "",
+      totalCommissionGbp: "",
+      commissionReceivedGbp: "",
+      poundRate: "",
+      commissionReceivedPkr: "",
+      date: "",
+      pending: "",
+      secondPaymentReceivedGbp: "",
+      secondPoundRate: "",
+      secondCommissionReceivedPkr: "",
+      secondDate: "",
+      secondPending: "",
+      remarks: "",
+      course: "",
       applicationFee: "",
       visaFee: "",
       ieltsScore: "",
@@ -228,6 +259,20 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
                 <div className="grid grid-cols-2 gap-4">
                   <FormField
                     control={form.control}
+                    name="srNo"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Sr No.</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter serial number" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
                     name="name"
                     render={({ field }) => (
                       <FormItem>
@@ -239,9 +284,6 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
                       </FormItem>
                     )}
                   />
-
-
-
 
 
                   <FormField
@@ -343,7 +385,47 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
                     )}
                   />
 
+                  <FormField
+                    control={form.control}
+                    name="studentId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Student ID</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter student ID" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
+                  <FormField
+                    control={form.control}
+                    name="portalId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Portal ID</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter portal ID" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="dcId"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>DC ID</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter DC ID" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
 
                 <FormField
@@ -485,12 +567,12 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
 
                   <FormField
                     control={form.control}
-                    name="commission"
+                    name="netFee"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Commission</FormLabel>
+                        <FormLabel>Net Fee</FormLabel>
                         <FormControl>
-                          <Input placeholder="Enter commission amount/percentage" {...field} />
+                          <Input placeholder="Enter net fee in GBP" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -499,21 +581,171 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
 
                   <FormField
                     control={form.control}
-                    name="commissionType"
+                    name="commissionPercentage"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Commission Type</FormLabel>
-                        <Select onValueChange={field.onChange} defaultValue={field.value}>
-                          <FormControl>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select type" />
-                            </SelectTrigger>
-                          </FormControl>
-                          <SelectContent>
-                            <SelectItem value="fixed">Fixed Amount</SelectItem>
-                            <SelectItem value="percentage">Percentage</SelectItem>
-                          </SelectContent>
-                        </Select>
+                        <FormLabel>Commission %</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter percentage (e.g., 10)" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="totalCommissionGbp"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Total Commission in GBP</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter total commission" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="commissionReceivedGbp"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Commission Received in GBP</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter received commission" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="poundRate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Pound Rate</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter exchange rate" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="commissionReceivedPkr"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Commission Received in PKR</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter PKR amount" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="date"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Date</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="pending"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Pending</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter pending amount" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="payments" className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
+                    name="secondPaymentReceivedGbp"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>2nd Payment Received in GBP</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter second payment" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="secondPoundRate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Pound Rate (2nd Payment)</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter exchange rate" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="secondCommissionReceivedPkr"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Commission Received in PKR (2nd)</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter PKR amount" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="secondDate"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Date (2nd Payment)</FormLabel>
+                        <FormControl>
+                          <Input type="date" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="secondPending"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Pending (2nd Payment)</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter pending amount" {...field} />
+                        </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
@@ -546,12 +778,6 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
                       </FormItem>
                     )}
                   />
-                </div>
-              </TabsContent>
-
-              <TabsContent value="payments" className="space-y-4">
-                <div className="text-center text-gray-500">
-                  <p>Payments section for future tracking</p>
                 </div>
               </TabsContent>
             </Tabs>
