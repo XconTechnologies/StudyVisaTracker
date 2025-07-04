@@ -8,8 +8,6 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import Sidebar from "@/components/layout/sidebar";
-import Header from "@/components/layout/header";
 import { BookOpen, Filter, Download, TrendingUp, TrendingDown, ArrowUpDown } from "lucide-react";
 import { format } from "date-fns";
 import type { LedgerEntry, Student, University, Branch, Vendor, HeadOffice } from "@shared/schema";
@@ -145,13 +143,19 @@ export default function Ledger() {
   };
 
   return (
-    <div className="flex h-screen bg-gray-100 dark:bg-gray-900">
-      <Sidebar />
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <Header title="Financial Ledger" subtitle="Complete transaction history and financial tracking" />
-        
-        <main className="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 dark:bg-gray-900 p-6">
-          <div className="max-w-7xl mx-auto">
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Financial Ledger</h1>
+          <p className="text-sm text-gray-500 mt-1">Complete transaction history and financial tracking</p>
+        </div>
+        <div className="flex items-center space-x-4">
+          <Button onClick={() => setIsReportModalOpen(true)} variant="outline">
+            <Download className="w-4 h-4 mr-2" />
+            Export Report
+          </Button>
+        </div>
+      </div>
             
             {/* Summary Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-6">
@@ -426,9 +430,6 @@ export default function Ledger() {
                 </Card>
               </TabsContent>
             </Tabs>
-          </div>
-        </main>
-      </div>
 
       {/* Report Modal */}
       <ReportModal 

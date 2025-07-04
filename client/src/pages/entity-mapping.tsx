@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import Header from "@/components/layout/header";
-import Sidebar from "@/components/layout/sidebar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -96,16 +94,13 @@ export default function EntityMapping() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
-      <Sidebar />
-      
-      <div className="flex-1 flex flex-col">
-        <Header 
-          title="Entity Mapping & Ledger System" 
-          subtitle="Comprehensive view of business entities and their financial relationships"
-        />
-        
-        <main className="flex-1 p-6">
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Entity Mapping & Ledger System</h1>
+          <p className="text-sm text-gray-500 mt-1">Comprehensive view of business entities and their financial relationships</p>
+        </div>
+      </div>
           <Tabs defaultValue="overview" className="space-y-6">
             <TabsList className="grid w-full grid-cols-3">
               <TabsTrigger value="overview">Entity Overview</TabsTrigger>
@@ -292,8 +287,6 @@ export default function EntityMapping() {
               </div>
             </TabsContent>
           </Tabs>
-        </main>
-      </div>
     </div>
   );
 }

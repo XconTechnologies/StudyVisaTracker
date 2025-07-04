@@ -1,7 +1,5 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import Sidebar from "@/components/layout/sidebar";
-import Header from "@/components/layout/header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -426,15 +424,13 @@ export default function Reports() {
   const isLoading = paymentsLoading || invoicesLoading;
 
   return (
-    <div className="min-h-screen flex bg-gray-50">
-      <Sidebar />
-      
-      <main className="flex-1 overflow-auto">
-        <Header 
-          title="Advanced Reports & Analytics" 
-          subtitle="Comprehensive financial insights with interactive charts and advanced filtering"
-          showPaymentButton={false}
-        />
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Advanced Reports & Analytics</h1>
+          <p className="text-sm text-gray-500 mt-1">Comprehensive financial insights with interactive charts and advanced filtering</p>
+        </div>
+      </div>
 
         <div className="p-6">
           {/* Advanced Filters Panel */}
@@ -1045,7 +1041,6 @@ export default function Reports() {
             </Card>
           </div>
         </div>
-      </main>
     </div>
   );
 }

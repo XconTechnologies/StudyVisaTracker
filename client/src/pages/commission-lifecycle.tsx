@@ -1,7 +1,5 @@
 import { useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import Sidebar from "@/components/layout/sidebar";
-import Header from "@/components/layout/header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -181,17 +179,13 @@ export default function CommissionLifecycle() {
   };
 
   return (
-    <div className="min-h-screen flex bg-gray-50">
-      <Sidebar />
-      
-      <main className="flex-1 overflow-auto">
-        <Header 
-          title="Commission Lifecycle Automation" 
-          subtitle="Track full commission journey from university to agent"
-          showPaymentButton={false}
-        />
-
-        <div className="p-6">
+    <div className="space-y-8">
+      <div className="flex items-center justify-between">
+        <div>
+          <h1 className="text-2xl font-bold text-gray-900">Commission Lifecycle Automation</h1>
+          <p className="text-sm text-gray-500 mt-1">Track full commission journey from university to agent</p>
+        </div>
+      </div>
           {/* Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
             <Card>
@@ -812,8 +806,6 @@ export default function CommissionLifecycle() {
               </Card>
             </TabsContent>
           </Tabs>
-        </div>
-      </main>
     </div>
   );
 }
