@@ -50,38 +50,66 @@ export async function seedDatabase() {
       }
     ]).onConflictDoNothing();
 
-    // Seed Universities with Portal Categories
+    // Seed Universities - CRIZAC Portal (Blue) 🟦
     await db.insert(universities).values([
-      {
-        name: "London Metropolitan University",
-        country: "UK",
-        commissionRate: "12.5",
-        isActive: true
-      },
-      {
-        name: "Coventry University", 
-        country: "UK",
-        commissionRate: "15.0",
-        isActive: true
-      },
-      {
-        name: "University of Northampton",
-        country: "UK", 
-        commissionRate: "10.0",
-        isActive: true
-      },
-      {
-        name: "Glasgow Caledonian University",
-        country: "UK",
-        commissionRate: "13.5", 
-        isActive: true
-      },
-      {
-        name: "Lincoln University",
-        country: "UK",
-        commissionRate: "11.0",
-        isActive: true
-      }
+      { name: "Lincoln University", country: "UK", city: "Lincoln", commissionRate: "11.0", isActive: true },
+      { name: "Buckinghamshire New University", country: "UK", city: "High Wycombe", commissionRate: "12.0", isActive: true },
+      { name: "Coventry University", country: "UK", city: "Coventry", commissionRate: "15.0", isActive: true },
+      { name: "De Montfort University", country: "UK", city: "Leicester", commissionRate: "13.0", isActive: true },
+      { name: "Hertfordshire University", country: "UK", city: "Hatfield", commissionRate: "14.0", isActive: true },
+      { name: "Essex University", country: "UK", city: "Colchester", commissionRate: "12.5", isActive: true },
+      { name: "University of Greenwich", country: "UK", city: "London", commissionRate: "13.5", isActive: true },
+      { name: "University of Stirling", country: "UK", city: "Stirling", commissionRate: "14.5", isActive: true },
+      { name: "Middlesex University", country: "UK", city: "London", commissionRate: "12.0", isActive: true },
+      { name: "Nottingham Trent University", country: "UK", city: "Nottingham", commissionRate: "13.0", isActive: true },
+      { name: "Liverpool John Moores University", country: "UK", city: "Liverpool", commissionRate: "12.5", isActive: true },
+      { name: "University of West London", country: "UK", city: "London", commissionRate: "11.5", isActive: true },
+      { name: "Aston University", country: "UK", city: "Birmingham", commissionRate: "15.0", isActive: true },
+      { name: "University of Hull - London", country: "UK", city: "London", commissionRate: "13.0", isActive: true },
+      { name: "University of East London", country: "UK", city: "London", commissionRate: "12.0", isActive: true },
+      { name: "Brunel University London", country: "UK", city: "London", commissionRate: "14.0", isActive: true },
+      { name: "Anglia Ruskin University", country: "UK", city: "Cambridge", commissionRate: "12.5", isActive: true },
+      { name: "Roehampton University", country: "UK", city: "London", commissionRate: "13.0", isActive: true },
+      { name: "University of Derby", country: "UK", city: "Derby", commissionRate: "11.5", isActive: true },
+      { name: "Bedfordshire University", country: "UK", city: "Luton", commissionRate: "12.0", isActive: true },
+      { name: "Staffordshire University", country: "UK", city: "Stoke-on-Trent", commissionRate: "11.0", isActive: true },
+      { name: "Birmingham City University", country: "UK", city: "Birmingham", commissionRate: "12.5", isActive: true }
+    ]).onConflictDoNothing();
+
+    // Seed Universities - ADVENTUS Portal (Green) 🟩
+    await db.insert(universities).values([
+      { name: "London Metropolitan University", country: "UK", city: "London", commissionRate: "12.5", isActive: true },
+      { name: "Glasgow Caledonian University (GCU)", country: "UK", city: "Glasgow", commissionRate: "13.5", isActive: true },
+      { name: "Ulster University (QA)", country: "UK", city: "Belfast", commissionRate: "14.0", isActive: true },
+      { name: "Leeds Beckett University", country: "UK", city: "Leeds", commissionRate: "12.0", isActive: true },
+      { name: "Northumbria University", country: "UK", city: "Newcastle", commissionRate: "13.0", isActive: true },
+      { name: "University of Salford", country: "UK", city: "Salford", commissionRate: "12.5", isActive: true },
+      { name: "University of Sunderland", country: "UK", city: "Sunderland", commissionRate: "11.5", isActive: true },
+      { name: "London South Bank University (LSBU)", country: "UK", city: "London", commissionRate: "13.0", isActive: true },
+      { name: "University of Suffolk", country: "UK", city: "Ipswich", commissionRate: "12.0", isActive: true },
+      { name: "UWE Bristol", country: "UK", city: "Bristol", commissionRate: "14.0", isActive: true },
+      { name: "University of Chester", country: "UK", city: "Chester", commissionRate: "11.5", isActive: true },
+      { name: "Edge Hill University", country: "UK", city: "Ormskirk", commissionRate: "12.5", isActive: true },
+      { name: "Robert Gordon University", country: "UK", city: "Aberdeen", commissionRate: "13.5", isActive: true },
+      { name: "Royal Holloway, University of London", country: "UK", city: "London", commissionRate: "15.0", isActive: true },
+      { name: "University of Surrey", country: "UK", city: "Guildford", commissionRate: "14.5", isActive: true }
+    ]).onConflictDoNothing();
+
+    // Seed Universities - DIRECT Portal (Orange) 🟧
+    await db.insert(universities).values([
+      { name: "University of Northampton", country: "UK", city: "Northampton", commissionRate: "10.0", isActive: true },
+      { name: "Canterbury Christ Church University (CCCU)", country: "UK", city: "Canterbury", commissionRate: "11.0", isActive: true },
+      { name: "University of Gloucestershire (UOG)", country: "UK", city: "Gloucester", commissionRate: "12.0", isActive: true },
+      { name: "University for the Creative Arts (UCA)", country: "UK", city: "Farnham", commissionRate: "13.0", isActive: true },
+      { name: "University of Law (ULAW)", country: "UK", city: "London", commissionRate: "15.0", isActive: true },
+      { name: "Bangor University", country: "UK", city: "Bangor", commissionRate: "11.5", isActive: true },
+      { name: "Leeds Trinity University", country: "UK", city: "Leeds", commissionRate: "12.0", isActive: true },
+      { name: "Heriot-Watt University", country: "UK", city: "Edinburgh", commissionRate: "14.0", isActive: true },
+      { name: "Ulster University (Belfast)", country: "UK", city: "Belfast", commissionRate: "13.0", isActive: true },
+      { name: "Teesside University", country: "UK", city: "Middlesbrough", commissionRate: "11.0", isActive: true },
+      { name: "University of Huddersfield", country: "UK", city: "Huddersfield", commissionRate: "12.5", isActive: true },
+      { name: "University of East Anglia", country: "UK", city: "Norwich", commissionRate: "14.5", isActive: true },
+      { name: "QA Northumbria", country: "UK", city: "Newcastle", commissionRate: "13.5", isActive: true }
     ]).onConflictDoNothing();
 
     // Seed Banks
@@ -125,7 +153,16 @@ export async function seedDatabase() {
       {
         name: "CRIZAC",
         type: "PORTAL",
-        universities: ["Coventry University", "Lincoln University", "De Montfort University"],
+        universities: [
+          "Lincoln University", "Buckinghamshire New University", "Coventry University", 
+          "De Montfort University", "Hertfordshire University", "Essex University", 
+          "University of Greenwich", "University of Stirling", "Middlesex University", 
+          "Nottingham Trent University", "Liverpool John Moores University", "University of West London", 
+          "Aston University", "University of Hull - London", "University of East London", 
+          "Brunel University London", "Anglia Ruskin University", "Roehampton University", 
+          "University of Derby", "Bedfordshire University", "Staffordshire University", 
+          "Birmingham City University"
+        ],
         contactPerson: "John Smith",
         contactEmail: "contact@crizac.com", 
         contactPhone: "+44-123-456-789",
@@ -137,7 +174,13 @@ export async function seedDatabase() {
       {
         name: "ADVENTUS",
         type: "PORTAL", 
-        universities: ["London Metropolitan University", "Glasgow Caledonian University"],
+        universities: [
+          "London Metropolitan University", "Glasgow Caledonian University (GCU)", "Ulster University (QA)", 
+          "Leeds Beckett University", "Northumbria University", "University of Salford", 
+          "University of Sunderland", "London South Bank University (LSBU)", "University of Suffolk", 
+          "UWE Bristol", "University of Chester", "Edge Hill University", 
+          "Robert Gordon University", "Royal Holloway, University of London", "University of Surrey"
+        ],
         contactPerson: "Sarah Wilson",
         contactEmail: "support@adventus.io",
         contactPhone: "+44-987-654-321",
@@ -149,7 +192,13 @@ export async function seedDatabase() {
       {
         name: "DIRECT",
         type: "PORTAL",
-        universities: ["University of Northampton", "Canterbury Christ Church University"],
+        universities: [
+          "University of Northampton", "Canterbury Christ Church University (CCCU)", "University of Gloucestershire (UOG)", 
+          "University for the Creative Arts (UCA)", "University of Law (ULAW)", "Bangor University", 
+          "Leeds Trinity University", "Heriot-Watt University", "Ulster University (Belfast)", 
+          "Teesside University", "University of Huddersfield", "University of East Anglia", 
+          "QA Northumbria"
+        ],
         contactPerson: "Mike Johnson", 
         contactEmail: "admin@direct-portal.co.uk",
         contactPhone: "+44-555-123-456",
