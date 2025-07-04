@@ -106,7 +106,7 @@ export default function Dashboard() {
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Quick Actions</h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
               {/* Add Vendor */}
               <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
                 <CardContent className="p-4">
@@ -183,20 +183,39 @@ export default function Dashboard() {
                 </CardContent>
               </Card>
 
-              {/* Add Receipt */}
+              {/* Payment Received from University */}
               <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
                 <CardContent className="p-4">
                   <div className="text-center">
                     <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-3">
                       <DollarSign className="text-white" size={20} />
                     </div>
-                    <h3 className="text-sm font-medium text-gray-700 mb-3">Add Receipt</h3>
+                    <h3 className="text-sm font-medium text-gray-700 mb-3">Payment Received from University</h3>
                     <Button 
                       onClick={() => setIsPaymentModalOpen(true)}
                       className="w-full bg-emerald-500 hover:bg-emerald-600 text-white"
                       size="sm"
                     >
-                      Add Receipt
+                      Record Payment
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Payment Sent to Branch */}
+              <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
+                <CardContent className="p-4">
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Building className="text-white" size={20} />
+                    </div>
+                    <h3 className="text-sm font-medium text-gray-700 mb-3">Payment Sent to Branch</h3>
+                    <Button 
+                      onClick={() => setIsBranchPaymentModalOpen(true)}
+                      className="w-full bg-purple-500 hover:bg-purple-600 text-white"
+                      size="sm"
+                    >
+                      Send Payment
                     </Button>
                   </div>
                 </CardContent>
