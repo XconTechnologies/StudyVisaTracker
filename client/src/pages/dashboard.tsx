@@ -19,7 +19,9 @@ import {
   Activity,
   BarChart3,
   User,
-  Settings
+  Settings,
+  Landmark,
+  UserPlus
 } from "lucide-react";
 import { Link } from "wouter";
 import InvoiceModal from "@/components/modals/invoice-modal";
@@ -102,88 +104,137 @@ export default function Dashboard() {
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Quick Actions</h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
-              {/* Payment Received from University */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-4">
+              {/* Add Vendor */}
               <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
-                <CardContent className="p-6">
+                <CardContent className="p-4">
                   <div className="text-center">
-                    <div className="w-14 h-14 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <DollarSign className="text-white" size={24} />
+                    <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <User className="text-white" size={20} />
                     </div>
-                    <h3 className="text-sm font-medium text-gray-700 mb-4">Payment Received from University</h3>
+                    <h3 className="text-sm font-medium text-gray-700 mb-3">Add Vendor</h3>
+                    <Button 
+                      onClick={() => setIsVendorModalOpen(true)}
+                      className="w-full bg-orange-500 hover:bg-orange-600 text-white"
+                      size="sm"
+                    >
+                      Add Vendor
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Add Student */}
+              <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
+                <CardContent className="p-4">
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Users className="text-white" size={20} />
+                    </div>
+                    <h3 className="text-sm font-medium text-gray-700 mb-3">Add Student</h3>
+                    <Link href="/students">
+                      <Button 
+                        className="w-full bg-blue-500 hover:bg-blue-600 text-white"
+                        size="sm"
+                      >
+                        Add Student
+                      </Button>
+                    </Link>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Add University */}
+              <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
+                <CardContent className="p-4">
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-indigo-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <BookOpen className="text-white" size={20} />
+                    </div>
+                    <h3 className="text-sm font-medium text-gray-700 mb-3">Add University</h3>
+                    <Button 
+                      onClick={() => setIsUniversityModalOpen(true)}
+                      className="w-full bg-indigo-500 hover:bg-indigo-600 text-white"
+                      size="sm"
+                    >
+                      Add University
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Add Invoice */}
+              <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
+                <CardContent className="p-4">
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <FileText className="text-white" size={20} />
+                    </div>
+                    <h3 className="text-sm font-medium text-gray-700 mb-3">Add Invoice</h3>
+                    <Button 
+                      onClick={() => setIsInvoiceModalOpen(true)}
+                      className="w-full bg-green-500 hover:bg-green-600 text-white"
+                      size="sm"
+                    >
+                      Add Invoice
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Add Receipt */}
+              <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
+                <CardContent className="p-4">
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-emerald-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <DollarSign className="text-white" size={20} />
+                    </div>
+                    <h3 className="text-sm font-medium text-gray-700 mb-3">Add Receipt</h3>
                     <Button 
                       onClick={() => setIsPaymentModalOpen(true)}
                       className="w-full bg-emerald-500 hover:bg-emerald-600 text-white"
+                      size="sm"
                     >
-                      Record Payment
+                      Add Receipt
                     </Button>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Payment Sent to Branch */}
+              {/* Add Bank */}
               <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
-                <CardContent className="p-6">
+                <CardContent className="p-4">
                   <div className="text-center">
-                    <div className="w-14 h-14 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Building className="text-white" size={24} />
+                    <div className="w-12 h-12 bg-slate-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <Landmark className="text-white" size={20} />
                     </div>
-                    <h3 className="text-sm font-medium text-gray-700 mb-4">Payment Sent to Branch</h3>
-                    <Button 
-                      onClick={() => setIsBranchPaymentModalOpen(true)}
-                      className="w-full bg-purple-500 hover:bg-purple-600 text-white"
-                    >
-                      Send Payment
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Manage Students */}
-              <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
-                <CardContent className="p-6">
-                  <div className="text-center">
-                    <div className="w-14 h-14 bg-blue-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <Users className="text-white" size={24} />
-                    </div>
-                    <h3 className="text-sm font-medium text-gray-700 mb-4">Manage Students</h3>
-                    <Link href="/students">
-                      <Button className="w-full bg-blue-500 hover:bg-blue-600 text-white">
-                        View Students
+                    <h3 className="text-sm font-medium text-gray-700 mb-3">Add Bank</h3>
+                    <Link href="/banks">
+                      <Button 
+                        className="w-full bg-slate-500 hover:bg-slate-600 text-white"
+                        size="sm"
+                      >
+                        Add Bank
                       </Button>
                     </Link>
                   </div>
                 </CardContent>
               </Card>
 
-              {/* Manage Vendors */}
+              {/* Add User */}
               <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
-                <CardContent className="p-6">
+                <CardContent className="p-4">
                   <div className="text-center">
-                    <div className="w-14 h-14 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <User className="text-white" size={24} />
+                    <div className="w-12 h-12 bg-purple-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                      <UserPlus className="text-white" size={20} />
                     </div>
-                    <h3 className="text-sm font-medium text-gray-700 mb-4">Manage Vendors</h3>
-                    <Link href="/vendors">
-                      <Button className="w-full bg-orange-500 hover:bg-orange-600 text-white">
-                        View Vendors
-                      </Button>
-                    </Link>
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Manage University */}
-              <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
-                <CardContent className="p-6">
-                  <div className="text-center">
-                    <div className="w-14 h-14 bg-indigo-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <BookOpen className="text-white" size={24} />
-                    </div>
-                    <h3 className="text-sm font-medium text-gray-700 mb-4">Manage University</h3>
-                    <Link href="/universities">
-                      <Button className="w-full bg-indigo-500 hover:bg-indigo-600 text-white">
-                        View Universities
+                    <h3 className="text-sm font-medium text-gray-700 mb-3">Add User</h3>
+                    <Link href="/users">
+                      <Button 
+                        className="w-full bg-purple-500 hover:bg-purple-600 text-white"
+                        size="sm"
+                      >
+                        Add User
                       </Button>
                     </Link>
                   </div>

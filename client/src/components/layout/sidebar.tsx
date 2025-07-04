@@ -13,24 +13,27 @@ import {
   Landmark,
   UserCog,
   LogOut,
-  Activity
+  Activity,
+  Receipt,
+  User
 } from "lucide-react";
 
 const navigation = [
   { name: "Dashboard", href: "/", icon: Home },
-  { name: "Invoice Management", href: "/invoices", icon: FileText },
-  { name: "Commission Payments", href: "/commission-payments", icon: CreditCard },
-  { name: "Commission Lifecycle", href: "/commission-lifecycle", icon: Activity },
-  { name: "Student Management", href: "/students", icon: GraduationCap },
-  { name: "Entity Mapping", href: "/entity-mapping", icon: Users },
   { name: "Reports & Analytics", href: "/reports", icon: TrendingUp },
+  { name: "Entity Mapping", href: "/entity-mapping", icon: Users },
   { name: "Ledger", href: "/ledger", icon: BookOpen },
+  { name: "Commission Lifecycle", href: "/commission-lifecycle", icon: Activity },
 ];
 
-const settings = [
+const management = [
+  { name: "Manage Students", href: "/students", icon: GraduationCap },
+  { name: "Manage Vendors", href: "/vendors", icon: User },
   { name: "Manage Universities", href: "/universities", icon: Building2 },
   { name: "Manage Banks", href: "/banks", icon: Landmark },
-  { name: "User Management", href: "/users", icon: UserCog },
+  { name: "Manage Users", href: "/users", icon: UserCog },
+  { name: "Invoice Management", href: "/invoices", icon: FileText },
+  { name: "Receipt Management", href: "/commission-payments", icon: Receipt },
 ];
 
 export default function Sidebar() {
@@ -72,16 +75,24 @@ export default function Sidebar() {
         </div>
         
         <div className="px-4 mt-8">
-          <h3 className="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Settings</h3>
+          <h3 className="px-3 text-xs font-semibold text-gray-500 uppercase tracking-wider">Management</h3>
           <div className="mt-2 space-y-1">
-            {settings.map((item) => (
-              <Link key={item.name} href={item.href}>
-                <div className="flex items-center px-3 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors cursor-pointer">
-                  <item.icon className="w-5 h-5 mr-3" />
-                  {item.name}
-                </div>
-              </Link>
-            ))}
+            {management.map((item) => {
+              const isActive = location === item.href;
+              return (
+                <Link key={item.name} href={item.href}>
+                  <div className={cn(
+                    "flex items-center px-3 py-2 text-sm font-medium rounded-lg transition-colors cursor-pointer",
+                    isActive 
+                      ? "text-primary bg-primary/10" 
+                      : "text-gray-700 hover:text-gray-900 hover:bg-gray-100"
+                  )}>
+                    <item.icon className="w-5 h-5 mr-3" />
+                    {item.name}
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </nav>
