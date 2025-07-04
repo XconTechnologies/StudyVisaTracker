@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import { Plus, Trash2, Check, ChevronsUpDown } from "lucide-react";
+import { Plus, Trash2, Check, ChevronsUpDown, Upload, FileText, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
@@ -25,6 +25,7 @@ const paymentSchema = z.object({
   bankId: z.string().min(1, "Bank is required"),
   paymentDate: z.string().min(1, "Payment date is required"),
   remarks: z.string().optional(),
+  receiptUrl: z.string().optional(),
 });
 
 interface StudentMapping {
@@ -42,6 +43,8 @@ interface PaymentModalProps {
 export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
   const [studentMappings, setStudentMappings] = useState<StudentMapping[]>([]);
   const [openStudentCombobox, setOpenStudentCombobox] = useState<{ [key: number]: boolean }>({});
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploadedFileUrl, setUploadedFileUrl] = useState<string>("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
@@ -57,6 +60,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       bankId: "",
       paymentDate: new Date().toISOString().split('T')[0],
       remarks: "",
+      receiptUrl: "",
     },
   });
 
@@ -143,6 +147,8 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       onClose();
       form.reset();
       setStudentMappings([]);
+      setSelectedFile(null);
+      setUploadedFileUrl("");
     },
     onError: () => {
       toast({
@@ -152,6 +158,34 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       });
     },
   });
+
+  // File upload handler
+  const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+      
+      // Create a data URL for preview/storage
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const result = e.target?.result as string;
+        setUploadedFileUrl(result);
+        form.setValue("receiptUrl", result);
+      };
+      reader.readAsDataURL(file);
+      
+      toast({
+        title: "File Selected",
+        description: `${file.name} selected for upload`,
+      });
+    }
+  };
+
+  const removeFile = () => {
+    setSelectedFile(null);
+    setUploadedFileUrl("");
+    form.setValue("receiptUrl", "");
+  };
 
   const addStudentMapping = () => {
     setStudentMappings([
@@ -220,6 +254,7 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
       exchangeRate: data.exchangeRate,
       paymentDate: data.paymentDate,
       remarks: data.remarks,
+      receiptUrl: data.receiptUrl || uploadedFileUrl,
     };
 
     const studentCommissions = studentMappings.map(mapping => ({
@@ -466,6 +501,80 @@ export default function PaymentModal({ isOpen, onClose }: PaymentModalProps) {
                   </FormItem>
                 )}
               />
+
+              {/* Receipt Upload Section */}
+              <div className="col-span-2">
+                <FormField
+                  control={form.control}
+                  name="receiptUrl"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Upload Receipt (Optional)</FormLabel>
+                      <FormControl>
+                        <div className="space-y-3">
+                          {!selectedFile && !uploadedFileUrl && (
+                            <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors">
+                              <input
+                                type="file"
+                                accept="image/*,.pdf"
+                                onChange={handleFileUpload}
+                                className="hidden"
+                                id="receipt-upload"
+                              />
+                              <label
+                                htmlFor="receipt-upload"
+                                className="cursor-pointer inline-flex flex-col items-center"
+                              >
+                                <Upload className="h-8 w-8 text-gray-400 mb-2" />
+                                <span className="text-sm font-medium text-gray-900">
+                                  Click to upload receipt
+                                </span>
+                                <span className="text-xs text-gray-500 mt-1">
+                                  PNG, JPG, PDF up to 10MB
+                                </span>
+                              </label>
+                            </div>
+                          )}
+                          
+                          {(selectedFile || uploadedFileUrl) && (
+                            <div className="border border-gray-200 rounded-lg p-4 bg-gray-50">
+                              <div className="flex items-center justify-between">
+                                <div className="flex items-center space-x-3">
+                                  <FileText className="h-8 w-8 text-blue-500" />
+                                  <div>
+                                    <p className="text-sm font-medium text-gray-900">
+                                      {selectedFile?.name || "Receipt uploaded"}
+                                    </p>
+                                    <p className="text-xs text-gray-500">
+                                      {selectedFile ? 
+                                        `${(selectedFile.size / 1024 / 1024).toFixed(2)} MB` : 
+                                        "File ready"
+                                      }
+                                    </p>
+                                  </div>
+                                </div>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={removeFile}
+                                  className="text-red-600 hover:text-red-800"
+                                >
+                                  <X className="h-4 w-4" />
+                                </Button>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                      <p className="text-xs text-gray-500 mt-1">
+                        Upload a receipt or bank confirmation for this payment
+                      </p>
+                    </FormItem>
+                  )}
+                />
+              </div>
             </div>
 
             {/* Student Mapping */}

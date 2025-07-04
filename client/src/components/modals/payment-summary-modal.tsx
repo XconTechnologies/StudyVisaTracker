@@ -224,6 +224,48 @@ export default function PaymentSummaryModal({ isOpen, onClose, payment }: Paymen
                   <p className="mt-1 text-sm bg-gray-50 p-3 rounded-md">{payment.remarks}</p>
                 </div>
               )}
+
+              {payment.receiptUrl && (
+                <div className="mt-4">
+                  <label className="text-sm font-medium text-gray-500">Receipt</label>
+                  <div className="mt-2 p-3 border border-gray-200 rounded-lg bg-gray-50">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-2">
+                        <FileText className="h-5 w-5 text-blue-500" />
+                        <span className="text-sm font-medium">Payment Receipt</span>
+                      </div>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={() => {
+                          if (payment.receiptUrl.startsWith('data:')) {
+                            // Handle data URL (base64)
+                            const link = document.createElement('a');
+                            link.href = payment.receiptUrl;
+                            link.download = `receipt-${payment.id}.${payment.receiptUrl.includes('pdf') ? 'pdf' : 'jpg'}`;
+                            link.click();
+                          } else {
+                            // Handle regular URL
+                            window.open(payment.receiptUrl, '_blank');
+                          }
+                        }}
+                      >
+                        <Download className="h-4 w-4 mr-1" />
+                        View/Download
+                      </Button>
+                    </div>
+                    {payment.receiptUrl.startsWith('data:image') && (
+                      <div className="mt-3">
+                        <img 
+                          src={payment.receiptUrl} 
+                          alt="Payment Receipt" 
+                          className="max-w-full max-h-48 object-contain rounded border"
+                        />
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
             </CardContent>
           </Card>
 

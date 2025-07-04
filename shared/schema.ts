@@ -146,6 +146,7 @@ export const commissionPayments = pgTable("commission_payments", {
   adjustmentReason: text("adjustment_reason"),
   adjustmentDate: timestamp("adjustment_date"),
   remarks: text("remarks"),
+  receiptUrl: text("receipt_url"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });

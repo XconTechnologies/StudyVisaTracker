@@ -141,6 +141,9 @@ export default function CommissionPayments() {
                         Tax
                       </th>
                       <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                        Receipt
+                      </th>
+                      <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                         Actions
                       </th>
                     </tr>
@@ -148,13 +151,13 @@ export default function CommissionPayments() {
                   <tbody className="bg-white divide-y divide-gray-200">
                     {isLoading ? (
                       <tr>
-                        <td colSpan={7} className="px-6 py-4 text-center text-gray-500">
+                        <td colSpan={8} className="px-6 py-4 text-center text-gray-500">
                           Loading commission payments...
                         </td>
                       </tr>
                     ) : filteredPayments.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="px-6 py-4 text-center text-gray-500">
+                        <td colSpan={8} className="px-6 py-4 text-center text-gray-500">
                           No commission payments found matching your criteria.
                         </td>
                       </tr>
@@ -199,6 +202,31 @@ export default function CommissionPayments() {
                               <div className="text-xs text-gray-500">
                                 {formatCurrency(payment.taxAmountPKR, "PKR")}
                               </div>
+                            </td>
+                            <td className="px-6 py-4 whitespace-nowrap text-center">
+                              {payment.receiptUrl ? (
+                                <Button 
+                                  variant="ghost" 
+                                  size="sm"
+                                  onClick={() => {
+                                    if (payment.receiptUrl.startsWith('data:')) {
+                                      // Handle data URL (base64)
+                                      const link = document.createElement('a');
+                                      link.href = payment.receiptUrl;
+                                      link.download = `receipt-${payment.id}.${payment.receiptUrl.includes('pdf') ? 'pdf' : 'jpg'}`;
+                                      link.click();
+                                    } else {
+                                      // Handle regular URL
+                                      window.open(payment.receiptUrl, '_blank');
+                                    }
+                                  }}
+                                  className="text-blue-600 hover:text-blue-800"
+                                >
+                                  <FileText className="w-4 h-4" />
+                                </Button>
+                              ) : (
+                                <span className="text-gray-400 text-xs">No receipt</span>
+                              )}
                             </td>
                             <td className="px-6 py-4 whitespace-nowrap text-sm font-medium">
                               <div className="flex items-center space-x-2">
