@@ -20,9 +20,12 @@ import { eq, desc, and, like, sql } from "drizzle-orm";
 
 export interface IStorage {
   // Users
+  getUsers(): Promise<User[]>;
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: number, user: InsertUser): Promise<User | undefined>;
+  deleteUser(id: number): Promise<void>;
 
   // Universities
   getUniversities(): Promise<University[]>;
@@ -35,6 +38,8 @@ export interface IStorage {
   getBanks(): Promise<Bank[]>;
   getBank(id: number): Promise<Bank | undefined>;
   createBank(bank: InsertBank): Promise<Bank>;
+  updateBank(id: number, bank: InsertBank): Promise<Bank | undefined>;
+  deleteBank(id: number): Promise<void>;
 
   // Branches
   getBranches(): Promise<Branch[]>;
@@ -45,6 +50,8 @@ export interface IStorage {
   getVendors(): Promise<Vendor[]>;
   getVendor(id: number): Promise<Vendor | undefined>;
   createVendor(vendor: InsertVendor): Promise<Vendor>;
+  updateVendor(id: number, vendor: InsertVendor): Promise<Vendor | undefined>;
+  deleteVendor(id: number): Promise<void>;
 
   // Head Office
   getHeadOffice(): Promise<HeadOffice[]>;
@@ -109,6 +116,10 @@ export interface IStorage {
 }
 
 export class DatabaseStorage implements IStorage {
+  async getUsers(): Promise<User[]> {
+    return await db.select().from(users).where(eq(users.isActive, true));
+  }
+
   async getUser(id: number): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.id, id));
     return user || undefined;
@@ -122,6 +133,19 @@ export class DatabaseStorage implements IStorage {
   async createUser(insertUser: InsertUser): Promise<User> {
     const [user] = await db.insert(users).values(insertUser).returning();
     return user;
+  }
+
+  async updateUser(id: number, insertUser: InsertUser): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set(insertUser)
+      .where(eq(users.id, id))
+      .returning();
+    return user || undefined;
+  }
+
+  async deleteUser(id: number): Promise<void> {
+    await db.update(users).set({ isActive: false }).where(eq(users.id, id));
   }
 
   async getUniversities(): Promise<University[]> {
@@ -165,6 +189,19 @@ export class DatabaseStorage implements IStorage {
     return bank;
   }
 
+  async updateBank(id: number, insertBank: InsertBank): Promise<Bank | undefined> {
+    const [bank] = await db
+      .update(banks)
+      .set(insertBank)
+      .where(eq(banks.id, id))
+      .returning();
+    return bank || undefined;
+  }
+
+  async deleteBank(id: number): Promise<void> {
+    await db.update(banks).set({ isActive: false }).where(eq(banks.id, id));
+  }
+
   async getBranches(): Promise<Branch[]> {
     return await db.select().from(branches).where(eq(branches.isActive, true));
   }
@@ -191,6 +228,19 @@ export class DatabaseStorage implements IStorage {
   async createVendor(insertVendor: InsertVendor): Promise<Vendor> {
     const [vendor] = await db.insert(vendors).values(insertVendor).returning();
     return vendor;
+  }
+
+  async updateVendor(id: number, insertVendor: InsertVendor): Promise<Vendor | undefined> {
+    const [vendor] = await db
+      .update(vendors)
+      .set(insertVendor)
+      .where(eq(vendors.id, id))
+      .returning();
+    return vendor || undefined;
+  }
+
+  async deleteVendor(id: number): Promise<void> {
+    await db.update(vendors).set({ isActive: false }).where(eq(vendors.id, id));
   }
 
   async getHeadOffice(): Promise<HeadOffice[]> {
