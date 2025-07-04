@@ -676,6 +676,34 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
                       </FormItem>
                     )}
                   />
+
+                  <FormField
+                    control={form.control}
+                    name="applicationFee"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Application Fee</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter amount in GBP" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+
+                  <FormField
+                    control={form.control}
+                    name="visaFee"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Visa Fee</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter amount in GBP" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
               </TabsContent>
 
@@ -745,34 +773,6 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
                         <FormLabel>Pending (2nd Payment)</FormLabel>
                         <FormControl>
                           <Input placeholder="Enter pending amount" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="applicationFee"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Application Fee</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Enter amount in GBP" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="visaFee"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Visa Fee</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Enter amount in GBP" {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
