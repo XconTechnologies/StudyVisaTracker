@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import * as XLSX from 'xlsx';
+import html2canvas from 'html2canvas';
 import { 
   Upload, 
   Download, 
@@ -19,7 +20,9 @@ import {
   Building2,
   DollarSign,
   CreditCard,
-  FileText
+  FileText,
+  Printer,
+  Camera
 } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -242,6 +245,98 @@ export default function Students() {
   const [isImportDialogOpen, setIsImportDialogOpen] = useState(false);
   const [selectedStudent, setSelectedStudent] = useState<any>(null);
   const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
+  const modalContentRef = useRef<HTMLDivElement>(null);
+
+  // Export and Print functions
+  const handleExportJPG = async () => {
+    if (!modalContentRef.current || !selectedStudent) return;
+    
+    try {
+      const canvas = await html2canvas(modalContentRef.current, {
+        backgroundColor: '#ffffff',
+        scale: 2,
+        useCORS: true,
+      });
+      
+      const link = document.createElement('a');
+      link.download = `student-${selectedStudent.name}-details.jpg`;
+      link.href = canvas.toDataURL('image/jpeg', 0.8);
+      link.click();
+      
+      toast({
+        title: "Export Successful",
+        description: "Student details exported as JPG",
+      });
+    } catch (error) {
+      toast({
+        title: "Export Failed",
+        description: "Could not export student details",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const handlePrint = () => {
+    if (!modalContentRef.current) return;
+    
+    const printContent = modalContentRef.current.cloneNode(true) as HTMLElement;
+    const printWindow = window.open('', '_blank');
+    
+    if (printWindow) {
+      printWindow.document.write(`
+        <html>
+          <head>
+            <title>Student Details - ${selectedStudent?.name || 'Unknown'}</title>
+            <style>
+              body { font-family: Arial, sans-serif; margin: 20px; }
+              .bg-gray-50 { background-color: #f9fafb !important; }
+              .bg-blue-50 { background-color: #eff6ff !important; }
+              .bg-green-50 { background-color: #f0fdf4 !important; }
+              .bg-purple-50 { background-color: #faf5ff !important; }
+              .bg-yellow-50 { background-color: #fefce8 !important; }
+              .text-lg { font-size: 1.125rem; }
+              .text-sm { font-size: 0.875rem; }
+              .font-semibold { font-weight: 600; }
+              .font-medium { font-weight: 500; }
+              .p-6 { padding: 1.5rem; }
+              .p-4 { padding: 1rem; }
+              .mb-4 { margin-bottom: 1rem; }
+              .mt-1 { margin-top: 0.25rem; }
+              .space-y-8 > * + * { margin-top: 2rem; }
+              .space-y-3 > * + * { margin-top: 0.75rem; }
+              .grid { display: grid; }
+              .grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+              .gap-4 { gap: 1rem; }
+              .gap-6 { gap: 1.5rem; }
+              .rounded-lg { border-radius: 0.5rem; }
+              .border { border: 1px solid #e5e7eb; }
+              .flex { display: flex; }
+              .items-center { align-items: center; }
+              .w-5 { width: 1.25rem; }
+              .h-5 { height: 1.25rem; }
+              .mr-2 { margin-right: 0.5rem; }
+              @media print {
+                body { margin: 0; }
+                .space-y-8 > * + * { margin-top: 1rem; }
+              }
+            </style>
+          </head>
+          <body>
+            ${printContent.innerHTML}
+          </body>
+        </html>
+      `);
+      
+      printWindow.document.close();
+      printWindow.print();
+      printWindow.close();
+      
+      toast({
+        title: "Print Initiated",
+        description: "Student details sent to printer",
+      });
+    }
+  };
 
   // Fetch data
   const { data: students = [], isLoading: studentsLoading } = useQuery({
@@ -1241,11 +1336,31 @@ export default function Students() {
       {/* Student Details Modal */}
       <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
         <DialogContent className="max-w-6xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
+          <DialogHeader className="flex flex-row items-center justify-between">
             <DialogTitle className="text-xl font-semibold">Student Details</DialogTitle>
+            <div className="flex space-x-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleExportJPG}
+                className="flex items-center"
+              >
+                <Camera className="w-4 h-4 mr-2" />
+                Export JPG
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handlePrint}
+                className="flex items-center"
+              >
+                <Printer className="w-4 h-4 mr-2" />
+                Print
+              </Button>
+            </div>
           </DialogHeader>
           {selectedStudent && (
-            <div className="space-y-8">
+            <div ref={modalContentRef} className="space-y-8">
               {/* Basic Information Section */}
               <div className="bg-gray-50 p-6 rounded-lg">
                 <h3 className="text-lg font-semibold mb-4 flex items-center">
