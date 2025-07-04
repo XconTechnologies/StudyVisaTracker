@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -41,10 +41,19 @@ interface RemindersData {
 
 export default function RemindersDashboard() {
   const [selectedReminder, setSelectedReminder] = useState<ReminderItem | null>(null);
+  const [activeTab, setActiveTab] = useState('bank-receipts');
 
   const { data: reminders, isLoading } = useQuery<RemindersData>({
     queryKey: ['/api/reminders']
   });
+
+  // Handle URL hash fragment for direct navigation
+  useEffect(() => {
+    const hash = window.location.hash.replace('#', '');
+    if (hash && ['bank-receipts', 'unpaid-branches', 'overdue-invoices', 'vendor-conflicts'].includes(hash)) {
+      setActiveTab(hash);
+    }
+  }, []);
 
   const getPriorityColor = (priority: string) => {
     switch (priority) {
@@ -75,10 +84,6 @@ export default function RemindersDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold text-gray-900">System Reminders</h1>
-          <p className="text-gray-600 mt-1">Monitor and track important tasks and deadlines</p>
-        </div>
         <div className="flex items-center gap-2">
           <Badge variant="outline" className="text-red-600 border-red-200">
             {(reminders?.bankReceipts.length || 0) + (reminders?.unpaidBranches.length || 0) + 
@@ -87,7 +92,7 @@ export default function RemindersDashboard() {
         </div>
       </div>
 
-      <Tabs defaultValue="bank-receipts" className="w-full">
+      <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
         <TabsList className="grid w-full grid-cols-4">
           <TabsTrigger value="bank-receipts" className="flex items-center gap-2">
             <Receipt className="h-4 w-4" />

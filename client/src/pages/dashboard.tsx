@@ -103,7 +103,7 @@ export default function Dashboard() {
             
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 w-full min-w-0">
               {/* Payments Not Sent to Branches */}
-              <Link href="/reminders">
+              <Link href="/reminders#unpaid-branches">
                 <Card className="bg-orange-50 border-l-4 border-orange-500 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-pointer">
                 <CardContent className="p-4">
                   <div className="space-y-3">
@@ -134,7 +134,7 @@ export default function Dashboard() {
               </Link>
 
               {/* Overdue Invoices */}
-              <Link href="/reminders">
+              <Link href="/reminders#overdue-invoices">
                 <Card className="bg-red-50 border-l-4 border-red-500 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-pointer">
                 <CardContent className="p-4">
                   <div className="space-y-3">
@@ -170,7 +170,7 @@ export default function Dashboard() {
               </Link>
 
               {/* Vendor Conflicts */}
-              <Link href="/reminders">
+              <Link href="/reminders#vendor-conflicts">
                 <Card className="bg-purple-50 border-l-4 border-purple-500 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-pointer">
                 <CardContent className="p-4">
                   <div className="space-y-3">
@@ -203,7 +203,7 @@ export default function Dashboard() {
               </Link>
 
               {/* Bank Reminders */}
-              <Link href="/reminders">
+              <Link href="/reminders#bank-receipts">
                 <Card className="bg-blue-50 border-l-4 border-blue-500 shadow-sm hover:shadow-md transition-shadow duration-200 cursor-pointer">
                 <CardContent className="p-4">
                   <div className="space-y-3">
