@@ -187,11 +187,6 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
       commissionReceivedPkr: "",
       date: "",
       pending: "",
-      secondPaymentReceivedGbp: "",
-      secondPoundRate: "",
-      secondCommissionReceivedPkr: "",
-      secondDate: "",
-      secondPending: "",
       remarks: "",
       course: "",
       applicationFee: "",
@@ -248,11 +243,10 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <Tabs defaultValue="basic" className="w-full">
-              <TabsList className="grid w-full grid-cols-4">
+              <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="basic">Basic Info</TabsTrigger>
                 <TabsTrigger value="academic">Academic</TabsTrigger>
                 <TabsTrigger value="financial">Financial</TabsTrigger>
-                <TabsTrigger value="payments">Payments</TabsTrigger>
               </TabsList>
               
               <TabsContent value="basic" className="space-y-4">
@@ -707,79 +701,7 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
                 </div>
               </TabsContent>
 
-              <TabsContent value="payments" className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="secondPaymentReceivedGbp"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>2nd Payment Received in GBP</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Enter second payment" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
 
-                  <FormField
-                    control={form.control}
-                    name="secondPoundRate"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Pound Rate (2nd Payment)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Enter exchange rate" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="secondCommissionReceivedPkr"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Commission Received in PKR (2nd)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Enter PKR amount" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="secondDate"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Date (2nd Payment)</FormLabel>
-                        <FormControl>
-                          <Input type="date" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="secondPending"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Pending (2nd Payment)</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Enter pending amount" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-              </TabsContent>
             </Tabs>
 
             <div className="flex justify-end space-x-2">
