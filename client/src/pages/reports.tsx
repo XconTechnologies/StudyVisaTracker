@@ -678,406 +678,372 @@ export default function Reports() {
             </CardContent>
           </Card>
 
-          {/* Analytics Tabs */}
-          <Tabs value={activeTab} onValueChange={setActiveTab}>
-            <TabsList className="grid w-full grid-cols-6">
-              <TabsTrigger value="dashboard">Dashboard</TabsTrigger>
-              <TabsTrigger value="trends">Trends</TabsTrigger>
-              <TabsTrigger value="universities">Universities</TabsTrigger>
-              <TabsTrigger value="portals">Portals</TabsTrigger>
-              <TabsTrigger value="banks">Banks</TabsTrigger>
-              <TabsTrigger value="geography">Geography</TabsTrigger>
-            </TabsList>
+          {/* Comprehensive Analytics Dashboard - Single View */}
+          <div className="space-y-8">
+            {/* Main Charts Section */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Revenue Trends */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <TrendingUp className="w-5 h-5 mr-2" />
+                    Monthly Revenue Trends
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={350}>
+                    <ComposedChart data={analytics.monthlyTrends}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="month" />
+                      <YAxis yAxisId="left" />
+                      <YAxis yAxisId="right" orientation="right" />
+                      <Tooltip 
+                        formatter={(value: any, name: string) => [
+                          name === 'totalGBP' ? `£${value.toLocaleString()}` : 
+                          name === 'growthRate' ? `${value.toFixed(1)}%` : 
+                          `₨${value.toLocaleString()}`,
+                          name === 'totalGBP' ? 'Revenue (GBP)' : 
+                          name === 'growthRate' ? 'Growth Rate' : 'Tax (PKR)'
+                        ]}
+                      />
+                      <Legend />
+                      <Area 
+                        yAxisId="left"
+                        type="monotone" 
+                        dataKey="totalGBP" 
+                        stackId="1" 
+                        stroke="#8884d8" 
+                        fill="#8884d8" 
+                        name="Revenue (GBP)" 
+                      />
+                      <Bar 
+                        yAxisId="left"
+                        dataKey="tax" 
+                        fill="#ff7c7c" 
+                        name="Tax (PKR)" 
+                      />
+                      <Line 
+                        yAxisId="right"
+                        type="monotone" 
+                        dataKey="growthRate" 
+                        stroke="#00C49F" 
+                        strokeWidth={3}
+                        name="Growth Rate (%)" 
+                      />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
 
-            {/* Dashboard Tab */}
-            <TabsContent value="dashboard" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                {/* Revenue Trends */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center">
-                      <TrendingUp className="w-5 h-5 mr-2" />
-                      Monthly Revenue Trends
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ResponsiveContainer width="100%" height={350}>
-                      <ComposedChart data={analytics.monthlyTrends}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="month" />
-                        <YAxis yAxisId="left" />
-                        <YAxis yAxisId="right" orientation="right" />
-                        <Tooltip 
-                          formatter={(value: any, name: string) => [
-                            name === 'totalGBP' ? `£${value.toLocaleString()}` : 
-                            name === 'growthRate' ? `${value.toFixed(1)}%` : 
-                            `₨${value.toLocaleString()}`,
-                            name === 'totalGBP' ? 'Revenue (GBP)' : 
-                            name === 'growthRate' ? 'Growth Rate' : 'Tax (PKR)'
-                          ]}
-                        />
-                        <Legend />
-                        <Area 
-                          yAxisId="left"
-                          type="monotone" 
-                          dataKey="totalGBP" 
-                          stackId="1" 
-                          stroke="#8884d8" 
-                          fill="#8884d8" 
-                          name="Revenue (GBP)" 
-                        />
-                        <Bar 
-                          yAxisId="left"
-                          dataKey="tax" 
-                          fill="#ff7c7c" 
-                          name="Tax (PKR)" 
-                        />
-                        <Line 
-                          yAxisId="right"
-                          type="monotone" 
-                          dataKey="growthRate" 
-                          stroke="#00C49F" 
-                          strokeWidth={3}
-                          name="Growth Rate (%)" 
-                        />
-                      </ComposedChart>
-                    </ResponsiveContainer>
-                  </CardContent>
-                </Card>
+              {/* Portal Distribution */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <PieChartIcon className="w-5 h-5 mr-2" />
+                    Portal Distribution
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={350}>
+                    <PieChart>
+                      <Pie
+                        data={analytics.portalAnalysis}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={80}
+                        fill="#8884d8"
+                        dataKey="totalGBP"
+                      >
+                        {analytics.portalAnalysis.map((entry: any, index: number) => (
+                          <Cell key={`cell-${index}`} fill={entry.color} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(value: any) => [`£${value.toLocaleString()}`, 'Revenue']} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
 
-                {/* Portal Distribution */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center">
-                      <PieChartIcon className="w-5 h-5 mr-2" />
-                      Portal Distribution
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ResponsiveContainer width="100%" height={350}>
-                      <PieChart>
-                        <Pie
-                          data={analytics.portalAnalysis}
-                          cx="50%"
-                          cy="50%"
-                          labelLine={false}
-                          label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                          outerRadius={80}
-                          fill="#8884d8"
-                          dataKey="totalGBP"
-                        >
-                          {analytics.portalAnalysis.map((entry: any, index: number) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Pie>
-                        <Tooltip formatter={(value: any) => [`£${value.toLocaleString()}`, 'Revenue']} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </CardContent>
-                </Card>
+              {/* University Performance */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Building2 className="w-5 h-5 mr-2" />
+                    Top Performing Universities
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={350}>
+                    <BarChart data={analytics.universityPerformance.slice(0, 8)}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="name" angle={-45} textAnchor="end" height={100} />
+                      <YAxis />
+                      <Tooltip formatter={(value: any) => [`£${value.toLocaleString()}`, 'Revenue']} />
+                      <Bar dataKey="totalGBP" fill="#8884d8" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
 
-                {/* Exchange Rate Trends */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center">
-                      <Activity className="w-5 h-5 mr-2" />
-                      Exchange Rate Trends
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <LineChart data={analytics.exchangeRateTrends}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="date" />
-                        <YAxis />
-                        <Tooltip 
-                          formatter={(value: any) => [`₨${value}`, 'Exchange Rate']}
-                        />
-                        <Line 
-                          type="monotone" 
-                          dataKey="rate" 
-                          stroke="#8884d8" 
-                          strokeWidth={2}
-                          dot={{ fill: '#8884d8', strokeWidth: 2, r: 4 }}
-                        />
-                      </LineChart>
-                    </ResponsiveContainer>
-                  </CardContent>
-                </Card>
+              {/* Bank Market Share */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Landmark className="w-5 h-5 mr-2" />
+                    Bank Market Share
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={350}>
+                    <PieChart>
+                      <Pie
+                        data={analytics.bankAnalysis}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, marketShare }) => `${name} ${marketShare.toFixed(1)}%`}
+                        outerRadius={80}
+                        fill="#8884d8"
+                        dataKey="totalGBP"
+                      >
+                        {analytics.bankAnalysis.map((_: any, index: number) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(value: any) => [`£${value.toLocaleString()}`, 'Revenue']} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
 
-                {/* Invoice Status Distribution */}
-                <Card>
-                  <CardHeader>
-                    <CardTitle className="flex items-center">
-                      <FileText className="w-5 h-5 mr-2" />
-                      Invoice Status Distribution
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <PieChart>
-                        <Pie
-                          data={analytics.invoiceBreakdown}
-                          cx="50%"
-                          cy="50%"
-                          labelLine={false}
-                          label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                          outerRadius={80}
-                          fill="#8884d8"
-                          dataKey="count"
-                        >
-                          {analytics.invoiceBreakdown.map((_: any, index: number) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip formatter={(value) => [`${value} invoices`, 'Count']} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
+              {/* Exchange Rate Trends */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Activity className="w-5 h-5 mr-2" />
+                    Exchange Rate Trends
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={350}>
+                    <LineChart data={analytics.exchangeRateTrends}>
+                      <CartesianGrid strokeDasharray="3 3" />
+                      <XAxis dataKey="date" />
+                      <YAxis />
+                      <Tooltip 
+                        formatter={(value: any) => [`₨${value}`, 'Exchange Rate']}
+                      />
+                      <Line 
+                        type="monotone" 
+                        dataKey="rate" 
+                        stroke="#8884d8" 
+                        strokeWidth={2}
+                        dot={{ fill: '#8884d8', strokeWidth: 2, r: 4 }}
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
 
-            {/* Trends Tab */}
-            <TabsContent value="trends" className="space-y-6">
-              <div className="grid grid-cols-1 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Detailed Monthly Analysis</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ResponsiveContainer width="100%" height={400}>
-                      <AreaChart data={analytics.monthlyTrends}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="month" />
-                        <YAxis />
-                        <Tooltip 
-                          formatter={(value: any, name: string) => [
-                            name === 'totalGBP' ? `£${value.toLocaleString()}` : 
-                            name === 'totalPKR' ? `₨${value.toLocaleString()}` : 
-                            `₨${value.toLocaleString()}`,
-                            name === 'totalGBP' ? 'GBP Revenue' : 
-                            name === 'totalPKR' ? 'PKR Net' : 'Tax Deducted'
-                          ]}
-                        />
-                        <Legend />
-                        <Area type="monotone" dataKey="totalGBP" stackId="1" stroke="#8884d8" fill="#8884d8" />
-                        <Area type="monotone" dataKey="totalPKR" stackId="2" stroke="#00C49F" fill="#00C49F" />
-                        <Area type="monotone" dataKey="tax" stackId="3" stroke="#FF8042" fill="#FF8042" />
-                      </AreaChart>
-                    </ResponsiveContainer>
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
+              {/* Invoice Status Distribution */}
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <FileText className="w-5 h-5 mr-2" />
+                    Invoice Status Distribution
+                  </CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <ResponsiveContainer width="100%" height={350}>
+                    <PieChart>
+                      <Pie
+                        data={analytics.invoiceBreakdown}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
+                        outerRadius={80}
+                        fill="#8884d8"
+                        dataKey="count"
+                      >
+                        {analytics.invoiceBreakdown.map((_: any, index: number) => (
+                          <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip formatter={(value) => [`${value} invoices`, 'Count']} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </CardContent>
+              </Card>
+            </div>
 
-            {/* Universities Tab */}
-            <TabsContent value="universities" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Top Performing Universities</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ResponsiveContainer width="100%" height={400}>
-                      <BarChart data={analytics.universityPerformance.slice(0, 10)}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="name" angle={-45} textAnchor="end" height={100} />
-                        <YAxis />
-                        <Tooltip formatter={(value: any) => [`£${value.toLocaleString()}`, 'Revenue']} />
-                        <Bar dataKey="totalGBP" fill="#8884d8" />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </CardContent>
-                </Card>
+            {/* Detailed Analysis Section */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <BarChart3 className="w-5 h-5 mr-2" />
+                  Detailed Monthly Analysis
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={400}>
+                  <AreaChart data={analytics.monthlyTrends}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="month" />
+                    <YAxis />
+                    <Tooltip 
+                      formatter={(value: any, name: string) => [
+                        name === 'totalGBP' ? `£${value.toLocaleString()}` : 
+                        name === 'totalPKR' ? `₨${value.toLocaleString()}` : 
+                        `₨${value.toLocaleString()}`,
+                        name === 'totalGBP' ? 'GBP Revenue' : 
+                        name === 'totalPKR' ? 'PKR Net' : 'Tax Deducted'
+                      ]}
+                    />
+                    <Legend />
+                    <Area type="monotone" dataKey="totalGBP" stackId="1" stroke="#8884d8" fill="#8884d8" />
+                    <Area type="monotone" dataKey="totalPKR" stackId="2" stroke="#00C49F" fill="#00C49F" />
+                    <Area type="monotone" dataKey="tax" stackId="3" stroke="#FF8042" fill="#FF8042" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
 
-                <Card>
-                  <CardHeader>
-                    <CardTitle>University Performance by Portal</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {analytics.universityPerformance.slice(0, 8).map((uni: any, index: number) => (
-                        <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                          <div className="flex items-center space-x-3">
-                            <div 
-                              className="w-4 h-4 rounded-full"
-                              style={{ backgroundColor: uni.portalColor }}
-                            ></div>
-                            <div>
-                              <p className="font-medium text-sm">{uni.name}</p>
-                              <p className="text-xs text-gray-500">{uni.portal} • {uni.country}</p>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className="font-semibold text-sm">{formatCurrency(uni.totalGBP, "GBP")}</p>
-                            <p className="text-xs text-gray-500">{uni.count} payments</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
+            {/* Geographic Distribution */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center">
+                  <Globe className="w-5 h-5 mr-2" />
+                  Geographic Revenue Distribution
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <ResponsiveContainer width="100%" height={400}>
+                  <BarChart data={analytics.geographicAnalysis}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="country" />
+                    <YAxis />
+                    <Tooltip 
+                      formatter={(value: any) => [`£${value.toLocaleString()}`, 'Revenue']}
+                    />
+                    <Bar dataKey="totalGBP" fill="#8884d8" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </CardContent>
+            </Card>
 
-            {/* Portals Tab */}
-            <TabsContent value="portals" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Portal Performance Comparison</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <BarChart data={analytics.portalAnalysis}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="name" />
-                        <YAxis />
-                        <Tooltip formatter={(value: any) => [`£${value.toLocaleString()}`, 'Revenue']} />
-                        <Bar dataKey="totalGBP">
-                          {analytics.portalAnalysis.map((entry: any, index: number) => (
-                            <Cell key={`cell-${index}`} fill={entry.color} />
-                          ))}
-                        </Bar>
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Portal Statistics</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-4">
-                      {analytics.portalAnalysis.map((portal: any, index: number) => (
-                        <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
-                          <div className="flex items-center space-x-3">
-                            <div 
-                              className="w-6 h-6 rounded-full"
-                              style={{ backgroundColor: portal.color }}
-                            ></div>
-                            <div>
-                              <p className="font-semibold">{portal.name}</p>
-                              <p className="text-sm text-gray-500">{portal.universities} universities</p>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className="font-bold text-lg">{formatCurrency(portal.totalGBP, "GBP")}</p>
-                            <p className="text-sm text-gray-500">{portal.count} payments</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
-
-            {/* Banks Tab */}
-            <TabsContent value="banks" className="space-y-6">
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Bank Market Share</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ResponsiveContainer width="100%" height={300}>
-                      <PieChart>
-                        <Pie
-                          data={analytics.bankAnalysis}
-                          cx="50%"
-                          cy="50%"
-                          labelLine={false}
-                          label={({ name, marketShare }) => `${name} ${marketShare.toFixed(1)}%`}
-                          outerRadius={80}
-                          fill="#8884d8"
-                          dataKey="totalGBP"
-                        >
-                          {analytics.bankAnalysis.map((_: any, index: number) => (
-                            <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
-                          ))}
-                        </Pie>
-                        <Tooltip formatter={(value: any) => [`£${value.toLocaleString()}`, 'Revenue']} />
-                      </PieChart>
-                    </ResponsiveContainer>
-                  </CardContent>
-                </Card>
-
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Bank Performance Details</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <div className="space-y-3">
-                      {analytics.bankAnalysis.map((bank: any, index: number) => (
-                        <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                          <div className="flex items-center space-x-3">
-                            <div 
-                              className="w-4 h-4 rounded-full"
-                              style={{ backgroundColor: COLORS[index % COLORS.length] }}
-                            ></div>
-                            <div>
-                              <p className="font-medium">{bank.name}</p>
-                              <p className="text-xs text-gray-500">{bank.marketShare.toFixed(1)}% market share</p>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <p className="font-semibold">{formatCurrency(bank.totalGBP, "GBP")}</p>
-                            <p className="text-xs text-gray-500">{bank.count} transactions</p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </CardContent>
-                </Card>
-              </div>
-            </TabsContent>
-
-            {/* Geography Tab */}
-            <TabsContent value="geography" className="space-y-6">
-              <div className="grid grid-cols-1 gap-6">
-                <Card>
-                  <CardHeader>
-                    <CardTitle>Geographic Revenue Distribution</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <ResponsiveContainer width="100%" height={400}>
-                      <BarChart data={analytics.geographicAnalysis}>
-                        <CartesianGrid strokeDasharray="3 3" />
-                        <XAxis dataKey="country" />
-                        <YAxis />
-                        <Tooltip 
-                          formatter={(value: any) => [`£${value.toLocaleString()}`, 'Revenue']}
-                        />
-                        <Bar dataKey="totalGBP" fill="#8884d8" />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </CardContent>
-                </Card>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {analytics.geographicAnalysis.slice(0, 6).map((country: any, index: number) => (
-                    <Card key={index}>
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
+            {/* Performance Summaries */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              {/* Portal Performance Summary */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>Portal Performance Summary</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {analytics.portalAnalysis.map((portal: any, index: number) => (
+                      <div key={index} className="flex items-center justify-between p-4 border rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <div 
+                            className="w-6 h-6 rounded-full"
+                            style={{ backgroundColor: portal.color }}
+                          ></div>
                           <div>
-                            <p className="font-semibold">{country.country}</p>
-                            <p className="text-sm text-gray-500">{country.universities} universities</p>
-                          </div>
-                          <div className="text-right">
-                            <p className="font-bold">{formatCurrency(country.totalGBP, "GBP")}</p>
-                            <p className="text-xs text-gray-500">{country.count} payments</p>
+                            <p className="font-semibold">{portal.name}</p>
+                            <p className="text-sm text-gray-500">{portal.universities} universities</p>
                           </div>
                         </div>
-                      </CardContent>
-                    </Card>
+                        <div className="text-right">
+                          <p className="font-bold text-lg">{formatCurrency(portal.totalGBP, "GBP")}</p>
+                          <p className="text-sm text-gray-500">{portal.count} payments</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* University Performance by Portal */}
+              <Card>
+                <CardHeader>
+                  <CardTitle>University Performance by Portal</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {analytics.universityPerformance.slice(0, 8).map((uni: any, index: number) => (
+                      <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <div className="flex items-center space-x-3">
+                          <div 
+                            className="w-4 h-4 rounded-full"
+                            style={{ backgroundColor: uni.portalColor }}
+                          ></div>
+                          <div>
+                            <p className="font-medium text-sm">{uni.name}</p>
+                            <p className="text-xs text-gray-500">{uni.portal} • {uni.country}</p>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          <p className="font-semibold text-sm">{formatCurrency(uni.totalGBP, "GBP")}</p>
+                          <p className="text-xs text-gray-500">{uni.count} payments</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+
+            {/* Geographic Performance Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {analytics.geographicAnalysis.slice(0, 6).map((country: any, index: number) => (
+                <Card key={index}>
+                  <CardContent className="p-4">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="font-semibold">{country.country}</p>
+                        <p className="text-sm text-gray-500">{country.universities} universities</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-bold">{formatCurrency(country.totalGBP, "GBP")}</p>
+                        <p className="text-xs text-gray-500">{country.count} payments</p>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+
+            {/* Bank Performance Details */}
+            <Card>
+              <CardHeader>
+                <CardTitle>Bank Performance Details</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {analytics.bankAnalysis.map((bank: any, index: number) => (
+                    <div key={index} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                      <div className="flex items-center space-x-3">
+                        <div 
+                          className="w-4 h-4 rounded-full"
+                          style={{ backgroundColor: COLORS[index % COLORS.length] }}
+                        ></div>
+                        <div>
+                          <p className="font-medium">{bank.name}</p>
+                          <p className="text-xs text-gray-500">{bank.marketShare.toFixed(1)}% market share</p>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-semibold">{formatCurrency(bank.totalGBP, "GBP")}</p>
+                        <p className="text-xs text-gray-500">{bank.count} transactions</p>
+                      </div>
+                    </div>
                   ))}
                 </div>
-              </div>
-            </TabsContent>
-          </Tabs>
+              </CardContent>
+            </Card>
+          </div>
         </div>
       </main>
     </div>
