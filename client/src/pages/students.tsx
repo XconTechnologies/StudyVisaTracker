@@ -15,7 +15,11 @@ import {
   Users,
   Eye,
   Edit,
-  Trash2
+  Trash2,
+  Building2,
+  DollarSign,
+  CreditCard,
+  FileText
 } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
