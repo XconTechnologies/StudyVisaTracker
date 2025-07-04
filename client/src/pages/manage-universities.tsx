@@ -1,30 +1,21 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import * as XLSX from 'xlsx';
-import html2canvas from 'html2canvas';
 import { 
   Plus, 
   Search, 
-  Filter, 
-  MoreHorizontal,
   Download,
-  Eye,
   Edit,
   Trash2,
   Building2,
-  Users,
-  FileText,
-  Camera,
-  Printer,
   GraduationCap
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { 
@@ -43,12 +34,6 @@ import {
   DialogTrigger 
 } from "@/components/ui/dialog";
 import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
-} from "@/components/ui/dropdown-menu";
-import { 
   Form, 
   FormControl, 
   FormField, 
@@ -63,10 +48,20 @@ import {
   SelectTrigger, 
   SelectValue 
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { insertUniversitySchema } from "@shared/schema";
+
+type University = {
+  id: number;
+  name: string;
+  country: string;
+  city: string;
+  portal: string;
+  commissionRate: string;
+  isActive: boolean;
+  createdAt: string;
+};
 
 type UniversityFormData = z.infer<typeof insertUniversitySchema>;
 
@@ -87,13 +82,10 @@ export default function ManageUniversities() {
   const [filterCountry, setFilterCountry] = useState("all");
   const [filterPortal, setFilterPortal] = useState("all");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
-  const [selectedUniversity, setSelectedUniversity] = useState<any>(null);
-  const [editingUniversity, setEditingUniversity] = useState<any>(null);
-  const modalContentRef = useRef<HTMLDivElement>(null);
+  const [editingUniversity, setEditingUniversity] = useState<University | null>(null);
 
   // Fetch universities
-  const { data: universities = [], isLoading: universitiesLoading } = useQuery({
+  const { data: universities = [], isLoading: universitiesLoading } = useQuery<University[]>({
     queryKey: ["/api/universities"],
   });
 
@@ -104,10 +96,9 @@ export default function ManageUniversities() {
       name: "",
       country: "",
       city: "",
-      contactEmail: "",
-      contactPhone: "",
-      commissionPercentage: 0,
-      portalType: "",
+      portal: "",
+      commissionRate: "0.00",
+      isActive: true,
     },
   });
 
@@ -143,7 +134,7 @@ export default function ManageUniversities() {
   // Update university mutation
   const updateUniversityMutation = useMutation({
     mutationFn: async (data: UniversityFormData) => {
-      const response = await fetch(`/api/universities/${editingUniversity.id}`, {
+      const response = await fetch(`/api/universities/${editingUniversity?.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -159,6 +150,7 @@ export default function ManageUniversities() {
       });
       setEditingUniversity(null);
       form.reset();
+      setIsAddDialogOpen(false);
     },
     onError: (error) => {
       toast({
@@ -202,16 +194,15 @@ export default function ManageUniversities() {
     }
   };
 
-  const handleEdit = (university: any) => {
+  const handleEdit = (university: University) => {
     setEditingUniversity(university);
     form.reset({
       name: university.name,
       country: university.country,
       city: university.city || "",
-      contactEmail: university.contactEmail || "",
-      contactPhone: university.contactPhone || "",
-      commissionPercentage: university.commissionPercentage || 0,
-      portalType: university.portalType || "",
+      portal: university.portal || "",
+      commissionRate: university.commissionRate || "0.00",
+      isActive: university.isActive,
     });
     setIsAddDialogOpen(true);
   };
@@ -235,102 +226,15 @@ export default function ManageUniversities() {
     });
   };
 
-  const handleExportJPG = async () => {
-    if (!modalContentRef.current || !selectedUniversity) return;
-    
-    try {
-      const canvas = await html2canvas(modalContentRef.current, {
-        backgroundColor: '#ffffff',
-        scale: 2,
-        useCORS: true,
-      });
-      
-      const link = document.createElement('a');
-      link.download = `university-${selectedUniversity.name}-details.jpg`;
-      link.href = canvas.toDataURL('image/jpeg', 0.8);
-      link.click();
-      
-      toast({
-        title: "Export Successful",
-        description: "University details exported as JPG",
-      });
-    } catch (error) {
-      toast({
-        title: "Export Failed",
-        description: "Could not export university details",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handlePrint = () => {
-    if (!modalContentRef.current) return;
-    
-    const printContent = modalContentRef.current.cloneNode(true) as HTMLElement;
-    const printWindow = window.open('', '_blank');
-    
-    if (printWindow) {
-      printWindow.document.write(`
-        <html>
-          <head>
-            <title>University Details - ${selectedUniversity?.name || 'Unknown'}</title>
-            <style>
-              body { font-family: Arial, sans-serif; margin: 20px; }
-              .bg-gray-50 { background-color: #f9fafb !important; }
-              .bg-blue-50 { background-color: #eff6ff !important; }
-              .bg-green-50 { background-color: #f0fdf4 !important; }
-              .text-lg { font-size: 1.125rem; }
-              .text-sm { font-size: 0.875rem; }
-              .font-semibold { font-weight: 600; }
-              .font-medium { font-weight: 500; }
-              .p-6 { padding: 1.5rem; }
-              .p-4 { padding: 1rem; }
-              .mb-4 { margin-bottom: 1rem; }
-              .mt-1 { margin-top: 0.25rem; }
-              .space-y-6 > * + * { margin-top: 1.5rem; }
-              .grid { display: grid; }
-              .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
-              .gap-4 { gap: 1rem; }
-              .rounded-lg { border-radius: 0.5rem; }
-              .border { border: 1px solid #e5e7eb; }
-              .flex { display: flex; }
-              .items-center { align-items: center; }
-              .w-5 { width: 1.25rem; }
-              .h-5 { height: 1.25rem; }
-              .mr-2 { margin-right: 0.5rem; }
-              @media print {
-                body { margin: 0; }
-                .space-y-6 > * + * { margin-top: 1rem; }
-              }
-            </style>
-          </head>
-          <body>
-            ${printContent.innerHTML}
-          </body>
-        </html>
-      `);
-      
-      printWindow.document.close();
-      printWindow.print();
-      printWindow.close();
-      
-      toast({
-        title: "Print Initiated",
-        description: "University details sent to printer",
-      });
-    }
-  };
-
   // Get unique countries for filter
-  const uniqueCountries = Array.from(new Set(universities.map((u: any) => u.country)));
+  const uniqueCountries = Array.from(new Set(universities.map(u => u.country).filter(Boolean)));
 
   // Filter universities
-  const filteredUniversities = universities.filter((university: any) => {
+  const filteredUniversities = universities.filter((university) => {
     const matchesSearch = university.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         university.city?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         university.contactEmail?.toLowerCase().includes(searchTerm.toLowerCase());
+                         university.city?.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesCountry = filterCountry === "all" || university.country === filterCountry;
-    const matchesPortal = filterPortal === "all" || university.portalType === filterPortal;
+    const matchesPortal = filterPortal === "all" || university.portal === filterPortal;
     return matchesSearch && matchesCountry && matchesPortal;
   });
 
@@ -366,7 +270,17 @@ export default function ManageUniversities() {
           </Button>
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={() => { setEditingUniversity(null); form.reset(); }}>
+              <Button onClick={() => { 
+                setEditingUniversity(null); 
+                form.reset({
+                  name: "",
+                  country: "",
+                  city: "",
+                  portal: "",
+                  commissionRate: "0.00",
+                  isActive: true,
+                });
+              }}>
                 <Plus className="w-4 h-4 mr-2" />
                 Add University
               </Button>
@@ -415,7 +329,7 @@ export default function ManageUniversities() {
                         <FormItem>
                           <FormLabel>City</FormLabel>
                           <FormControl>
-                            <Input {...field} />
+                            <Input {...field} value={field.value || ""} />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -423,11 +337,11 @@ export default function ManageUniversities() {
                     />
                     <FormField
                       control={form.control}
-                      name="portalType"
+                      name="portal"
                       render={({ field }) => (
                         <FormItem>
                           <FormLabel>Portal Type</FormLabel>
-                          <Select onValueChange={field.onChange} value={field.value}>
+                          <Select onValueChange={field.onChange} value={field.value || ""}>
                             <FormControl>
                               <SelectTrigger>
                                 <SelectValue placeholder="Select portal type" />
@@ -445,48 +359,20 @@ export default function ManageUniversities() {
                       )}
                     />
                   </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="contactEmail"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Contact Email</FormLabel>
-                          <FormControl>
-                            <Input {...field} type="email" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="contactPhone"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Contact Phone</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
                   <FormField
                     control={form.control}
-                    name="commissionPercentage"
+                    name="commissionRate"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Commission Percentage (%)</FormLabel>
+                        <FormLabel>Commission Rate (%)</FormLabel>
                         <FormControl>
-                          <Input 
-                            {...field} 
-                            type="number" 
-                            min="0" 
-                            max="100" 
-                            step="0.1"
-                            onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
+                          <Input
+                            {...field}
+                            type="number"
+                            min="0"
+                            max="100"
+                            step="0.01"
+                            value={field.value || ""}
                           />
                         </FormControl>
                         <FormMessage />
@@ -497,7 +383,7 @@ export default function ManageUniversities() {
                     <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
                       Cancel
                     </Button>
-                    <Button type="submit" disabled={createUniversityMutation.isPending || updateUniversityMutation.isPending}>
+                    <Button type="submit">
                       {editingUniversity ? "Update" : "Create"} University
                     </Button>
                   </div>
@@ -508,18 +394,15 @@ export default function ManageUniversities() {
         </div>
       </div>
 
-      {/* Search and Filter */}
+      {/* Filters */}
       <div className="flex space-x-4">
         <div className="flex-1">
-          <div className="relative">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search universities..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
-          </div>
+          <Input
+            placeholder="Search universities..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full"
+          />
         </div>
         <Select value={filterCountry} onValueChange={setFilterCountry}>
           <SelectTrigger className="w-48">
@@ -551,43 +434,49 @@ export default function ManageUniversities() {
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">Total Universities</CardTitle>
-            <GraduationCap className="h-4 w-4 text-muted-foreground" />
+            <Building2 className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{universities.length}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">ADVENTUS Portal</CardTitle>
-            <Building2 className="h-4 w-4 text-green-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">
-              {universities.filter((u: any) => u.portalType === 'ADVENTUS').length}
-            </div>
+            <p className="text-xs text-muted-foreground">
+              Active partner institutions
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">CRIZAC Portal</CardTitle>
-            <Building2 className="h-4 w-4 text-blue-600" />
+            <GraduationCap className="h-4 w-4 text-blue-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {universities.filter((u: any) => u.portalType === 'CRIZAC').length}
-            </div>
+            <div className="text-2xl font-bold">{universities.filter(u => u.portal === 'CRIZAC').length}</div>
+            <p className="text-xs text-muted-foreground">
+              Blue portal universities
+            </p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">ADVENTUS Portal</CardTitle>
+            <GraduationCap className="h-4 w-4 text-green-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{universities.filter(u => u.portal === 'ADVENTUS').length}</div>
+            <p className="text-xs text-muted-foreground">
+              Green portal universities
+            </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">DIRECT Portal</CardTitle>
-            <Building2 className="h-4 w-4 text-orange-600" />
+            <GraduationCap className="h-4 w-4 text-orange-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {universities.filter((u: any) => u.portalType === 'DIRECT').length}
-            </div>
+            <div className="text-2xl font-bold">{universities.filter(u => u.portal === 'DIRECT').length}</div>
+            <p className="text-xs text-muted-foreground">
+              Orange portal universities
+            </p>
           </CardContent>
         </Card>
       </div>
@@ -598,172 +487,55 @@ export default function ManageUniversities() {
           <CardTitle>Universities ({filteredUniversities.length})</CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Name</TableHead>
-                  <TableHead>Country</TableHead>
-                  <TableHead>City</TableHead>
-                  <TableHead>Portal Type</TableHead>
-                  <TableHead>Commission %</TableHead>
-                  <TableHead>Contact Email</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Country</TableHead>
+                <TableHead>City</TableHead>
+                <TableHead>Portal</TableHead>
+                <TableHead>Commission Rate</TableHead>
+                <TableHead>Status</TableHead>
+                <TableHead>Actions</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {filteredUniversities.map((university) => (
+                <TableRow key={university.id}>
+                  <TableCell className="font-medium">{university.name}</TableCell>
+                  <TableCell>{university.country}</TableCell>
+                  <TableCell>{university.city || 'N/A'}</TableCell>
+                  <TableCell>{getPortalBadge(university.portal)}</TableCell>
+                  <TableCell>{university.commissionRate}%</TableCell>
+                  <TableCell>
+                    <Badge variant={university.isActive ? "default" : "secondary"}>
+                      {university.isActive ? "Active" : "Inactive"}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <div className="flex space-x-2">
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleEdit(university)}
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDelete(university.id)}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
                 </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredUniversities.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8">
-                      No universities found
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  filteredUniversities.map((university: any) => (
-                    <TableRow key={university.id}>
-                      <TableCell className="font-medium">{university.name}</TableCell>
-                      <TableCell>{university.country}</TableCell>
-                      <TableCell>{university.city || '-'}</TableCell>
-                      <TableCell>{getPortalBadge(university.portalType)}</TableCell>
-                      <TableCell>{university.commissionPercentage ? `${university.commissionPercentage}%` : '-'}</TableCell>
-                      <TableCell>{university.contactEmail || '-'}</TableCell>
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem 
-                              onClick={() => {
-                                setSelectedUniversity(university);
-                                setIsViewDialogOpen(true);
-                              }}
-                            >
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Details
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleEdit(university)}>
-                              <Edit className="mr-2 h-4 w-4" />
-                              Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuItem 
-                              className="text-red-600"
-                              onClick={() => handleDelete(university.id)}
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
+              ))}
+            </TableBody>
+          </Table>
         </CardContent>
       </Card>
-
-      {/* University Details Modal */}
-      <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader className="flex flex-row items-center justify-between">
-            <DialogTitle className="text-xl font-semibold">University Details</DialogTitle>
-            <div className="flex space-x-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleExportJPG}
-                className="flex items-center"
-              >
-                <Camera className="w-4 h-4 mr-2" />
-                Export JPG
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handlePrint}
-                className="flex items-center"
-              >
-                <Printer className="w-4 h-4 mr-2" />
-                Print
-              </Button>
-            </div>
-          </DialogHeader>
-          {selectedUniversity && (
-            <div ref={modalContentRef} className="space-y-6">
-              {/* Basic Information */}
-              <div className="bg-gray-50 p-6 rounded-lg">
-                <h3 className="text-lg font-semibold mb-4 flex items-center">
-                  <GraduationCap className="w-5 h-5 mr-2" />
-                  Basic Information
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-gray-600">University Name</Label>
-                    <p className="text-sm font-medium mt-1">{selectedUniversity.name}</p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Country</Label>
-                    <p className="text-sm font-medium mt-1">{selectedUniversity.country}</p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">City</Label>
-                    <p className="text-sm font-medium mt-1">{selectedUniversity.city || '-'}</p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Portal Type</Label>
-                    <div className="mt-1">{getPortalBadge(selectedUniversity.portalType)}</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Contact Information */}
-              <div className="bg-blue-50 p-6 rounded-lg">
-                <h3 className="text-lg font-semibold mb-4 flex items-center">
-                  <Users className="w-5 h-5 mr-2" />
-                  Contact Information
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-gray-600">Contact Email</Label>
-                    <p className="text-sm font-medium mt-1">{selectedUniversity.contactEmail || '-'}</p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Contact Phone</Label>
-                    <p className="text-sm font-medium mt-1">{selectedUniversity.contactPhone || '-'}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Financial Information */}
-              <div className="bg-green-50 p-6 rounded-lg">
-                <h3 className="text-lg font-semibold mb-4 flex items-center">
-                  <FileText className="w-5 h-5 mr-2" />
-                  Financial Information
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-gray-600">Commission Percentage</Label>
-                    <p className="text-sm font-medium mt-1">
-                      {selectedUniversity.commissionPercentage ? `${selectedUniversity.commissionPercentage}%` : '-'}
-                    </p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Created Date</Label>
-                    <p className="text-sm font-medium mt-1">
-                      {selectedUniversity.createdAt ? new Date(selectedUniversity.createdAt).toLocaleDateString() : '-'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
