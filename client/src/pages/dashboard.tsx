@@ -152,54 +152,150 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Alert Cards */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-6">
-            <Card className="border-red-200 bg-red-50">
-              <CardContent className="p-4">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <AlertTriangle className="text-red-500" size={20} />
+          {/* System Reminders - Top Priority Alerts */}
+          <div className="mb-8">
+            <div className="mb-6">
+              <h2 className="text-2xl font-bold text-gray-900 mb-2">System Reminders</h2>
+              <p className="text-sm text-gray-600">Important alerts and notifications for your accounting system</p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              {/* Bank Receipts */}
+              <Card className="border-l-4 border-l-blue-500 bg-gradient-to-br from-blue-50 to-blue-100 hover:shadow-lg transition-shadow duration-200">
+                <CardContent className="p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                        <CreditCard className="text-white" size={20} />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-blue-900">Bank Receipts</h3>
+                        <p className="text-xs text-blue-700">Payment confirmations needed</p>
+                      </div>
+                    </div>
+                    <Badge className="bg-blue-600 text-white">
+                      {reminders?.bankReceipts?.length || 0}
+                    </Badge>
                   </div>
-                  <div className="ml-3 flex-1">
-                    <h3 className="text-sm font-medium text-red-800">Unpaid Invoices Alert</h3>
-                    <p className="mt-1 text-sm text-red-700">
-                      You have <span className="font-semibold">{stats?.unpaidInvoicesCount || 0} unpaid invoices</span>. Confirm if payments are received.
-                    </p>
+                  <div className="space-y-2 mb-4">
+                    {reminders?.bankReceipts?.slice(0, 2).map((item: any) => (
+                      <div key={item.id} className="text-xs text-blue-700 bg-white/50 rounded p-2">
+                        • {item.title.split(' - ')[1] || item.title} - {item.amount}
+                      </div>
+                    )) || (
+                      <div className="text-xs text-blue-700 bg-white/50 rounded p-2">
+                        ✓ No pending receipts
+                      </div>
+                    )}
                   </div>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="ml-3 text-red-800 hover:text-red-900"
-                    onClick={() => setLocation('/invoices')}
-                  >
+                  <Button size="sm" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
                     View Details
                   </Button>
-                </div>
-              </CardContent>
-            </Card>
-            
-            <Card className="border-blue-200 bg-blue-50">
-              <CardContent className="p-4">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <Info className="text-blue-500" size={20} />
+                </CardContent>
+              </Card>
+
+              {/* Unpaid Branches */}
+              <Card className="border-l-4 border-l-orange-500 bg-gradient-to-br from-orange-50 to-orange-100 hover:shadow-lg transition-shadow duration-200">
+                <CardContent className="p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-orange-500 rounded-full flex items-center justify-center">
+                        <Clock className="text-white" size={20} />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-orange-900">Unpaid Branches</h3>
+                        <p className="text-xs text-orange-700">Commission payments pending</p>
+                      </div>
+                    </div>
+                    <Badge className="bg-orange-600 text-white">
+                      {reminders?.unpaidBranches?.length || 0}
+                    </Badge>
                   </div>
-                  <div className="ml-3 flex-1">
-                    <h3 className="text-sm font-medium text-blue-800">Pending Tax Calculations</h3>
-                    <p className="mt-1 text-sm text-blue-700">
-                      <span className="font-semibold">2 commission payments</span> require tax deduction verification.
-                    </p>
+                  <div className="space-y-2 mb-4">
+                    {reminders?.unpaidBranches?.slice(0, 2).map((item: any) => (
+                      <div key={item.id} className="text-xs text-orange-700 bg-white/50 rounded p-2">
+                        • {item.entity} - {item.daysOverdue} days
+                      </div>
+                    )) || (
+                      <div className="text-xs text-orange-700 bg-white/50 rounded p-2">
+                        ✓ No pending payments
+                      </div>
+                    )}
                   </div>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="ml-3 text-blue-800 hover:text-blue-900"
-                  >
-                    Review
+                  <Button size="sm" className="w-full bg-orange-600 hover:bg-orange-700 text-white">
+                    Process Payments
                   </Button>
-                </div>
-              </CardContent>
-            </Card>
+                </CardContent>
+              </Card>
+
+              {/* Overdue Invoices */}
+              <Card className="border-l-4 border-l-red-500 bg-gradient-to-br from-red-50 to-red-100 hover:shadow-lg transition-shadow duration-200">
+                <CardContent className="p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center">
+                        <AlertTriangle className="text-white" size={20} />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-red-900">Overdue Invoices</h3>
+                        <p className="text-xs text-red-700">Invoices past due date</p>
+                      </div>
+                    </div>
+                    <Badge className="bg-red-600 text-white">
+                      {reminders?.overdueInvoices?.length || 0}
+                    </Badge>
+                  </div>
+                  <div className="space-y-2 mb-4">
+                    {reminders?.overdueInvoices?.slice(0, 2).map((item: any) => (
+                      <div key={item.id} className="text-xs text-red-700 bg-white/50 rounded p-2">
+                        • {item.title.split(' - ')[1] || item.entity} - {item.daysOverdue} days overdue
+                      </div>
+                    )) || (
+                      <div className="text-xs text-red-700 bg-white/50 rounded p-2">
+                        ✓ No overdue invoices
+                      </div>
+                    )}
+                  </div>
+                  <Button size="sm" className="w-full bg-red-600 hover:bg-red-700 text-white">
+                    Send Reminders
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Vendor Conflicts */}
+              <Card className="border-l-4 border-l-purple-500 bg-gradient-to-br from-purple-50 to-purple-100 hover:shadow-lg transition-shadow duration-200">
+                <CardContent className="p-5">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-purple-500 rounded-full flex items-center justify-center">
+                        <AlertTriangle className="text-white" size={20} />
+                      </div>
+                      <div>
+                        <h3 className="font-semibold text-purple-900">Vendor Conflicts</h3>
+                        <p className="text-xs text-purple-700">Assignment conflicts to resolve</p>
+                      </div>
+                    </div>
+                    <Badge className="bg-purple-600 text-white">
+                      {reminders?.vendorConflicts?.length || 0}
+                    </Badge>
+                  </div>
+                  <div className="space-y-2 mb-4">
+                    {reminders?.vendorConflicts?.slice(0, 2).map((item: any) => (
+                      <div key={item.id} className="text-xs text-purple-700 bg-white/50 rounded p-2">
+                        • {item.entity}
+                      </div>
+                    )) || (
+                      <div className="text-xs text-purple-700 bg-white/50 rounded p-2">
+                        ✓ No conflicts detected
+                      </div>
+                    )}
+                  </div>
+                  <Button size="sm" className="w-full bg-purple-600 hover:bg-purple-700 text-white">
+                    Resolve Conflicts
+                  </Button>
+                </CardContent>
+              </Card>
+            </div>
           </div>
 
           {/* Stats Cards */}
@@ -421,131 +517,7 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* System Reminders Section */}
-          <div className="mt-8">
-            <div className="mb-6">
-              <h2 className="text-xl font-bold text-gray-900 mb-2">System Reminders</h2>
-              <p className="text-sm text-gray-600">Important alerts and notifications for your accounting system</p>
-            </div>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {/* Bank Receipts */}
-              <Card className="border-blue-200 bg-blue-50">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-semibold text-blue-900">Bank Receipts</h3>
-                    <Badge variant="outline" className="text-blue-700 border-blue-300">
-                      {reminders?.bankReceipts?.length || 0}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-blue-700 mb-3">
-                    Payments requiring bank confirmations
-                  </p>
-                  <div className="space-y-2">
-                    {reminders?.bankReceipts?.slice(0, 2).map((item: any) => (
-                      <div key={item.id} className="text-xs text-blue-600">
-                        • {item.title.split(' - ')[1] || item.title} - {item.amount}
-                      </div>
-                    )) || (
-                      <div className="text-xs text-blue-600">
-                        No pending receipts
-                      </div>
-                    )}
-                  </div>
-                  <Button size="sm" className="w-full mt-3 bg-blue-600 hover:bg-blue-700">
-                    View Details
-                  </Button>
-                </CardContent>
-              </Card>
 
-              {/* Unpaid Branches */}
-              <Card className="border-orange-200 bg-orange-50">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-semibold text-orange-900">Unpaid Branches</h3>
-                    <Badge variant="outline" className="text-orange-700 border-orange-300">
-                      {reminders?.unpaidBranches?.length || 0}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-orange-700 mb-3">
-                    Commission payments pending
-                  </p>
-                  <div className="space-y-2">
-                    {reminders?.unpaidBranches?.slice(0, 2).map((item: any) => (
-                      <div key={item.id} className="text-xs text-orange-600">
-                        • {item.entity} - {item.daysOverdue} days
-                      </div>
-                    )) || (
-                      <div className="text-xs text-orange-600">
-                        No pending payments
-                      </div>
-                    )}
-                  </div>
-                  <Button size="sm" className="w-full mt-3 bg-orange-600 hover:bg-orange-700">
-                    Process Payments
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Overdue Invoices */}
-              <Card className="border-red-200 bg-red-50">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-semibold text-red-900">Overdue Invoices</h3>
-                    <Badge variant="outline" className="text-red-700 border-red-300">
-                      {reminders?.overdueInvoices?.length || 0}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-red-700 mb-3">
-                    Invoices past due date
-                  </p>
-                  <div className="space-y-2">
-                    {reminders?.overdueInvoices?.slice(0, 2).map((item: any) => (
-                      <div key={item.id} className="text-xs text-red-600">
-                        • {item.title.split(' - ')[1] || item.entity} - {item.daysOverdue} days overdue
-                      </div>
-                    )) || (
-                      <div className="text-xs text-red-600">
-                        No overdue invoices
-                      </div>
-                    )}
-                  </div>
-                  <Button size="sm" className="w-full mt-3 bg-red-600 hover:bg-red-700">
-                    Send Reminders
-                  </Button>
-                </CardContent>
-              </Card>
-
-              {/* Vendor Conflicts */}
-              <Card className="border-purple-200 bg-purple-50">
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between mb-3">
-                    <h3 className="text-sm font-semibold text-purple-900">Vendor Conflicts</h3>
-                    <Badge variant="outline" className="text-purple-700 border-purple-300">
-                      {reminders?.vendorConflicts?.length || 0}
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-purple-700 mb-3">
-                    Assignment conflicts to resolve
-                  </p>
-                  <div className="space-y-2">
-                    {reminders?.vendorConflicts?.slice(0, 2).map((item: any) => (
-                      <div key={item.id} className="text-xs text-purple-600">
-                        • {item.entity}
-                      </div>
-                    )) || (
-                      <div className="text-xs text-purple-600">
-                        No conflicts detected
-                      </div>
-                    )}
-                  </div>
-                  <Button size="sm" className="w-full mt-3 bg-purple-600 hover:bg-purple-700">
-                    Resolve Conflicts
-                  </Button>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
         </div>
       </main>
 
