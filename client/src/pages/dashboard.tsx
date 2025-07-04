@@ -106,60 +106,113 @@ export default function Dashboard() {
         />
 
         <div className="p-6">
-          {/* Quick Actions - Prominent at the top */}
-          <div className="mb-8">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Quick Actions</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-              <Button 
-                className="h-16 text-base font-semibold bg-blue-600 hover:bg-blue-700 text-white shadow-lg hover:shadow-xl transition-all duration-200"
-                onClick={() => setIsPaymentModalOpen(true)}
-              >
-                <CreditCard className="w-5 h-5 mr-2" />
-                Payment Received From University
-              </Button>
-              <Button 
-                variant="outline" 
-                className="h-16 text-base font-semibold border-2 border-gray-300 hover:border-blue-500 hover:bg-blue-50 transition-all duration-200"
-                onClick={() => setLocation('/vendor-management')}
-              >
-                <Plus className="w-5 h-5 mr-2" />
-                Manage Vendors
-              </Button>
-              <Button 
-                variant="outline" 
-                className="h-16 text-base font-semibold border-2 border-gray-300 hover:border-green-500 hover:bg-green-50 transition-all duration-200"
-                onClick={() => setLocation('/university-management')}
-              >
-                <Plus className="w-5 h-5 mr-2" />
-                Manage Universities
-              </Button>
-              <Button 
-                variant="outline" 
-                className="h-16 text-base font-semibold border-2 border-gray-300 hover:border-purple-500 hover:bg-purple-50 transition-all duration-200"
-                onClick={() => setLocation('/students')}
-              >
-                <Users className="w-5 h-5 mr-2" />
-                Add Student
-              </Button>
-              <Button 
-                variant="outline" 
-                className="h-16 text-base font-semibold border-2 border-gray-300 hover:border-orange-500 hover:bg-orange-50 transition-all duration-200"
-                onClick={() => setIsBranchPaymentModalOpen(true)}
-              >
-                <DollarSign className="w-5 h-5 mr-2" />
-                Payment Sent To Branch
-              </Button>
+          {/* Quick Actions - Enhanced Design */}
+          <div className="mb-10">
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent mb-3">Quick Actions</h2>
+              <p className="text-gray-600 text-lg">Streamline your accounting workflow with one-click actions</p>
+            </div>
+            
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {/* Primary Action */}
+              <Card className="col-span-full lg:col-span-1 bg-gradient-to-br from-blue-600 to-blue-700 text-white border-0 shadow-2xl hover:shadow-3xl transition-all duration-300 hover:scale-105">
+                <CardContent className="p-8 text-center">
+                  <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <CreditCard className="w-8 h-8 text-white" />
+                  </div>
+                  <h3 className="text-xl font-bold mb-2">Payment Received</h3>
+                  <p className="text-blue-100 mb-6">Record university payments quickly</p>
+                  <Button 
+                    className="w-full bg-white text-blue-600 hover:bg-blue-50 font-semibold"
+                    onClick={() => setIsPaymentModalOpen(true)}
+                  >
+                    Record Payment
+                  </Button>
+                </CardContent>
+              </Card>
+
+              {/* Secondary Actions Grid */}
+              <div className="col-span-full lg:col-span-2 grid grid-cols-2 gap-4">
+                <Card className="bg-gradient-to-br from-green-50 to-green-100 border-green-200 hover:shadow-lg transition-all duration-200 hover:scale-105">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center mx-auto mb-3">
+                      <Plus className="w-6 h-6 text-white" />
+                    </div>
+                    <h4 className="font-semibold text-green-900 mb-2">Manage Universities</h4>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      className="w-full border-green-300 text-green-700 hover:bg-green-200"
+                      onClick={() => setLocation('/university-management')}
+                    >
+                      Open
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200 hover:shadow-lg transition-all duration-200 hover:scale-105">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-12 h-12 bg-purple-500 rounded-lg flex items-center justify-center mx-auto mb-3">
+                      <Users className="w-6 h-6 text-white" />
+                    </div>
+                    <h4 className="font-semibold text-purple-900 mb-2">Add Student</h4>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      className="w-full border-purple-300 text-purple-700 hover:bg-purple-200"
+                      onClick={() => setLocation('/students')}
+                    >
+                      Open
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-orange-50 to-orange-100 border-orange-200 hover:shadow-lg transition-all duration-200 hover:scale-105">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-12 h-12 bg-orange-500 rounded-lg flex items-center justify-center mx-auto mb-3">
+                      <DollarSign className="w-6 h-6 text-white" />
+                    </div>
+                    <h4 className="font-semibold text-orange-900 mb-2">Branch Payment</h4>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      className="w-full border-orange-300 text-orange-700 hover:bg-orange-200"
+                      onClick={() => setIsBranchPaymentModalOpen(true)}
+                    >
+                      Send
+                    </Button>
+                  </CardContent>
+                </Card>
+
+                <Card className="bg-gradient-to-br from-teal-50 to-teal-100 border-teal-200 hover:shadow-lg transition-all duration-200 hover:scale-105">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-12 h-12 bg-teal-500 rounded-lg flex items-center justify-center mx-auto mb-3">
+                      <Plus className="w-6 h-6 text-white" />
+                    </div>
+                    <h4 className="font-semibold text-teal-900 mb-2">Manage Vendors</h4>
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      className="w-full border-teal-300 text-teal-700 hover:bg-teal-200"
+                      onClick={() => setLocation('/vendor-management')}
+                    >
+                      Open
+                    </Button>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
           </div>
 
-          {/* System Reminders - Top Priority Alerts */}
-          <div className="mb-8">
-            <div className="mb-6">
-              <h2 className="text-2xl font-bold text-gray-900 mb-2">System Reminders</h2>
-              <p className="text-sm text-gray-600">Important alerts and notifications for your accounting system</p>
+          {/* System Reminders - Enhanced Alert System */}
+          <div className="mb-10">
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-bold bg-gradient-to-r from-red-600 to-orange-500 bg-clip-text text-transparent mb-3">System Reminders</h2>
+              <p className="text-gray-600 text-lg">Critical alerts and operational notifications</p>
+              <div className="w-24 h-1 bg-gradient-to-r from-red-500 to-orange-500 mx-auto mt-3 rounded-full"></div>
             </div>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               {/* Bank Receipts */}
               <Card className="border-l-4 border-l-blue-500 bg-gradient-to-br from-blue-50 to-blue-100 hover:shadow-lg transition-shadow duration-200">
                 <CardContent className="p-5">
@@ -298,92 +351,59 @@ export default function Dashboard() {
             </div>
           </div>
 
-          {/* Stats Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <Card>
+          {/* Welcome Message & Navigation */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <Card className="bg-gradient-to-br from-blue-50 to-indigo-100 border-blue-200">
               <CardContent className="p-6">
                 <div className="flex items-center">
                   <div className="flex-shrink-0">
-                    <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-                      <FileText className="text-blue-600" size={20} />
+                    <div className="w-12 h-12 bg-blue-500 rounded-lg flex items-center justify-center">
+                      <FileText className="text-white" size={20} />
                     </div>
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-500">Total Invoices</p>
-                    <p className="text-2xl font-bold text-gray-900">{stats?.totalInvoices || 0}</p>
-                    <p className="text-sm text-gray-500 mt-1">This month</p>
+                    <h3 className="text-lg font-semibold text-blue-900">Invoice Management</h3>
+                    <p className="text-sm text-blue-700 mt-1">Track and manage university invoices</p>
                   </div>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="ml-auto text-blue-800 hover:text-blue-900"
+                    onClick={() => setLocation('/invoices')}
+                  >
+                    Open →
+                  </Button>
                 </div>
               </CardContent>
             </Card>
 
-            <Card>
+            <Card className="bg-gradient-to-br from-green-50 to-emerald-100 border-green-200">
               <CardContent className="p-6">
                 <div className="flex items-center">
                   <div className="flex-shrink-0">
-                    <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-                      <DollarSign className="text-green-600" size={20} />
+                    <div className="w-12 h-12 bg-green-500 rounded-lg flex items-center justify-center">
+                      <CreditCard className="text-white" size={20} />
                     </div>
                   </div>
                   <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-500">Commission Received</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      £{parseFloat(stats?.commissionReceived || '0').toLocaleString()}
-                    </p>
-                    <p className="text-sm text-gray-600 mt-1">
-                      PKR {(parseFloat(stats?.commissionReceived || '0') * 350).toLocaleString()}
-                    </p>
-                    <p className="text-sm text-green-600 mt-1 flex items-center">
-                      <ArrowUp size={12} className="mr-1" />
-                      +12.5% from last month
-                    </p>
+                    <h3 className="text-lg font-semibold text-green-900">Commission Payments</h3>
+                    <p className="text-sm text-green-700 mt-1">Process and track commission payments</p>
                   </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <div className="w-12 h-12 bg-yellow-100 rounded-lg flex items-center justify-center">
-                      <Clock className="text-yellow-600" size={20} />
-                    </div>
-                  </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-500">Pending Payments</p>
-                    <p className="text-2xl font-bold text-gray-900">
-                      ₨{parseFloat(stats?.pendingPayments || '0').toLocaleString()}
-                    </p>
-                    <p className="text-sm text-gray-600 mt-1">
-                      £{(parseFloat(stats?.pendingPayments || '0') / 350).toLocaleString()}
-                    </p>
-                    <p className="text-sm text-yellow-600 mt-1">3 universities</p>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center">
-                  <div className="flex-shrink-0">
-                    <div className="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center">
-                      <Users className="text-purple-600" size={20} />
-                    </div>
-                  </div>
-                  <div className="ml-4">
-                    <p className="text-sm font-medium text-gray-500">Active Students</p>
-                    <p className="text-2xl font-bold text-gray-900">{stats?.activeStudents || 0}</p>
-                    <p className="text-sm text-purple-600 mt-1">+23 this week</p>
-                  </div>
+                  <Button 
+                    variant="ghost" 
+                    size="sm" 
+                    className="ml-auto text-green-800 hover:text-green-900"
+                    onClick={() => setLocation('/commission-payments')}
+                  >
+                    Open →
+                  </Button>
                 </div>
               </CardContent>
             </Card>
           </div>
 
-          {/* Main Dashboard Content */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          {/* Main Features Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             
             {/* Recent Invoices */}
             <div className="lg:col-span-2">
