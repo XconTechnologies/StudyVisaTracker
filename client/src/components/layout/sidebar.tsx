@@ -28,12 +28,12 @@ const navigation = [
 
 const management = [
   { name: "Manage Students", href: "/students", icon: GraduationCap },
-  { name: "Manage Vendors", href: "/vendors", icon: User },
-  { name: "Manage Universities", href: "/universities", icon: Building2 },
-  { name: "Manage Banks", href: "/banks", icon: Landmark },
-  { name: "Manage Users", href: "/users", icon: UserCog },
-  { name: "Invoice Management", href: "/invoices", icon: FileText },
-  { name: "Receipt Management", href: "/commission-payments", icon: Receipt },
+  { name: "Manage Vendors", href: "/manage-vendors", icon: User },
+  { name: "Manage Universities", href: "/manage-universities", icon: Building2 },
+  { name: "Manage Banks", href: "/manage-banks", icon: Landmark },
+  { name: "Manage Users", href: "/manage-users", icon: UserCog },
+  { name: "Invoice Management", href: "/invoice-management", icon: FileText },
+  { name: "Receipt Management", href: "/receipt-management", icon: Receipt },
 ];
 
 export default function Sidebar() {
