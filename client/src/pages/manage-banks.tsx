@@ -1,39 +1,27 @@
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import * as XLSX from 'xlsx';
-import html2canvas from 'html2canvas';
 import { 
   Plus, 
   Search, 
-  Filter, 
-  MoreHorizontal,
   Download,
-  Eye,
   Edit,
   Trash2,
-  Building2,
+  Building,
   CreditCard,
   MapPin,
-  Camera,
-  Printer
+  Phone,
+  Mail,
+  Hash
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { 
-  Table, 
-  TableBody, 
-  TableCell, 
-  TableHead, 
-  TableHeader, 
-  TableRow 
-} from "@/components/ui/table";
 import { 
   Dialog, 
   DialogContent, 
@@ -42,12 +30,6 @@ import {
   DialogTrigger 
 } from "@/components/ui/dialog";
 import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuItem, 
-  DropdownMenuTrigger 
-} from "@/components/ui/dropdown-menu";
-import { 
   Form, 
   FormControl, 
   FormField, 
@@ -55,31 +37,66 @@ import {
   FormLabel, 
   FormMessage 
 } from "@/components/ui/form";
-import { Textarea } from "@/components/ui/textarea";
+import { 
+  Select, 
+  SelectContent, 
+  SelectItem, 
+  SelectTrigger, 
+  SelectValue 
+} from "@/components/ui/select";
+import { 
+  Tabs, 
+  TabsContent, 
+  TabsList, 
+  TabsTrigger 
+} from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { queryClient } from "@/lib/queryClient";
 import { insertBankSchema } from "@shared/schema";
+
+type Bank = {
+  id: number;
+  name: string;
+  code: string;
+  branchId: number | null;
+  iban: string;
+  remarks: string;
+  isActive: boolean;
+  createdAt: string;
+};
+
+type Branch = {
+  id: number;
+  name: string;
+  location: string;
+  managerName: string;
+  contactPhone: string;
+  contactEmail: string;
+  isActive: boolean;
+};
 
 type BankFormData = z.infer<typeof insertBankSchema>;
 
 const bankSchema = insertBankSchema.extend({
   name: z.string().min(1, "Bank name is required"),
   code: z.string().min(1, "Bank code is required"),
-  branchName: z.string().min(1, "Branch name is required"),
 });
 
 export default function ManageBanks() {
   const { toast } = useToast();
   const [searchTerm, setSearchTerm] = useState("");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
-  const [isViewDialogOpen, setIsViewDialogOpen] = useState(false);
-  const [selectedBank, setSelectedBank] = useState<any>(null);
-  const [editingBank, setEditingBank] = useState<any>(null);
-  const modalContentRef = useRef<HTMLDivElement>(null);
+  const [editingBank, setEditingBank] = useState<Bank | null>(null);
+  const [activeView, setActiveView] = useState("all");
 
   // Fetch banks
-  const { data: banks = [], isLoading: banksLoading } = useQuery({
+  const { data: banks = [], isLoading: banksLoading } = useQuery<Bank[]>({
     queryKey: ["/api/banks"],
+  });
+
+  // Fetch branches
+  const { data: branches = [], isLoading: branchesLoading } = useQuery<Branch[]>({
+    queryKey: ["/api/branches"],
   });
 
   // Form for adding/editing banks
@@ -88,12 +105,10 @@ export default function ManageBanks() {
     defaultValues: {
       name: "",
       code: "",
-      branchName: "",
-      branchCode: "",
-      address: "",
-      contactPhone: "",
-      swiftCode: "",
-      routingNumber: "",
+      branchId: null,
+      iban: "",
+      remarks: "",
+      isActive: true,
     },
   });
 
@@ -129,7 +144,7 @@ export default function ManageBanks() {
   // Update bank mutation
   const updateBankMutation = useMutation({
     mutationFn: async (data: BankFormData) => {
-      const response = await fetch(`/api/banks/${editingBank.id}`, {
+      const response = await fetch(`/api/banks/${editingBank?.id}`, {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
@@ -145,6 +160,7 @@ export default function ManageBanks() {
       });
       setEditingBank(null);
       form.reset();
+      setIsAddDialogOpen(false);
     },
     onError: (error) => {
       toast({
@@ -188,17 +204,15 @@ export default function ManageBanks() {
     }
   };
 
-  const handleEdit = (bank: any) => {
+  const handleEdit = (bank: Bank) => {
     setEditingBank(bank);
     form.reset({
       name: bank.name,
       code: bank.code,
-      branchName: bank.branchName,
-      branchCode: bank.branchCode || "",
-      address: bank.address || "",
-      contactPhone: bank.contactPhone || "",
-      swiftCode: bank.swiftCode || "",
-      routingNumber: bank.routingNumber || "",
+      branchId: bank.branchId,
+      iban: bank.iban || "",
+      remarks: bank.remarks || "",
+      isActive: bank.isActive,
     });
     setIsAddDialogOpen(true);
   };
@@ -222,111 +236,65 @@ export default function ManageBanks() {
     });
   };
 
-  const handleExportJPG = async () => {
-    if (!modalContentRef.current || !selectedBank) return;
-    
-    try {
-      const canvas = await html2canvas(modalContentRef.current, {
-        backgroundColor: '#ffffff',
-        scale: 2,
-        useCORS: true,
-      });
-      
-      const link = document.createElement('a');
-      link.download = `bank-${selectedBank.name}-details.jpg`;
-      link.href = canvas.toDataURL('image/jpeg', 0.8);
-      link.click();
-      
-      toast({
-        title: "Export Successful",
-        description: "Bank details exported as JPG",
-      });
-    } catch (error) {
-      toast({
-        title: "Export Failed",
-        description: "Could not export bank details",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const handlePrint = () => {
-    if (!modalContentRef.current) return;
-    
-    const printContent = modalContentRef.current.cloneNode(true) as HTMLElement;
-    const printWindow = window.open('', '_blank');
-    
-    if (printWindow) {
-      printWindow.document.write(`
-        <html>
-          <head>
-            <title>Bank Details - ${selectedBank?.name || 'Unknown'}</title>
-            <style>
-              body { font-family: Arial, sans-serif; margin: 20px; }
-              .bg-gray-50 { background-color: #f9fafb !important; }
-              .bg-blue-50 { background-color: #eff6ff !important; }
-              .bg-green-50 { background-color: #f0fdf4 !important; }
-              .text-lg { font-size: 1.125rem; }
-              .text-sm { font-size: 0.875rem; }
-              .font-semibold { font-weight: 600; }
-              .font-medium { font-weight: 500; }
-              .p-6 { padding: 1.5rem; }
-              .p-4 { padding: 1rem; }
-              .mb-4 { margin-bottom: 1rem; }
-              .mt-1 { margin-top: 0.25rem; }
-              .space-y-6 > * + * { margin-top: 1.5rem; }
-              .grid { display: grid; }
-              .grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
-              .gap-4 { gap: 1rem; }
-              .rounded-lg { border-radius: 0.5rem; }
-              .border { border: 1px solid #e5e7eb; }
-              .flex { display: flex; }
-              .items-center { align-items: center; }
-              .w-5 { width: 1.25rem; }
-              .h-5 { height: 1.25rem; }
-              .mr-2 { margin-right: 0.5rem; }
-              @media print {
-                body { margin: 0; }
-                .space-y-6 > * + * { margin-top: 1rem; }
-              }
-            </style>
-          </head>
-          <body>
-            ${printContent.innerHTML}
-          </body>
-        </html>
-      `);
-      
-      printWindow.document.close();
-      printWindow.print();
-      printWindow.close();
-      
-      toast({
-        title: "Print Initiated",
-        description: "Bank details sent to printer",
-      });
-    }
+  // Get branch info
+  const getBranchInfo = (branchId: number | null) => {
+    if (!branchId) return null;
+    return branches.find(b => b.id === branchId);
   };
 
   // Filter banks
-  const filteredBanks = banks.filter((bank: any) => {
-    const matchesSearch = bank.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         bank.branchName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                         bank.code.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesSearch;
-  });
+  const getFilteredBanks = () => {
+    let filtered = banks;
+    
+    if (searchTerm) {
+      filtered = filtered.filter(bank => 
+        bank.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        bank.code.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        bank.iban?.toLowerCase().includes(searchTerm.toLowerCase())
+      );
+    }
 
-  if (banksLoading) {
-    return <div>Loading banks...</div>;
+    if (activeView === "with-branches") {
+      filtered = filtered.filter(bank => bank.branchId !== null);
+    } else if (activeView === "without-branches") {
+      filtered = filtered.filter(bank => bank.branchId === null);
+    }
+
+    return filtered;
+  };
+
+  // Group banks by branch
+  const getBanksByBranch = () => {
+    const filtered = getFilteredBanks();
+    const grouped: { [key: string]: Bank[] } = {};
+    
+    filtered.forEach(bank => {
+      const branchInfo = getBranchInfo(bank.branchId);
+      const key = branchInfo ? branchInfo.name : "No Branch";
+      if (!grouped[key]) {
+        grouped[key] = [];
+      }
+      grouped[key].push(bank);
+    });
+    
+    return grouped;
+  };
+
+  if (banksLoading || branchesLoading) {
+    return <div>Loading banks and branches...</div>;
   }
+
+  const banksWithBranches = banks.filter(b => b.branchId !== null).length;
+  const banksWithoutBranches = banks.filter(b => b.branchId === null).length;
+  const banksWithSwift = banks.filter(b => b.code && b.code.length > 3).length;
 
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-bold">Manage Banks</h1>
+          <h1 className="text-2xl font-bold">Banking Network Management</h1>
           <p className="text-muted-foreground">
-            Manage banking partners and their branch details
+            Manage banking partners and their branch relationships
           </p>
         </div>
         <div className="flex space-x-2">
@@ -336,7 +304,17 @@ export default function ManageBanks() {
           </Button>
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
             <DialogTrigger asChild>
-              <Button onClick={() => { setEditingBank(null); form.reset(); }}>
+              <Button onClick={() => { 
+                setEditingBank(null); 
+                form.reset({
+                  name: "",
+                  code: "",
+                  branchId: null,
+                  iban: "",
+                  remarks: "",
+                  isActive: true,
+                });
+              }}>
                 <Plus className="w-4 h-4 mr-2" />
                 Add Bank
               </Button>
@@ -357,7 +335,7 @@ export default function ManageBanks() {
                         <FormItem>
                           <FormLabel>Bank Name</FormLabel>
                           <FormControl>
-                            <Input {...field} />
+                            <Input {...field} placeholder="e.g., Meezan Bank" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -370,7 +348,7 @@ export default function ManageBanks() {
                         <FormItem>
                           <FormLabel>Bank Code</FormLabel>
                           <FormControl>
-                            <Input {...field} />
+                            <Input {...field} placeholder="e.g., MEEZA" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -380,25 +358,40 @@ export default function ManageBanks() {
                   <div className="grid grid-cols-2 gap-4">
                     <FormField
                       control={form.control}
-                      name="branchName"
+                      name="branchId"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Branch Name</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
+                          <FormLabel>Branch (Optional)</FormLabel>
+                          <Select 
+                            onValueChange={(value) => field.onChange(value ? parseInt(value) : null)} 
+                            value={field.value?.toString() || ""}
+                          >
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select branch" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="none">No Branch</SelectItem>
+                              {branches.map((branch) => (
+                                <SelectItem key={branch.id} value={branch.id.toString()}>
+                                  {branch.name} - {branch.location}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
                     <FormField
                       control={form.control}
-                      name="branchCode"
+                      name="iban"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Branch Code</FormLabel>
+                          <FormLabel>IBAN (Optional)</FormLabel>
                           <FormControl>
-                            <Input {...field} />
+                            <Input {...field} placeholder="e.g., PK36MEZN0000012345678901" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -407,53 +400,12 @@ export default function ManageBanks() {
                   </div>
                   <FormField
                     control={form.control}
-                    name="address"
+                    name="remarks"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Address</FormLabel>
+                        <FormLabel>Remarks (Optional)</FormLabel>
                         <FormControl>
-                          <Textarea {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="contactPhone"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Contact Phone</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="swiftCode"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>SWIFT Code</FormLabel>
-                          <FormControl>
-                            <Input {...field} />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
-                  <FormField
-                    control={form.control}
-                    name="routingNumber"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Routing Number</FormLabel>
-                        <FormControl>
-                          <Input {...field} />
+                          <Input {...field} placeholder="Additional notes or comments" />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -463,7 +415,7 @@ export default function ManageBanks() {
                     <Button type="button" variant="outline" onClick={() => setIsAddDialogOpen(false)}>
                       Cancel
                     </Button>
-                    <Button type="submit" disabled={createBankMutation.isPending || updateBankMutation.isPending}>
+                    <Button type="submit">
                       {editingBank ? "Update" : "Create"} Bank
                     </Button>
                   </div>
@@ -474,244 +426,360 @@ export default function ManageBanks() {
         </div>
       </div>
 
-      {/* Search */}
-      <div className="flex space-x-4">
+      {/* Search and Filter */}
+      <div className="flex items-center space-x-4">
         <div className="flex-1">
-          <div className="relative">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search banks..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-10"
-            />
-          </div>
+          <Input
+            placeholder="Search banks by name, code, or IBAN..."
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="w-full"
+          />
         </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <Card>
+      {/* Overview Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+        <Card className="border-blue-200 bg-blue-50">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Banks</CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-blue-800">Total Banks</CardTitle>
+            <Building className="h-5 w-5 text-blue-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{banks.length}</div>
+            <div className="text-3xl font-bold text-blue-800">{banks.length}</div>
+            <p className="text-xs text-blue-600">Banking partners</p>
           </CardContent>
         </Card>
-        <Card>
+
+        <Card className="border-green-200 bg-green-50">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Active Branches</CardTitle>
-            <MapPin className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-green-800">With Branches</CardTitle>
+            <MapPin className="h-5 w-5 text-green-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {banks.filter((b: any) => b.branchName).length}
-            </div>
+            <div className="text-3xl font-bold text-green-800">{banksWithBranches}</div>
+            <p className="text-xs text-green-600">Branch-linked banks</p>
           </CardContent>
         </Card>
-        <Card>
+
+        <Card className="border-orange-200 bg-orange-50">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Banks with SWIFT</CardTitle>
-            <CreditCard className="h-4 w-4 text-muted-foreground" />
+            <CardTitle className="text-sm font-medium text-orange-800">Independent</CardTitle>
+            <CreditCard className="h-5 w-5 text-orange-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
-              {banks.filter((b: any) => b.swiftCode).length}
-            </div>
+            <div className="text-3xl font-bold text-orange-800">{banksWithoutBranches}</div>
+            <p className="text-xs text-orange-600">Without branches</p>
+          </CardContent>
+        </Card>
+
+        <Card className="border-purple-200 bg-purple-50">
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium text-purple-800">SWIFT Enabled</CardTitle>
+            <Hash className="h-5 w-5 text-purple-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-3xl font-bold text-purple-800">{banksWithSwift}</div>
+            <p className="text-xs text-purple-600">International ready</p>
           </CardContent>
         </Card>
       </div>
 
-      {/* Banks Table */}
+      {/* Banks organized by Branch */}
       <Card>
         <CardHeader>
-          <CardTitle>Banks ({filteredBanks.length})</CardTitle>
+          <CardTitle className="flex items-center">
+            <Building className="w-5 h-5 mr-2" />
+            Banks by Branch Network
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <div className="rounded-md border">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Bank Name</TableHead>
-                  <TableHead>Bank Code</TableHead>
-                  <TableHead>Branch Name</TableHead>
-                  <TableHead>Branch Code</TableHead>
-                  <TableHead>SWIFT Code</TableHead>
-                  <TableHead>Contact Phone</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredBanks.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8">
-                      No banks found
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  filteredBanks.map((bank: any) => (
-                    <TableRow key={bank.id}>
-                      <TableCell className="font-medium">{bank.name}</TableCell>
-                      <TableCell>
-                        <Badge variant="secondary">{bank.code}</Badge>
-                      </TableCell>
-                      <TableCell>{bank.branchName}</TableCell>
-                      <TableCell>{bank.branchCode || '-'}</TableCell>
-                      <TableCell>{bank.swiftCode || '-'}</TableCell>
-                      <TableCell>{bank.contactPhone || '-'}</TableCell>
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" className="h-8 w-8 p-0">
-                              <MoreHorizontal className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem 
-                              onClick={() => {
-                                setSelectedBank(bank);
-                                setIsViewDialogOpen(true);
-                              }}
-                            >
-                              <Eye className="mr-2 h-4 w-4" />
-                              View Details
-                            </DropdownMenuItem>
-                            <DropdownMenuItem onClick={() => handleEdit(bank)}>
-                              <Edit className="mr-2 h-4 w-4" />
-                              Edit
-                            </DropdownMenuItem>
-                            <DropdownMenuItem 
-                              className="text-red-600"
-                              onClick={() => handleDelete(bank.id)}
-                            >
-                              <Trash2 className="mr-2 h-4 w-4" />
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  ))
+          <Tabs value={activeView} onValueChange={setActiveView}>
+            <TabsList className="grid w-full grid-cols-3">
+              <TabsTrigger value="all">All Banks ({getFilteredBanks().length})</TabsTrigger>
+              <TabsTrigger value="with-branches">With Branches ({banks.filter(b => b.branchId !== null).length})</TabsTrigger>
+              <TabsTrigger value="without-branches">Independent ({banks.filter(b => b.branchId === null).length})</TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="all" className="mt-6">
+              <div className="space-y-6">
+                {Object.entries(getBanksByBranch()).map(([branchName, branchBanks]) => (
+                  <div key={branchName} className="space-y-4">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-lg font-semibold flex items-center">
+                        {branchName === "No Branch" ? (
+                          <CreditCard className="w-5 h-5 mr-2 text-orange-600" />
+                        ) : (
+                          <MapPin className="w-5 h-5 mr-2 text-green-600" />
+                        )}
+                        {branchName}
+                      </h3>
+                      <Badge variant="outline">
+                        {branchBanks.length} {branchBanks.length === 1 ? 'bank' : 'banks'}
+                      </Badge>
+                    </div>
+                    
+                    {branchName !== "No Branch" && (
+                      <div className="mb-4 p-3 bg-gray-50 rounded-lg">
+                        {(() => {
+                          const branch = branches.find(b => b.name === branchName);
+                          return branch ? (
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                              <div className="flex items-center">
+                                <MapPin className="w-4 h-4 mr-1 text-gray-600" />
+                                <span>{branch.location}</span>
+                              </div>
+                              {branch.managerName && (
+                                <div className="flex items-center">
+                                  <span className="w-4 h-4 mr-1 text-gray-600">👤</span>
+                                  <span>{branch.managerName}</span>
+                                </div>
+                              )}
+                              {branch.contactPhone && (
+                                <div className="flex items-center">
+                                  <Phone className="w-4 h-4 mr-1 text-gray-600" />
+                                  <span>{branch.contactPhone}</span>
+                                </div>
+                              )}
+                            </div>
+                          ) : null;
+                        })()}
+                      </div>
+                    )}
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                      {branchBanks.map((bank) => (
+                        <Card key={bank.id} className="hover:shadow-md transition-shadow">
+                          <CardContent className="p-4">
+                            <div className="flex items-start justify-between mb-3">
+                              <Building className="w-5 h-5 text-blue-600 mt-1" />
+                              <div className="flex space-x-1">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleEdit(bank)}
+                                  className="h-6 w-6 p-0"
+                                >
+                                  <Edit className="w-3 h-3" />
+                                </Button>
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => handleDelete(bank.id)}
+                                  className="h-6 w-6 p-0"
+                                >
+                                  <Trash2 className="w-3 h-3" />
+                                </Button>
+                              </div>
+                            </div>
+                            
+                            <h3 className="font-semibold text-sm mb-2 text-gray-900">
+                              {bank.name}
+                            </h3>
+                            
+                            <div className="space-y-1">
+                              <div className="flex items-center text-xs text-gray-600">
+                                <Hash className="w-3 h-3 mr-1" />
+                                <span>Code: {bank.code}</span>
+                              </div>
+                              
+                              {bank.iban && (
+                                <div className="flex items-center text-xs text-gray-600">
+                                  <CreditCard className="w-3 h-3 mr-1" />
+                                  <span className="truncate">IBAN: {bank.iban}</span>
+                                </div>
+                              )}
+                              
+                              {bank.remarks && (
+                                <div className="text-xs text-gray-500 mt-2">
+                                  {bank.remarks}
+                                </div>
+                              )}
+                            </div>
+                            
+                            <div className="mt-3 flex justify-between items-center">
+                              <Badge 
+                                variant={bank.isActive ? "default" : "secondary"}
+                                className="text-xs"
+                              >
+                                {bank.isActive ? "Active" : "Inactive"}
+                              </Badge>
+                              
+                              {bank.code && bank.code.length > 3 && (
+                                <Badge variant="outline" className="text-xs">
+                                  SWIFT
+                                </Badge>
+                              )}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="with-branches" className="mt-6">
+              <div className="space-y-6">
+                {Object.entries(getBanksByBranch())
+                  .filter(([branchName]) => branchName !== "No Branch")
+                  .map(([branchName, branchBanks]) => (
+                    <div key={branchName} className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-lg font-semibold flex items-center">
+                          <MapPin className="w-5 h-5 mr-2 text-green-600" />
+                          {branchName}
+                        </h3>
+                        <Badge variant="outline">
+                          {branchBanks.length} {branchBanks.length === 1 ? 'bank' : 'banks'}
+                        </Badge>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        {branchBanks.map((bank) => (
+                          <Card key={bank.id} className="hover:shadow-md transition-shadow border-green-200">
+                            <CardContent className="p-4">
+                              <div className="flex items-start justify-between mb-3">
+                                <Building className="w-5 h-5 text-green-600 mt-1" />
+                                <div className="flex space-x-1">
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleEdit(bank)}
+                                    className="h-6 w-6 p-0"
+                                  >
+                                    <Edit className="w-3 h-3" />
+                                  </Button>
+                                  <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => handleDelete(bank.id)}
+                                    className="h-6 w-6 p-0"
+                                  >
+                                    <Trash2 className="w-3 h-3" />
+                                  </Button>
+                                </div>
+                              </div>
+                              
+                              <h3 className="font-semibold text-sm mb-2 text-gray-900">
+                                {bank.name}
+                              </h3>
+                              
+                              <div className="space-y-1">
+                                <div className="flex items-center text-xs text-gray-600">
+                                  <Hash className="w-3 h-3 mr-1" />
+                                  <span>Code: {bank.code}</span>
+                                </div>
+                                
+                                {bank.iban && (
+                                  <div className="flex items-center text-xs text-gray-600">
+                                    <CreditCard className="w-3 h-3 mr-1" />
+                                    <span className="truncate">IBAN: {bank.iban}</span>
+                                  </div>
+                                )}
+                              </div>
+                              
+                              <div className="mt-3">
+                                <Badge 
+                                  variant={bank.isActive ? "default" : "secondary"}
+                                  className="text-xs"
+                                >
+                                  {bank.isActive ? "Active" : "Inactive"}
+                                </Badge>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="without-branches" className="mt-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {getBanksByBranch()["No Branch"]?.map((bank) => (
+                  <Card key={bank.id} className="hover:shadow-md transition-shadow border-orange-200">
+                    <CardContent className="p-4">
+                      <div className="flex items-start justify-between mb-3">
+                        <CreditCard className="w-5 h-5 text-orange-600 mt-1" />
+                        <div className="flex space-x-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleEdit(bank)}
+                            className="h-6 w-6 p-0"
+                          >
+                            <Edit className="w-3 h-3" />
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDelete(bank.id)}
+                            className="h-6 w-6 p-0"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                          </Button>
+                        </div>
+                      </div>
+                      
+                      <h3 className="font-semibold text-sm mb-2 text-gray-900">
+                        {bank.name}
+                      </h3>
+                      
+                      <div className="space-y-1">
+                        <div className="flex items-center text-xs text-gray-600">
+                          <Hash className="w-3 h-3 mr-1" />
+                          <span>Code: {bank.code}</span>
+                        </div>
+                        
+                        {bank.iban && (
+                          <div className="flex items-center text-xs text-gray-600">
+                            <CreditCard className="w-3 h-3 mr-1" />
+                            <span className="truncate">IBAN: {bank.iban}</span>
+                          </div>
+                        )}
+                        
+                        {bank.remarks && (
+                          <div className="text-xs text-gray-500 mt-2">
+                            {bank.remarks}
+                          </div>
+                        )}
+                      </div>
+                      
+                      <div className="mt-3 flex justify-between items-center">
+                        <Badge 
+                          variant={bank.isActive ? "default" : "secondary"}
+                          className="text-xs"
+                        >
+                          {bank.isActive ? "Active" : "Inactive"}
+                        </Badge>
+                        
+                        {bank.code && bank.code.length > 3 && (
+                          <Badge variant="outline" className="text-xs">
+                            SWIFT
+                          </Badge>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )) || (
+                  <div className="col-span-full text-center py-8">
+                    <CreditCard className="w-12 h-12 mx-auto text-muted-foreground mb-4" />
+                    <h3 className="text-lg font-semibold text-muted-foreground mb-2">
+                      No independent banks found
+                    </h3>
+                    <p className="text-sm text-muted-foreground">
+                      All banks are currently linked to branches
+                    </p>
+                  </div>
                 )}
-              </TableBody>
-            </Table>
-          </div>
+              </div>
+            </TabsContent>
+          </Tabs>
         </CardContent>
       </Card>
-
-      {/* Bank Details Modal */}
-      <Dialog open={isViewDialogOpen} onOpenChange={setIsViewDialogOpen}>
-        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader className="flex flex-row items-center justify-between">
-            <DialogTitle className="text-xl font-semibold">Bank Details</DialogTitle>
-            <div className="flex space-x-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleExportJPG}
-                className="flex items-center"
-              >
-                <Camera className="w-4 h-4 mr-2" />
-                Export JPG
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handlePrint}
-                className="flex items-center"
-              >
-                <Printer className="w-4 h-4 mr-2" />
-                Print
-              </Button>
-            </div>
-          </DialogHeader>
-          {selectedBank && (
-            <div ref={modalContentRef} className="space-y-6">
-              {/* Basic Information */}
-              <div className="bg-gray-50 p-6 rounded-lg">
-                <h3 className="text-lg font-semibold mb-4 flex items-center">
-                  <Building2 className="w-5 h-5 mr-2" />
-                  Bank Information
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-gray-600">Bank Name</Label>
-                    <p className="text-sm font-medium mt-1">{selectedBank.name}</p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Bank Code</Label>
-                    <p className="text-sm font-medium mt-1">
-                      <Badge variant="secondary">{selectedBank.code}</Badge>
-                    </p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Branch Name</Label>
-                    <p className="text-sm font-medium mt-1">{selectedBank.branchName}</p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Branch Code</Label>
-                    <p className="text-sm font-medium mt-1">{selectedBank.branchCode || '-'}</p>
-                  </div>
-                </div>
-              </div>
-
-              {/* Contact Information */}
-              <div className="bg-blue-50 p-6 rounded-lg">
-                <h3 className="text-lg font-semibold mb-4 flex items-center">
-                  <MapPin className="w-5 h-5 mr-2" />
-                  Contact Information
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-gray-600">Contact Phone</Label>
-                    <p className="text-sm font-medium mt-1">{selectedBank.contactPhone || '-'}</p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">SWIFT Code</Label>
-                    <p className="text-sm font-medium mt-1">{selectedBank.swiftCode || '-'}</p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Routing Number</Label>
-                    <p className="text-sm font-medium mt-1">{selectedBank.routingNumber || '-'}</p>
-                  </div>
-                </div>
-                {selectedBank.address && (
-                  <div className="mt-4">
-                    <Label className="text-gray-600">Address</Label>
-                    <p className="text-sm p-4 bg-white rounded border border-blue-200 mt-1">
-                      {selectedBank.address}
-                    </p>
-                  </div>
-                )}
-              </div>
-
-              {/* System Information */}
-              <div className="bg-green-50 p-6 rounded-lg">
-                <h3 className="text-lg font-semibold mb-4 flex items-center">
-                  <CreditCard className="w-5 h-5 mr-2" />
-                  System Information
-                </h3>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div>
-                    <Label className="text-gray-600">Created Date</Label>
-                    <p className="text-sm font-medium mt-1">
-                      {selectedBank.createdAt ? new Date(selectedBank.createdAt).toLocaleDateString() : '-'}
-                    </p>
-                  </div>
-                  <div>
-                    <Label className="text-gray-600">Last Updated</Label>
-                    <p className="text-sm font-medium mt-1">
-                      {selectedBank.updatedAt ? new Date(selectedBank.updatedAt).toLocaleDateString() : '-'}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }
