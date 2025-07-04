@@ -34,12 +34,12 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
     defaultValues: {
       name: vendor?.name || "",
       type: "PORTAL",
-      contactPerson: vendor?.contactPerson || "",
-      contactEmail: vendor?.contactEmail || "",
-      contactPhone: vendor?.contactPhone || "",
-      address: vendor?.address || "",
-      paymentTerms: vendor?.paymentTerms || "",
-      taxId: vendor?.taxId || "",
+      contactPerson: "",
+      contactEmail: "",
+      contactPhone: "",
+      address: "",
+      paymentTerms: "",
+      taxId: "",
     },
   });
 
@@ -196,14 +196,14 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
       const vendorData = {
         name: vendorName,
         type: isPortalCompany ? "PORTAL" : "VENDOR",
-        contactPerson: data.contactPerson || "",
-        contactEmail: data.contactEmail || "",
-        contactPhone: data.contactPhone || "",
-        address: data.address || "",
+        contactPerson: "",
+        contactEmail: "",
+        contactPhone: "",
+        address: "",
         paymentTerms: isPortalCompany 
           ? `Universities: ${selectedUniversities.join(', ')}`
-          : data.paymentTerms || "",
-        taxId: data.taxId || null,
+          : "",
+        taxId: null,
         universities: selectedUniversities,
         isActive: true,
       };
@@ -229,12 +229,12 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
       form.reset({
         name: vendor.name || "",
         type: vendor.type || "PORTAL",
-        contactPerson: vendor.contactPerson || "",
-        contactEmail: vendor.contactEmail || "",
-        contactPhone: vendor.contactPhone || "",
-        address: vendor.address || "",
-        paymentTerms: vendor.paymentTerms || "",
-        taxId: vendor.taxId || "",
+        contactPerson: "",
+        contactEmail: "",
+        contactPhone: "",
+        address: "",
+        paymentTerms: "",
+        taxId: "",
       });
     } else {
       setSelectedUniversities([]);
@@ -375,104 +375,7 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
 
               <input type="hidden" {...form.register('name')} value={vendorName} />
 
-              {/* Contact Information Section */}
-              <div className="space-y-4">
-                <h4 className="text-base font-medium text-gray-700 border-b pb-2">Contact Information</h4>
-                
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="contactPerson"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-gray-700">Contact Person</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="John Doe" 
-                            {...field} 
-                            className="border-gray-300 focus:border-blue-500"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
 
-                  <FormField
-                    control={form.control}
-                    name="contactEmail"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-gray-700">Email</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="contact@vendor.com" 
-                            {...field} 
-                            className="border-gray-300 focus:border-blue-500"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="contactPhone"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-gray-700">Phone</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="+92 300 1234567" 
-                            {...field} 
-                            className="border-gray-300 focus:border-blue-500"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="taxId"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-sm font-medium text-gray-700">Tax ID</FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="TAX123456" 
-                            {...field} 
-                            className="border-gray-300 focus:border-blue-500"
-                          />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
-
-                <FormField
-                  control={form.control}
-                  name="address"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-sm font-medium text-gray-700">Address</FormLabel>
-                      <FormControl>
-                        <Textarea 
-                          placeholder="Business address" 
-                          {...field} 
-                          className="border-gray-300 focus:border-blue-500 min-h-[80px]"
-                        />
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
 
               {/* Universities Section */}
               <div className="space-y-4">
@@ -586,27 +489,10 @@ export default function VendorModal({ isOpen, onClose, vendor }: VendorModalProp
                     </div>
                   </div>
                 ) : (
-                  // Manual vendor - show services description field
-                  <div className="bg-gray-50 rounded-lg p-4">
-                    <FormField
-                      control={form.control}
-                      name="paymentTerms"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel className="text-sm font-medium text-gray-700">
-                            Services Description
-                          </FormLabel>
-                          <FormControl>
-                            <Textarea 
-                              placeholder="Describe the services provided by this vendor..."
-                              {...field}
-                              className="border-gray-300 focus:border-blue-500 min-h-[100px]"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                  // Manual vendor - no additional fields needed
+                  <div className="bg-gray-50 rounded-lg p-4 text-center text-gray-500">
+                    <div className="text-sm">No universities associated with this vendor</div>
+                    <div className="text-xs mt-1">This is a custom vendor entry</div>
                   </div>
                 )}
 
