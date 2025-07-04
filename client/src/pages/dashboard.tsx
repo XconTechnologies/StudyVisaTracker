@@ -73,7 +73,7 @@ export default function Dashboard() {
       <div className="flex-1 overflow-hidden">
         <Header title="Dashboard" />
         
-        <main className="flex-1 overflow-auto p-3">
+        <main className="flex-1 overflow-auto p-3 max-w-full dashboard-container">
           {/* Dashboard Header */}
           <div className="mb-3">
             <div className="flex items-center justify-between">
@@ -106,7 +106,7 @@ export default function Dashboard() {
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Reminders</h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8 w-full min-w-0">
               {/* Payments Not Sent to Branches */}
               <Card className="bg-orange-50 border-l-4 border-orange-500 shadow-sm hover:shadow-md transition-shadow duration-200">
                 <CardContent className="p-4">
@@ -238,18 +238,18 @@ export default function Dashboard() {
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-slate-800 mb-6">Quick Actions</h2>
             
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-4">
+            <div className="dashboard-grid">
               {/* Add Vendor */}
-              <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
+              <Card className="bg-white border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200 min-w-0">
                 <CardContent className="p-4">
-                  <div className="text-center">
+                  <div className="text-center min-w-0">
                     <div className="w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center mx-auto mb-3">
                       <User className="text-white" size={20} />
                     </div>
-                    <h3 className="text-sm font-medium text-gray-700 mb-3">Add Vendor</h3>
+                    <h3 className="text-sm font-medium text-gray-700 mb-3 truncate">Add Vendor</h3>
                     <Button 
                       onClick={() => setIsVendorModalOpen(true)}
-                      className="w-full bg-orange-500 hover:bg-orange-600 text-white"
+                      className="w-full bg-orange-500 hover:bg-orange-600 text-white text-xs"
                       size="sm"
                     >
                       Add Vendor
