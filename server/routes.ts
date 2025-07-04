@@ -14,7 +14,8 @@ import {
   insertHeadOfficeSchema,
   insertExchangeRateSchema,
   insertCommissionLifecycleSchema,
-  insertStudentSchema
+  insertStudentSchema,
+  insertUserSchema
 } from "@shared/schema";
 import { z } from "zod";
 
