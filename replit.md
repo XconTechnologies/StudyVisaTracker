@@ -304,6 +304,7 @@ Changelog:
 - July 04, 2025. Redesigned receipt management with digital receipt system - implemented status-based organization (pending, processed, failed, review) with color-coded cards, added advanced filtering by bank/type/status, integrated receipt viewing with download/print functionality, and created tabbed interface for different receipt categories
 - July 04, 2025. Redesigned invoice management with comprehensive portal integration - created status-based organization with color-coded cards for pending/paid/overdue invoices, added portal-specific filtering and grouping, implemented timeline view for chronological invoice tracking, and enhanced invoice viewing with detailed modal dialogs
 - July 05, 2025. Simplified student registration form - removed Academic tab completely, moved Course field to Basic Info tab alongside other core student information, implemented auto-generated Sr No. system (DC-0001, DC-0002, etc.), and updated branch selection to use admin-added branches from database instead of hardcoded options
+- July 05, 2025. Removed all branch functionality from the system - deleted all 23 branches from database, updated related tables (banks, commission_payments, ledger_entries) to remove branch references, and cleaned up foreign key constraints
 
 ## User Preferences
 
