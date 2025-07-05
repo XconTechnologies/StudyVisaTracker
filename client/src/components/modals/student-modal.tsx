@@ -133,11 +133,14 @@ type StudentFormData = z.infer<typeof studentSchema>;
 interface StudentModalProps {
   isOpen: boolean;
   onClose: () => void;
+  student?: any; // Student data for editing
+  mode?: 'create' | 'edit';
 }
 
-export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
+export default function StudentModal({ isOpen, onClose, student, mode = 'create' }: StudentModalProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const [activeTab, setActiveTab] = React.useState("basic");
 
   // Fetch universities and vendors
   const { data: universities = [] } = useQuery({
@@ -165,41 +168,89 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
   // Form setup
   const form = useForm<StudentFormData>({
     resolver: zodResolver(studentSchema),
-    defaultValues: {
-      srNo: "",
-      intake: "",
-      name: "",
-      branch: "",
-      portal: "",
-      universityId: "",
-      studentId: "",
-      portalId: "",
-      dcId: "",
-      courseFee: "",
-      netFee: "",
-      commissionPercentage: "",
-      totalCommissionGbp: "",
-      commissionReceivedGbp: "",
-      poundRate: "",
-      commissionReceivedPkr: "",
-      date: "",
-      pending: "",
-      remarks: "",
-      course: "",
-      applicationFee: "",
-      visaFee: "",
-      ieltsScore: "",
-      academicPercentage: "",
-      submissionDate: "",
-      offerDate: "",
-      visaDate: "",
-      departureDate: "",
-      scholarshipType: "",
-      scholarshipAmount: "",
-      scholarshipCurrency: "GBP",
-      scholarshipPercentage: "",
-    },
+    defaultValues: React.useMemo(() => {
+      if (mode === 'edit' && student) {
+        return {
+          intake: student.intake || "",
+          name: student.name || "",
+          branch: student.branch || "",
+          portal: student.portal || "",
+          universityId: student.universityId?.toString() || "",
+          studentId: student.studentId || "",
+          portalId: student.portalId || "",
+          dcId: student.dcId || "",
+          courseFee: student.courseFee?.toString() || "",
+          netFee: student.netFee?.toString() || "",
+          commissionPercentage: student.commissionPercentage?.toString() || "",
+          totalCommissionGbp: student.totalCommissionGBP?.toString() || "",
+          commissionReceivedGbp: student.commissionReceivedGBP?.toString() || "",
+          poundRate: student.firstPaymentPoundRate?.toString() || "",
+          commissionReceivedPkr: student.firstPaymentCommissionPKR?.toString() || "",
+          date: student.firstPaymentDate || "",
+          pending: student.firstPaymentPending?.toString() || "",
+          remarks: student.remarks || "",
+          course: student.course || "",
+          scholarshipAmount: student.scholarshipAmount?.toString() || "",
+          headOfficePercentage: student.headOfficePercentage?.toString() || "",
+          branchPercentage: student.branchPercentage?.toString() || "",
+        };
+      }
+      return {
+        intake: "",
+        name: "",
+        branch: "",
+        portal: "",
+        universityId: "",
+        studentId: "",
+        portalId: "",
+        dcId: "",
+        courseFee: "",
+        netFee: "",
+        commissionPercentage: "",
+        totalCommissionGbp: "",
+        commissionReceivedGbp: "",
+        poundRate: "",
+        commissionReceivedPkr: "",
+        date: "",
+        pending: "",
+        remarks: "",
+        course: "",
+        scholarshipAmount: "",
+        headOfficePercentage: "",
+        branchPercentage: "",
+      };
+    }, [mode, student]),
   });
+
+  // Reset form when student changes
+  React.useEffect(() => {
+    if (mode === 'edit' && student) {
+      form.reset({
+        intake: student.intake || "",
+        name: student.name || "",
+        branch: student.branch || "",
+        portal: student.portal || "",
+        universityId: student.universityId?.toString() || "",
+        studentId: student.studentId || "",
+        portalId: student.portalId || "",
+        dcId: student.dcId || "",
+        courseFee: student.courseFee?.toString() || "",
+        netFee: student.netFee?.toString() || "",
+        commissionPercentage: student.commissionPercentage?.toString() || "",
+        totalCommissionGbp: student.totalCommissionGBP?.toString() || "",
+        commissionReceivedGbp: student.commissionReceivedGBP?.toString() || "",
+        poundRate: student.firstPaymentPoundRate?.toString() || "",
+        commissionReceivedPkr: student.firstPaymentCommissionPKR?.toString() || "",
+        date: student.firstPaymentDate || "",
+        pending: student.firstPaymentPending?.toString() || "",
+        remarks: student.remarks || "",
+        course: student.course || "",
+        scholarshipAmount: student.scholarshipAmount?.toString() || "",
+        headOfficePercentage: student.headOfficePercentage?.toString() || "",
+        branchPercentage: student.branchPercentage?.toString() || "",
+      });
+    }
+  }, [mode, student, form]);
 
   // Create student mutation
   const createStudentMutation = useMutation({
@@ -225,17 +276,41 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
     },
   });
 
+  // Update student mutation
+  const updateStudentMutation = useMutation({
+    mutationFn: async (data: StudentFormData) => {
+      const response = await apiRequest("PUT", `/api/students/${student.id}`, data);
+      return response.json();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["/api/students"] });
+      toast({
+        title: "Success",
+        description: "Student updated successfully",
+      });
+      onClose();
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || "Failed to update student",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: StudentFormData) => {
     // Transform the data to match server expectations
     const transformedData = {
       ...data,
       universityId: data.universityId ? parseInt(data.universityId) : undefined,
-      srNo: data.srNo ? parseInt(data.srNo) : undefined,
-      vendorId: data.vendorId ? parseInt(data.vendorId) : undefined,
-      counselorId: data.counselorId ? parseInt(data.counselorId) : undefined,
     };
     
-    createStudentMutation.mutate(transformedData);
+    if (mode === 'edit') {
+      updateStudentMutation.mutate(transformedData);
+    } else {
+      createStudentMutation.mutate(transformedData);
+    }
   };
 
   const selectedPortal = form.watch("portal");
@@ -245,9 +320,9 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add New Student</DialogTitle>
+          <DialogTitle>{mode === 'edit' ? 'Edit Student' : 'Add New Student'}</DialogTitle>
           <DialogDescription>
-            Enter student details manually
+            {mode === 'edit' ? 'Update student information including academic and financial details' : 'Enter student details manually'}
           </DialogDescription>
         </DialogHeader>
         <Form {...form}>
