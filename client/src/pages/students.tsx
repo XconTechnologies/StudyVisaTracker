@@ -31,7 +31,8 @@ import {
   Clock,
   XCircle,
   UserCheck,
-  Percent
+  Percent,
+  ArrowUpDown
 } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -46,6 +47,14 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -172,6 +181,8 @@ export default function StudentManagement() {
   const [activeTab, setActiveTab] = useState("overview");
   const [isAddDialogOpen, setIsAddDialogOpen] = useState(false);
   const [editingStudent, setEditingStudent] = useState<Student | null>(null);
+  const [sortField, setSortField] = useState<string>("srNo");
+  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("asc");
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Fetch students
@@ -358,6 +369,15 @@ export default function StudentManagement() {
     reader.readAsArrayBuffer(file);
   };
 
+  const handleSort = (field: string) => {
+    if (sortField === field) {
+      setSortDirection(sortDirection === "asc" ? "desc" : "asc");
+    } else {
+      setSortField(field);
+      setSortDirection("asc");
+    }
+  };
+
   // Filter and group students
   const getFilteredStudents = () => {
     let filtered = [...students];
@@ -387,7 +407,29 @@ export default function StudentManagement() {
       }
     }
 
-    return filtered;
+    // Apply sorting
+    return filtered.sort((a, b) => {
+      let aValue = a[sortField as keyof Student];
+      let bValue = b[sortField as keyof Student];
+
+      // Handle university name sorting
+      if (sortField === "universityName") {
+        const universityA = universities.find(u => u.id === a.universityId);
+        const universityB = universities.find(u => u.id === b.universityId);
+        aValue = universityA?.name || "";
+        bValue = universityB?.name || "";
+      }
+
+      // Convert to string for comparison
+      const aStr = String(aValue || "").toLowerCase();
+      const bStr = String(bValue || "").toLowerCase();
+
+      if (sortDirection === "asc") {
+        return aStr.localeCompare(bStr);
+      } else {
+        return bStr.localeCompare(aStr);
+      }
+    });
   };
 
   const getStudentsByPortal = () => {
@@ -855,93 +897,184 @@ export default function StudentManagement() {
             </TabsList>
 
             <TabsContent value="overview" className="mt-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {getFilteredStudents().map((student) => {
-                  const university = universities.find((u) => u.id === student.universityId);
-                  const portalInfo = student.portal ? PORTAL_INFO[student.portal as keyof typeof PORTAL_INFO] : null;
-                  const branchInfo = student.branch ? BRANCH_INFO[student.branch as keyof typeof BRANCH_INFO] : null;
-                  
-                  return (
-                    <Card key={student.id} className="hover:shadow-md transition-shadow">
-                      <CardContent className="p-4">
-                        <div className="flex items-start justify-between mb-3">
-                          <div className="flex items-center">
-                            <GraduationCap className="w-5 h-5 text-blue-600 mt-1 mr-2" />
-                            {portalInfo && (
-                              <span className="text-xs">{portalInfo.icon}</span>
-                            )}
-                          </div>
-                          <DropdownMenu>
-                            <DropdownMenuTrigger asChild>
-                              <Button variant="ghost" size="sm" className="h-6 w-6 p-0">
-                                <MoreHorizontal className="w-3 h-3" />
-                              </Button>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="end">
-                              <DropdownMenuItem onClick={() => handleEdit(student)}>
-                                <Edit className="w-4 h-4 mr-2" />
-                                Edit
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleDelete(student.id)}>
-                                <Trash2 className="w-4 h-4 mr-2" />
-                                Delete
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        </div>
-                        
-                        <h3 className="font-semibold text-sm mb-2 text-gray-900">
-                          {student.name}
-                        </h3>
-                        
-                        <div className="space-y-2 text-xs">
-                          {university && (
+              <div className="border rounded-lg overflow-hidden">
+                <Table>
+                  <TableHeader>
+                    <TableRow className="bg-gray-50">
+                      <TableHead className="w-[100px]">
+                        <Button variant="ghost" onClick={() => handleSort("srNo")} className="h-auto p-0 font-semibold hover:bg-transparent">
+                          Sr No. <ArrowUpDown className="ml-1 h-3 w-3" />
+                        </Button>
+                      </TableHead>
+                      <TableHead className="w-[200px]">
+                        <Button variant="ghost" onClick={() => handleSort("name")} className="h-auto p-0 font-semibold hover:bg-transparent">
+                          Student Name <ArrowUpDown className="ml-1 h-3 w-3" />
+                        </Button>
+                      </TableHead>
+                      <TableHead className="w-[150px]">
+                        <Button variant="ghost" onClick={() => handleSort("studentId")} className="h-auto p-0 font-semibold hover:bg-transparent">
+                          Student ID <ArrowUpDown className="ml-1 h-3 w-3" />
+                        </Button>
+                      </TableHead>
+                      <TableHead className="w-[120px]">
+                        <Button variant="ghost" onClick={() => handleSort("branch")} className="h-auto p-0 font-semibold hover:bg-transparent">
+                          Branch <ArrowUpDown className="ml-1 h-3 w-3" />
+                        </Button>
+                      </TableHead>
+                      <TableHead className="w-[100px]">
+                        <Button variant="ghost" onClick={() => handleSort("portal")} className="h-auto p-0 font-semibold hover:bg-transparent">
+                          Portal <ArrowUpDown className="ml-1 h-3 w-3" />
+                        </Button>
+                      </TableHead>
+                      <TableHead className="w-[200px]">
+                        <Button variant="ghost" onClick={() => handleSort("universityName")} className="h-auto p-0 font-semibold hover:bg-transparent">
+                          University <ArrowUpDown className="ml-1 h-3 w-3" />
+                        </Button>
+                      </TableHead>
+                      <TableHead className="w-[180px]">Course</TableHead>
+                      <TableHead className="w-[120px]">
+                        <Button variant="ghost" onClick={() => handleSort("intake")} className="h-auto p-0 font-semibold hover:bg-transparent">
+                          Intake <ArrowUpDown className="ml-1 h-3 w-3" />
+                        </Button>
+                      </TableHead>
+                      <TableHead className="w-[100px]">
+                        <Button variant="ghost" onClick={() => handleSort("courseFee")} className="h-auto p-0 font-semibold hover:bg-transparent">
+                          Course Fee <ArrowUpDown className="ml-1 h-3 w-3" />
+                        </Button>
+                      </TableHead>
+                      <TableHead className="w-[120px]">Commission %</TableHead>
+                      <TableHead className="w-[120px]">
+                        <Button variant="ghost" onClick={() => handleSort("totalCommissionGBP")} className="h-auto p-0 font-semibold hover:bg-transparent">
+                          Total Com. (GBP) <ArrowUpDown className="ml-1 h-3 w-3" />
+                        </Button>
+                      </TableHead>
+                      <TableHead className="w-[120px]">
+                        <Button variant="ghost" onClick={() => handleSort("commissionReceivedGBP")} className="h-auto p-0 font-semibold hover:bg-transparent">
+                          Received (GBP) <ArrowUpDown className="ml-1 h-3 w-3" />
+                        </Button>
+                      </TableHead>
+                      <TableHead className="w-[100px]">
+                        <Button variant="ghost" onClick={() => handleSort("isActive")} className="h-auto p-0 font-semibold hover:bg-transparent">
+                          Status <ArrowUpDown className="ml-1 h-3 w-3" />
+                        </Button>
+                      </TableHead>
+                      <TableHead className="w-[100px]">Actions</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {getFilteredStudents().map((student) => {
+                      const university = universities.find((u) => u.id === student.universityId);
+                      const portalInfo = student.portal ? PORTAL_INFO[student.portal as keyof typeof PORTAL_INFO] : null;
+                      
+                      return (
+                        <TableRow key={student.id} className="hover:bg-gray-50">
+                          <TableCell className="font-medium text-sm">
+                            {student.srNo}
+                          </TableCell>
+                          <TableCell className="font-medium">
                             <div className="flex items-center">
-                              <Building2 className="w-3 h-3 mr-1 text-gray-600" />
-                              <span className="truncate text-gray-600">{university.name}</span>
+                              <GraduationCap className="w-4 h-4 text-blue-600 mr-2" />
+                              {student.name}
                             </div>
-                          )}
-                          {student.studentId && (
-                            <div className="flex items-center">
-                              <span className="w-3 h-3 mr-1 text-gray-600">🆔</span>
-                              <span className="text-gray-600">ID: {student.studentId}</span>
-                            </div>
-                          )}
-                          {student.branch && (
-                            <div className="flex items-center">
-                              <MapPin className="w-3 h-3 mr-1 text-gray-600" />
-                              <span className="text-gray-600">{student.branch}</span>
-                            </div>
-                          )}
-                          {student.totalCommissionGBP && (
-                            <div className="flex items-center">
-                              <DollarSign className="w-3 h-3 mr-1 text-gray-600" />
-                              <span className="text-gray-600">£{student.totalCommissionGBP}</span>
-                            </div>
-                          )}
-                        </div>
-                        
-                        <div className="mt-3 flex justify-between items-center">
-                          <Badge variant={student.isActive ? "default" : "secondary"} className="text-xs">
-                            {student.isActive ? "Active" : "Inactive"}
-                          </Badge>
-                          <div className="flex space-x-1">
-                            {portalInfo && (
-                              <Badge className={portalInfo.badgeColor} style={{ fontSize: '0.6rem', padding: '1px 4px' }}>
+                          </TableCell>
+                          <TableCell className="text-sm text-gray-600">
+                            {student.studentId || '-'}
+                          </TableCell>
+                          <TableCell className="text-sm">
+                            {student.branch ? (
+                              <div className="flex items-center">
+                                <MapPin className="w-3 h-3 mr-1 text-gray-500" />
+                                {student.branch}
+                              </div>
+                            ) : '-'}
+                          </TableCell>
+                          <TableCell>
+                            {portalInfo ? (
+                              <Badge className={portalInfo.badgeColor} style={{ fontSize: '0.7rem' }}>
                                 {student.portal}
                               </Badge>
-                            )}
-                            {branchInfo && (
-                              <Badge className={branchInfo.badge} style={{ fontSize: '0.6rem', padding: '1px 4px' }}>
-                                {student.branch}
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  );
-                })}
+                            ) : '-'}
+                          </TableCell>
+                          <TableCell className="text-sm">
+                            {university ? (
+                              <div className="flex items-center">
+                                <Building2 className="w-3 h-3 mr-1 text-gray-500" />
+                                <span className="truncate max-w-[180px]">{university.name}</span>
+                              </div>
+                            ) : '-'}
+                          </TableCell>
+                          <TableCell className="text-sm text-gray-600">
+                            <span className="truncate max-w-[160px] block">{student.course || '-'}</span>
+                          </TableCell>
+                          <TableCell className="text-sm">
+                            {student.intake ? (
+                              <div className="flex items-center">
+                                <Calendar className="w-3 h-3 mr-1 text-gray-500" />
+                                {student.intake}
+                              </div>
+                            ) : '-'}
+                          </TableCell>
+                          <TableCell className="text-sm">
+                            {student.courseFee ? (
+                              <div className="flex items-center">
+                                <DollarSign className="w-3 h-3 mr-1 text-gray-500" />
+                                £{student.courseFee}
+                              </div>
+                            ) : '-'}
+                          </TableCell>
+                          <TableCell className="text-sm">
+                            {student.commissionPercentage ? (
+                              <div className="flex items-center">
+                                <Percent className="w-3 h-3 mr-1 text-gray-500" />
+                                {student.commissionPercentage}%
+                              </div>
+                            ) : '-'}
+                          </TableCell>
+                          <TableCell className="text-sm">
+                            {student.totalCommissionGBP ? (
+                              <div className="flex items-center text-green-600">
+                                <TrendingUp className="w-3 h-3 mr-1" />
+                                £{student.totalCommissionGBP}
+                              </div>
+                            ) : '-'}
+                          </TableCell>
+                          <TableCell className="text-sm">
+                            {student.commissionReceivedGBP ? (
+                              <div className="flex items-center text-blue-600">
+                                <CheckCircle className="w-3 h-3 mr-1" />
+                                £{student.commissionReceivedGBP}
+                              </div>
+                            ) : '-'}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={student.isActive ? "default" : "secondary"} className="text-xs">
+                              {student.isActive ? "Active" : "Inactive"}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <DropdownMenu>
+                              <DropdownMenuTrigger asChild>
+                                <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
+                                  <MoreHorizontal className="w-4 h-4" />
+                                </Button>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="end">
+                                <DropdownMenuItem onClick={() => handleEdit(student)}>
+                                  <Edit className="w-4 h-4 mr-2" />
+                                  Edit
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleDelete(student.id)}>
+                                  <Trash2 className="w-4 h-4 mr-2" />
+                                  Delete
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
               </div>
               
               {getFilteredStudents().length === 0 && (
