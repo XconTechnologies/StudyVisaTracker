@@ -26,7 +26,7 @@ import {
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
-import MainLayout from "@/components/layout/main-layout";
+
 
 interface Student {
   id: number;
@@ -244,8 +244,7 @@ export default function CommissionProcessing() {
   };
 
   return (
-    <MainLayout title="Commission Payment Processing" subtitle="Multi-step commission processing workflow">
-      <div className="space-y-6">
+    <div className="space-y-6">
         {/* Progress Indicator */}
         <Card>
           <CardContent className="p-4">
@@ -659,6 +658,5 @@ export default function CommissionProcessing() {
           </Card>
         )}
       </div>
-    </MainLayout>
   );
 }
