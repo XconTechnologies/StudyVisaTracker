@@ -32,7 +32,8 @@ import {
   XCircle,
   UserCheck,
   Percent,
-  ArrowUpDown
+  ArrowUpDown,
+  User
 } from "lucide-react";
 
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -1116,59 +1117,87 @@ export default function StudentManagement() {
                         </Badge>
                       </div>
                       
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {students.map((student) => {
-                          const university = universities.find((u) => u.id === student.universityId);
-                          
-                          return (
-                            <Card key={student.id} className={`${portalInfo?.color || 'border-gray-200'} hover:shadow-md transition-shadow`}>
-                              <CardContent className="p-4">
-                                <div className="flex items-start justify-between mb-3">
-                                  <GraduationCap className="w-5 h-5 text-current mt-1" />
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => handleEdit(student)}
-                                    className="h-6 w-6 p-0"
-                                  >
-                                    <Edit className="w-3 h-3" />
-                                  </Button>
-                                </div>
-                                
-                                <h3 className="font-semibold text-sm mb-2">
-                                  {student.name}
-                                </h3>
-                                
-                                <div className="space-y-2 text-xs">
-                                  {university && (
-                                    <div className="flex items-center">
-                                      <Building2 className="w-3 h-3 mr-1" />
-                                      <span className="truncate">{university.name}</span>
+                      <div className="border rounded-lg overflow-hidden">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-gray-50">
+                              <TableHead className="w-[100px]">Sr No.</TableHead>
+                              <TableHead className="w-[200px]">Student Name</TableHead>
+                              <TableHead className="w-[150px]">Student ID</TableHead>
+                              <TableHead className="w-[120px]">Branch</TableHead>
+                              <TableHead className="w-[200px]">University</TableHead>
+                              <TableHead className="w-[180px]">Course</TableHead>
+                              <TableHead className="w-[120px]">Intake</TableHead>
+                              <TableHead className="w-[100px]">Course Fee</TableHead>
+                              <TableHead className="w-[120px]">Commission %</TableHead>
+                              <TableHead className="w-[120px]">Total Com. (GBP)</TableHead>
+                              <TableHead className="w-[120px]">Received (GBP)</TableHead>
+                              <TableHead className="w-[100px]">Status</TableHead>
+                              <TableHead className="w-[100px]">Actions</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {students.map((student) => {
+                              const university = universities.find(u => u.id === student.universityId);
+                              return (
+                                <TableRow key={student.id} className="hover:bg-gray-50">
+                                  <TableCell className="font-medium">{student.srNo}</TableCell>
+                                  <TableCell>
+                                    <div className="flex items-center gap-2">
+                                      <User className="h-4 w-4 text-gray-500" />
+                                      <span className="font-medium">{student.name}</span>
                                     </div>
-                                  )}
-                                  {student.branch && (
-                                    <div className="flex items-center">
-                                      <MapPin className="w-3 h-3 mr-1" />
-                                      <span>{student.branch}</span>
+                                  </TableCell>
+                                  <TableCell>{student.studentId || '-'}</TableCell>
+                                  <TableCell>
+                                    <Badge variant="outline" className="text-xs">
+                                      {student.branch || 'N/A'}
+                                    </Badge>
+                                  </TableCell>
+                                  <TableCell>
+                                    <div className="flex items-center gap-2">
+                                      <GraduationCap className="h-4 w-4 text-gray-500" />
+                                      <span className="text-sm">{university?.name || 'N/A'}</span>
                                     </div>
-                                  )}
-                                  {student.totalCommissionGBP && (
-                                    <div className="flex items-center">
-                                      <DollarSign className="w-3 h-3 mr-1" />
-                                      <span>£{student.totalCommissionGBP}</span>
+                                  </TableCell>
+                                  <TableCell className="text-sm">{student.course || '-'}</TableCell>
+                                  <TableCell>
+                                    <Badge variant="secondary" className="text-xs">
+                                      {student.intake || 'N/A'}
+                                    </Badge>
+                                  </TableCell>
+                                  <TableCell className="font-medium">£{student.courseFee || '0.00'}</TableCell>
+                                  <TableCell>{student.commissionPercentage || '0'}%</TableCell>
+                                  <TableCell className="font-medium">£{student.totalCommissionGBP || '0.00'}</TableCell>
+                                  <TableCell className="font-medium">£{student.commissionReceivedGBP || '0.00'}</TableCell>
+                                  <TableCell>
+                                    <Badge variant={student.isActive ? "default" : "secondary"}>
+                                      {student.isActive ? "Active" : "Inactive"}
+                                    </Badge>
+                                  </TableCell>
+                                  <TableCell>
+                                    <div className="flex items-center gap-1">
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleEdit(student)}
+                                      >
+                                        <Edit className="h-3 w-3" />
+                                      </Button>
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleDelete(student.id)}
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </Button>
                                     </div>
-                                  )}
-                                </div>
-                                
-                                <div className="mt-3">
-                                  <Badge variant={student.isActive ? "default" : "secondary"} className="text-xs">
-                                    {student.isActive ? "Active" : "Inactive"}
-                                  </Badge>
-                                </div>
-                              </CardContent>
-                            </Card>
-                          );
-                        })}
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                          </TableBody>
+                        </Table>
                       </div>
                     </div>
                   );
@@ -1193,65 +1222,90 @@ export default function StudentManagement() {
                         </Badge>
                       </div>
                       
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {students.map((student) => {
-                          const university = universities.find((u) => u.id === student.universityId);
-                          const portalInfo = student.portal ? PORTAL_INFO[student.portal as keyof typeof PORTAL_INFO] : null;
-                          
-                          return (
-                            <Card key={student.id} className={`${branchInfo?.color || 'border-gray-200'} hover:shadow-md transition-shadow`}>
-                              <CardContent className="p-4">
-                                <div className="flex items-start justify-between mb-3">
-                                  <div className="flex items-center">
-                                    <GraduationCap className="w-5 h-5 text-current mt-1 mr-2" />
+                      <div className="border rounded-lg overflow-hidden">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-gray-50">
+                              <TableHead className="w-[100px]">Sr No.</TableHead>
+                              <TableHead className="w-[200px]">Student Name</TableHead>
+                              <TableHead className="w-[150px]">Student ID</TableHead>
+                              <TableHead className="w-[100px]">Portal</TableHead>
+                              <TableHead className="w-[200px]">University</TableHead>
+                              <TableHead className="w-[180px]">Course</TableHead>
+                              <TableHead className="w-[120px]">Intake</TableHead>
+                              <TableHead className="w-[100px]">Course Fee</TableHead>
+                              <TableHead className="w-[120px]">Commission %</TableHead>
+                              <TableHead className="w-[120px]">Total Com. (GBP)</TableHead>
+                              <TableHead className="w-[120px]">Received (GBP)</TableHead>
+                              <TableHead className="w-[100px]">Status</TableHead>
+                              <TableHead className="w-[100px]">Actions</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {students.map((student) => {
+                              const university = universities.find(u => u.id === student.universityId);
+                              const portalInfo = student.portal ? PORTAL_INFO[student.portal as keyof typeof PORTAL_INFO] : null;
+                              return (
+                                <TableRow key={student.id} className="hover:bg-gray-50">
+                                  <TableCell className="font-medium">{student.srNo}</TableCell>
+                                  <TableCell>
+                                    <div className="flex items-center gap-2">
+                                      <User className="h-4 w-4 text-gray-500" />
+                                      <span className="font-medium">{student.name}</span>
+                                    </div>
+                                  </TableCell>
+                                  <TableCell>{student.studentId || '-'}</TableCell>
+                                  <TableCell>
                                     {portalInfo && (
-                                      <span className="text-xs">{portalInfo.icon}</span>
+                                      <Badge variant={student.portal === 'CRIZAC' ? 'default' : student.portal === 'ADVENTUS' ? 'secondary' : 'outline'} className="text-xs">
+                                        {portalInfo.icon} {student.portal}
+                                      </Badge>
                                     )}
-                                  </div>
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => handleEdit(student)}
-                                    className="h-6 w-6 p-0"
-                                  >
-                                    <Edit className="w-3 h-3" />
-                                  </Button>
-                                </div>
-                                
-                                <h3 className="font-semibold text-sm mb-2">
-                                  {student.name}
-                                </h3>
-                                
-                                <div className="space-y-2 text-xs">
-                                  {university && (
-                                    <div className="flex items-center">
-                                      <Building2 className="w-3 h-3 mr-1" />
-                                      <span className="truncate">{university.name}</span>
+                                  </TableCell>
+                                  <TableCell>
+                                    <div className="flex items-center gap-2">
+                                      <GraduationCap className="h-4 w-4 text-gray-500" />
+                                      <span className="text-sm">{university?.name || 'N/A'}</span>
                                     </div>
-                                  )}
-                                  {student.portal && (
-                                    <div className="flex items-center">
-                                      <span className="w-3 h-3 mr-1">{portalInfo?.icon}</span>
-                                      <span>{student.portal}</span>
+                                  </TableCell>
+                                  <TableCell className="text-sm">{student.course || '-'}</TableCell>
+                                  <TableCell>
+                                    <Badge variant="secondary" className="text-xs">
+                                      {student.intake || 'N/A'}
+                                    </Badge>
+                                  </TableCell>
+                                  <TableCell className="font-medium">£{student.courseFee || '0.00'}</TableCell>
+                                  <TableCell>{student.commissionPercentage || '0'}%</TableCell>
+                                  <TableCell className="font-medium">£{student.totalCommissionGBP || '0.00'}</TableCell>
+                                  <TableCell className="font-medium">£{student.commissionReceivedGBP || '0.00'}</TableCell>
+                                  <TableCell>
+                                    <Badge variant={student.isActive ? "default" : "secondary"}>
+                                      {student.isActive ? "Active" : "Inactive"}
+                                    </Badge>
+                                  </TableCell>
+                                  <TableCell>
+                                    <div className="flex items-center gap-1">
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleEdit(student)}
+                                      >
+                                        <Edit className="h-3 w-3" />
+                                      </Button>
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleDelete(student.id)}
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </Button>
                                     </div>
-                                  )}
-                                  {student.totalCommissionGBP && (
-                                    <div className="flex items-center">
-                                      <DollarSign className="w-3 h-3 mr-1" />
-                                      <span>£{student.totalCommissionGBP}</span>
-                                    </div>
-                                  )}
-                                </div>
-                                
-                                <div className="mt-3">
-                                  <Badge variant={student.isActive ? "default" : "secondary"} className="text-xs">
-                                    {student.isActive ? "Active" : "Inactive"}
-                                  </Badge>
-                                </div>
-                              </CardContent>
-                            </Card>
-                          );
-                        })}
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                          </TableBody>
+                        </Table>
                       </div>
                     </div>
                   );
@@ -1287,64 +1341,88 @@ export default function StudentManagement() {
                         </Badge>
                       </div>
                       
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                        {students.map((student) => {
-                          const branchInfo = student.branch ? BRANCH_INFO[student.branch as keyof typeof BRANCH_INFO] : null;
-                          
-                          return (
-                            <Card key={student.id} className={`${portalInfo?.color || 'border-gray-200'} hover:shadow-md transition-shadow`}>
-                              <CardContent className="p-4">
-                                <div className="flex items-start justify-between mb-3">
-                                  <GraduationCap className="w-5 h-5 text-current mt-1" />
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    onClick={() => handleEdit(student)}
-                                    className="h-6 w-6 p-0"
-                                  >
-                                    <Edit className="w-3 h-3" />
-                                  </Button>
-                                </div>
-                                
-                                <h3 className="font-semibold text-sm mb-2">
-                                  {student.name}
-                                </h3>
-                                
-                                <div className="space-y-2 text-xs">
-                                  {student.studentId && (
-                                    <div className="flex items-center">
-                                      <span className="w-3 h-3 mr-1">🆔</span>
-                                      <span>ID: {student.studentId}</span>
+                      <div className="border rounded-lg overflow-hidden">
+                        <Table>
+                          <TableHeader>
+                            <TableRow className="bg-gray-50">
+                              <TableHead className="w-[100px]">Sr No.</TableHead>
+                              <TableHead className="w-[200px]">Student Name</TableHead>
+                              <TableHead className="w-[150px]">Student ID</TableHead>
+                              <TableHead className="w-[120px]">Branch</TableHead>
+                              <TableHead className="w-[100px]">Portal</TableHead>
+                              <TableHead className="w-[180px]">Course</TableHead>
+                              <TableHead className="w-[120px]">Intake</TableHead>
+                              <TableHead className="w-[100px]">Course Fee</TableHead>
+                              <TableHead className="w-[120px]">Commission %</TableHead>
+                              <TableHead className="w-[120px]">Total Com. (GBP)</TableHead>
+                              <TableHead className="w-[120px]">Received (GBP)</TableHead>
+                              <TableHead className="w-[100px]">Status</TableHead>
+                              <TableHead className="w-[100px]">Actions</TableHead>
+                            </TableRow>
+                          </TableHeader>
+                          <TableBody>
+                            {students.map((student) => {
+                              const branchInfo = student.branch ? BRANCH_INFO[student.branch as keyof typeof BRANCH_INFO] : null;
+                              return (
+                                <TableRow key={student.id} className="hover:bg-gray-50">
+                                  <TableCell className="font-medium">{student.srNo}</TableCell>
+                                  <TableCell>
+                                    <div className="flex items-center gap-2">
+                                      <User className="h-4 w-4 text-gray-500" />
+                                      <span className="font-medium">{student.name}</span>
                                     </div>
-                                  )}
-                                  {student.branch && (
-                                    <div className="flex items-center">
-                                      <MapPin className="w-3 h-3 mr-1" />
-                                      <span>{student.branch}</span>
-                                    </div>
-                                  )}
-                                  {student.totalCommissionGBP && (
-                                    <div className="flex items-center">
-                                      <DollarSign className="w-3 h-3 mr-1" />
-                                      <span>£{student.totalCommissionGBP}</span>
-                                    </div>
-                                  )}
-                                </div>
-                                
-                                <div className="mt-3 flex justify-between items-center">
-                                  <Badge variant={student.isActive ? "default" : "secondary"} className="text-xs">
-                                    {student.isActive ? "Active" : "Inactive"}
-                                  </Badge>
-                                  {branchInfo && (
-                                    <Badge className={branchInfo.badge} style={{ fontSize: '0.6rem', padding: '1px 4px' }}>
-                                      {student.branch}
+                                  </TableCell>
+                                  <TableCell>{student.studentId || '-'}</TableCell>
+                                  <TableCell>
+                                    <Badge variant="outline" className="text-xs">
+                                      {student.branch || 'N/A'}
                                     </Badge>
-                                  )}
-                                </div>
-                              </CardContent>
-                            </Card>
-                          );
-                        })}
+                                  </TableCell>
+                                  <TableCell>
+                                    {portalInfo && (
+                                      <Badge variant={student.portal === 'CRIZAC' ? 'default' : student.portal === 'ADVENTUS' ? 'secondary' : 'outline'} className="text-xs">
+                                        {portalInfo.icon} {student.portal}
+                                      </Badge>
+                                    )}
+                                  </TableCell>
+                                  <TableCell className="text-sm">{student.course || '-'}</TableCell>
+                                  <TableCell>
+                                    <Badge variant="secondary" className="text-xs">
+                                      {student.intake || 'N/A'}
+                                    </Badge>
+                                  </TableCell>
+                                  <TableCell className="font-medium">£{student.courseFee || '0.00'}</TableCell>
+                                  <TableCell>{student.commissionPercentage || '0'}%</TableCell>
+                                  <TableCell className="font-medium">£{student.totalCommissionGBP || '0.00'}</TableCell>
+                                  <TableCell className="font-medium">£{student.commissionReceivedGBP || '0.00'}</TableCell>
+                                  <TableCell>
+                                    <Badge variant={student.isActive ? "default" : "secondary"}>
+                                      {student.isActive ? "Active" : "Inactive"}
+                                    </Badge>
+                                  </TableCell>
+                                  <TableCell>
+                                    <div className="flex items-center gap-1">
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleEdit(student)}
+                                      >
+                                        <Edit className="h-3 w-3" />
+                                      </Button>
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        onClick={() => handleDelete(student.id)}
+                                      >
+                                        <Trash2 className="h-3 w-3" />
+                                      </Button>
+                                    </div>
+                                  </TableCell>
+                                </TableRow>
+                              );
+                            })}
+                          </TableBody>
+                        </Table>
                       </div>
                     </div>
                   );
