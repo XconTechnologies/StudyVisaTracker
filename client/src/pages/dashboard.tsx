@@ -31,6 +31,7 @@ import UniversityModal from "@/components/modals/university-modal";
 import BranchPaymentModal from "@/components/modals/branch-payment-modal";
 import StudentModal from "@/components/modals/student-modal";
 import BankModal from "@/components/modals/bank-modal";
+import BranchModal from "@/components/modals/branch-modal";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -47,6 +48,7 @@ export default function Dashboard() {
   const [isBranchPaymentModalOpen, setIsBranchPaymentModalOpen] = useState(false);
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
   const [isBankModalOpen, setIsBankModalOpen] = useState(false);
+  const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
 
   const { data: reminders = {} } = useQuery({
     queryKey: ["/api/reminders"],
@@ -361,6 +363,23 @@ export default function Dashboard() {
                 </div>
               </button>
 
+              {/* Add Branch */}
+              <button
+                onClick={() => setIsBranchModalOpen(true)}
+                className="group relative bg-gradient-to-br from-cyan-50 to-cyan-100 hover:from-cyan-500 hover:to-cyan-600 
+                         border border-cyan-200 hover:border-cyan-500 rounded-xl p-4 transition-all duration-300 
+                         hover:shadow-lg hover:scale-105 active:scale-95"
+              >
+                <div className="flex flex-col items-center space-y-2">
+                  <div className="w-8 h-8 flex items-center justify-center">
+                    <Building className="text-cyan-600 group-hover:text-white transition-colors" size={20} />
+                  </div>
+                  <span className="text-sm font-medium text-cyan-700 group-hover:text-white transition-colors">
+                    Add Branch
+                  </span>
+                </div>
+              </button>
+
               {/* Add User */}
               <Link href="/users">
                 <button className="group relative bg-gradient-to-br from-teal-50 to-teal-100 hover:from-teal-500 hover:to-teal-600 
@@ -414,6 +433,11 @@ export default function Dashboard() {
       <BankModal
         isOpen={isBankModalOpen}
         onClose={() => setIsBankModalOpen(false)}
+      />
+
+      <BranchModal
+        isOpen={isBranchModalOpen}
+        onClose={() => setIsBranchModalOpen(false)}
       />
     </>
   );
