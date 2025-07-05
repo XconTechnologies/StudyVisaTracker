@@ -337,14 +337,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post("/api/students", async (req, res) => {
     try {
+      console.log("Received student data:", req.body);
       const validatedStudent = insertStudentSchema.parse(req.body);
+      console.log("Validated student data:", validatedStudent);
       const student = await storage.createStudent(validatedStudent);
       res.status(201).json(student);
     } catch (error) {
+      console.error("Student creation error:", error);
       if (error instanceof z.ZodError) {
+        console.error("Zod validation errors:", error.errors);
         res.status(400).json({ message: "Invalid data", errors: error.errors });
       } else {
-        res.status(500).json({ message: "Failed to create student" });
+        res.status(500).json({ message: "Failed to create student", error: error instanceof Error ? error.message : 'Unknown error' });
       }
     }
   });

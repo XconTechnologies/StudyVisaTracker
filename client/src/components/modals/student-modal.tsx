@@ -226,7 +226,16 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
   });
 
   const onSubmit = (data: StudentFormData) => {
-    createStudentMutation.mutate(data);
+    // Transform the data to match server expectations
+    const transformedData = {
+      ...data,
+      universityId: data.universityId ? parseInt(data.universityId) : undefined,
+      srNo: data.srNo ? parseInt(data.srNo) : undefined,
+      vendorId: data.vendorId ? parseInt(data.vendorId) : undefined,
+      counselorId: data.counselorId ? parseInt(data.counselorId) : undefined,
+    };
+    
+    createStudentMutation.mutate(transformedData);
   };
 
   const selectedPortal = form.watch("portal");

@@ -81,7 +81,7 @@ export const headOffice = pgTable("head_office", {
 
 export const students = pgTable("students", {
   id: serial("id").primaryKey(),
-  srNo: integer("sr_no"),
+  srNo: text("sr_no"),
   intake: text("intake"),
   name: text("name").notNull(),
   branch: text("branch"),
@@ -91,6 +91,7 @@ export const students = pgTable("students", {
   studentId: text("student_id"), // University-assigned student ID
   portalId: text("portal_id"),
   dcId: text("dc_id"),
+  course: text("course"),
   courseFee: decimal("course_fee", { precision: 15, scale: 2 }),
   netFee: decimal("net_fee", { precision: 15, scale: 2 }),
   commissionPercentage: decimal("commission_percentage", { precision: 5, scale: 2 }),

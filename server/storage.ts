@@ -286,17 +286,24 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createStudent(insertStudent: InsertStudent): Promise<Student> {
-    // Auto-generate Sr No. by counting existing students and adding 1
-    const studentCount = await db.select({ count: sql<number>`count(*)` }).from(students);
-    const srNo = `DC-${String(studentCount[0].count + 1).padStart(4, '0')}`;
-    
-    const studentData = {
-      ...insertStudent,
-      srNo: srNo
-    };
-    
-    const [student] = await db.insert(students).values(studentData).returning();
-    return student;
+    try {
+      console.log("Creating student with input:", insertStudent);
+      // Auto-generate Sr No. by counting existing students and adding 1
+      const studentCount = await db.select({ count: sql<number>`count(*)` }).from(students);
+      const srNo = `DC-${String(studentCount[0].count + 1).padStart(4, '0')}`;
+      
+      const studentData = {
+        ...insertStudent,
+        srNo: srNo
+      };
+      
+      console.log("Final student data for insert:", studentData);
+      const [student] = await db.insert(students).values(studentData).returning();
+      return student;
+    } catch (error) {
+      console.error("Error in createStudent:", error);
+      throw error;
+    }
   }
 
   async updateStudent(id: number, insertStudent: InsertStudent): Promise<Student | undefined> {
