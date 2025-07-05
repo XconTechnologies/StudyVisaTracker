@@ -101,7 +101,7 @@ const PORTAL_UNIVERSITIES = {
 const studentSchema = z.object({
   intake: z.string().min(1, "Intake is required"),
   name: z.string().min(1, "Student name is required"),
-  branch: z.string().optional(),
+  branch: z.string().min(1, "Branch is required"),
   portal: z.string().min(1, "Portal is required"),
   universityId: z.string().min(1, "University is required"),
   course: z.string().optional(),
@@ -142,6 +142,10 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
   // Fetch universities and vendors
   const { data: universities = [] } = useQuery({
     queryKey: ["/api/universities"],
+  });
+
+  const { data: branches = [] } = useQuery({
+    queryKey: ["/api/branches"],
   });
 
   const { data: vendors = [] } = useQuery({
@@ -268,8 +272,30 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
                     )}
                   />
 
-
-
+                  <FormField
+                    control={form.control}
+                    name="branch"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Branch *</FormLabel>
+                        <Select onValueChange={field.onChange} defaultValue={field.value}>
+                          <FormControl>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select branch" />
+                            </SelectTrigger>
+                          </FormControl>
+                          <SelectContent>
+                            {(branches as any[]).map((branch: any) => (
+                              <SelectItem key={branch.id} value={branch.name}>
+                                {branch.name} - {branch.location}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
 
                   <FormField
                     control={form.control}
