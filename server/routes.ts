@@ -424,6 +424,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/students/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { commissionPercentage } = req.body;
+      
+      if (commissionPercentage === undefined) {
+        res.status(400).json({ message: "Commission percentage is required" });
+        return;
+      }
+
+      const percentage = parseFloat(commissionPercentage);
+      if (isNaN(percentage) || percentage < 0 || percentage > 100) {
+        res.status(400).json({ message: "Commission percentage must be between 0 and 100" });
+        return;
+      }
+
+      // Get the existing student first
+      const existingStudent = await storage.getStudent(id);
+      if (!existingStudent) {
+        res.status(404).json({ message: "Student not found" });
+        return;
+      }
+
+      // Update only the commission percentage
+      const updatedStudent = await storage.updateStudent(id, {
+        ...existingStudent,
+        commissionPercentage: commissionPercentage.toString()
+      });
+      
+      res.json(updatedStudent);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to update student commission" });
+    }
+  });
+
   app.delete("/api/students/:id", async (req, res) => {
     try {
       const id = parseInt(req.params.id);
