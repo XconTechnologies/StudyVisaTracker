@@ -104,6 +104,7 @@ const studentSchema = z.object({
   branch: z.string().min(1, "Branch is required"),
   portal: z.string().min(1, "Portal is required"),
   universityId: z.string().min(1, "University is required"),
+  course: z.string().optional(),
   studentId: z.string().optional(),
   portalId: z.string().optional(),
   dcId: z.string().optional(),
@@ -122,21 +123,6 @@ const studentSchema = z.object({
   secondDate: z.string().optional(),
   secondPending: z.string().optional(),
   remarks: z.string().optional(),
-  // Academic fields
-  course: z.string().optional(),
-  ieltsScore: z.string().optional(),
-  academicPercentage: z.string().optional(),
-  submissionDate: z.string().optional(),
-  offerDate: z.string().optional(),
-  visaDate: z.string().optional(),
-  departureDate: z.string().optional(),
-  applicationFee: z.string().optional(),
-  visaFee: z.string().optional(),
-  // Scholarship fields
-  scholarshipType: z.string().optional(),
-  scholarshipAmount: z.string().optional(),
-  scholarshipCurrency: z.string().optional(),
-  scholarshipPercentage: z.string().optional(),
 });
 
 type StudentFormData = z.infer<typeof studentSchema>;
@@ -255,9 +241,8 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <Tabs defaultValue="basic" className="w-full">
-              <TabsList className="grid w-full grid-cols-3">
+              <TabsList className="grid w-full grid-cols-2">
                 <TabsTrigger value="basic">Basic Info</TabsTrigger>
-                <TabsTrigger value="academic">Academic</TabsTrigger>
                 <TabsTrigger value="financial">Financial</TabsTrigger>
               </TabsList>
               
@@ -444,108 +429,6 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
                     </FormItem>
                   )}
                 />
-              </TabsContent>
-
-              <TabsContent value="academic" className="space-y-4">
-                <div className="grid grid-cols-2 gap-4">
-                  <FormField
-                    control={form.control}
-                    name="course"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Course</FormLabel>
-                        <FormControl>
-                          <Input placeholder="Enter course name" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="ieltsScore"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>IELTS Score</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., 6.5" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="academicPercentage"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Academic Percentage</FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g., 75%" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="submissionDate"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Application Submission Date</FormLabel>
-                        <FormControl>
-                          <Input type="date" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="offerDate"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Offer Date</FormLabel>
-                        <FormControl>
-                          <Input type="date" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="visaDate"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Visa Date</FormLabel>
-                        <FormControl>
-                          <Input type="date" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-
-                  <FormField
-                    control={form.control}
-                    name="departureDate"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel>Departure Date</FormLabel>
-                        <FormControl>
-                          <Input type="date" {...field} />
-                        </FormControl>
-                        <FormMessage />
-                      </FormItem>
-                    )}
-                  />
-                </div>
               </TabsContent>
 
               <TabsContent value="financial" className="space-y-4">
