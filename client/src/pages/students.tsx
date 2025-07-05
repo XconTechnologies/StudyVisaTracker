@@ -103,6 +103,11 @@ type Student = {
   firstPaymentCommissionPKR?: string;
   firstPaymentDate?: string;
   firstPaymentPending?: string;
+  course?: string;
+  remarks?: string;
+  headOfficePercentage?: string;
+  branchPercentage?: string;
+  scholarshipAmount?: string;
   isActive: boolean;
   createdAt: string;
 };
@@ -135,6 +140,11 @@ const studentSchema = z.object({
   firstPaymentCommissionPKR: z.string().optional(),
   firstPaymentDate: z.string().optional(),
   firstPaymentPending: z.string().optional(),
+  course: z.string().optional(),
+  remarks: z.string().optional(),
+  headOfficePercentage: z.string().optional(),
+  branchPercentage: z.string().optional(),
+  scholarshipAmount: z.string().optional(),
 });
 
 type StudentFormData = z.infer<typeof studentSchema>;
@@ -645,11 +655,11 @@ export default function StudentManagement() {
                             </FormControl>
                             <SelectContent>
                               <SelectItem value="none">No Branch</SelectItem>
-                              <SelectItem value="Lahore">Lahore</SelectItem>
-                              <SelectItem value="Karachi">Karachi</SelectItem>
-                              <SelectItem value="Islamabad">Islamabad</SelectItem>
-                              <SelectItem value="Faisalabad">Faisalabad</SelectItem>
-                              <SelectItem value="Rawalpindi">Rawalpindi</SelectItem>
+                              {branches.map((branch) => (
+                                <SelectItem key={branch.id} value={branch.name}>
+                                  {branch.name}
+                                </SelectItem>
+                              ))}
                             </SelectContent>
                           </Select>
                           <FormMessage />
@@ -701,29 +711,16 @@ export default function StudentManagement() {
                     />
                   </div>
 
-                  {/* Financial Information */}
-                  <div className="grid grid-cols-2 gap-4">
+                  {/* Course Information */}
+                  <div className="grid grid-cols-1 gap-4">
                     <FormField
                       control={form.control}
-                      name="courseFee"
+                      name="course"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Course Fee (GBP)</FormLabel>
+                          <FormLabel>Course</FormLabel>
                           <FormControl>
-                            <Input {...field} type="number" step="0.01" placeholder="0.00" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="netFee"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Net Fee (GBP)</FormLabel>
-                          <FormControl>
-                            <Input {...field} type="number" step="0.01" placeholder="0.00" />
+                            <Input {...field} placeholder="Course name or program" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
@@ -731,52 +728,26 @@ export default function StudentManagement() {
                     />
                   </div>
 
-                  {/* Commission Information */}
-                  <div className="grid grid-cols-3 gap-4">
+                  {/* Additional Information */}
+                  <div className="grid grid-cols-1 gap-4">
                     <FormField
                       control={form.control}
-                      name="commissionPercentage"
+                      name="remarks"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Commission %</FormLabel>
+                          <FormLabel>Remarks</FormLabel>
                           <FormControl>
-                            <Input {...field} type="number" step="0.01" placeholder="0.00" />
+                            <Textarea {...field} placeholder="Additional notes about the student" />
                           </FormControl>
                           <FormMessage />
                         </FormItem>
                       )}
                     />
-                    <FormField
-                      control={form.control}
-                      name="totalCommissionGBP"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Total Commission (GBP)</FormLabel>
-                          <FormControl>
-                            <Input {...field} type="number" step="0.01" placeholder="0.00" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                    <FormField
-                      control={form.control}
-                      name="commissionReceivedGBP"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Commission Received (GBP)</FormLabel>
-                          <FormControl>
-                            <Input {...field} type="number" step="0.01" placeholder="0.00" />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                      </div>
+                  </div>
                     </TabsContent>
 
                     <TabsContent value="financial" className="space-y-4">
-                      {/* Financial Information */}
+                      {/* Course Fees */}
                       <div className="grid grid-cols-2 gap-4">
                         <FormField
                           control={form.control}
@@ -804,6 +775,10 @@ export default function StudentManagement() {
                             </FormItem>
                           )}
                         />
+                      </div>
+
+                      {/* Commission Information */}
+                      <div className="grid grid-cols-3 gap-4">
                         <FormField
                           control={form.control}
                           name="commissionPercentage"
@@ -843,12 +818,85 @@ export default function StudentManagement() {
                             </FormItem>
                           )}
                         />
+                      </div>
+
+                      {/* First Payment Details */}
+                      <div className="grid grid-cols-3 gap-4">
                         <FormField
                           control={form.control}
                           name="firstPaymentPoundRate"
                           render={({ field }) => (
                             <FormItem>
                               <FormLabel>First Payment Rate (GBP/PKR)</FormLabel>
+                              <FormControl>
+                                <Input {...field} type="number" step="0.01" placeholder="0.00" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="firstPaymentCommissionPKR"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>First Payment Commission (PKR)</FormLabel>
+                              <FormControl>
+                                <Input {...field} type="number" step="0.01" placeholder="0.00" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="firstPaymentDate"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>First Payment Date</FormLabel>
+                              <FormControl>
+                                <Input {...field} type="date" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+
+                      {/* Commission Distribution */}
+                      <div className="grid grid-cols-3 gap-4">
+                        <FormField
+                          control={form.control}
+                          name="headOfficePercentage"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Head Office % Share</FormLabel>
+                              <FormControl>
+                                <Input {...field} type="number" step="0.01" placeholder="25.00" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="branchPercentage"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Branch % Share</FormLabel>
+                              <FormControl>
+                                <Input {...field} type="number" step="0.01" placeholder="75.00" />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                        <FormField
+                          control={form.control}
+                          name="scholarshipAmount"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Scholarship Amount (GBP)</FormLabel>
                               <FormControl>
                                 <Input {...field} type="number" step="0.01" placeholder="0.00" />
                               </FormControl>
