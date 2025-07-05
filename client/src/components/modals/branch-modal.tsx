@@ -21,18 +21,25 @@ export default function BranchModal({ isOpen, onClose }: BranchModalProps) {
   const [formData, setFormData] = useState({
     name: "",
     location: "",
-    address: "",
-    contactPerson: "",
-    phone: "",
-    email: "",
+    managerName: "",
+    contactPhone: "",
+    contactEmail: "",
   });
 
   const createBranchMutation = useMutation({
-    mutationFn: (data: typeof formData) => 
-      apiRequest("/api/branches", {
+    mutationFn: async (data: typeof formData) => {
+      const response = await fetch("/api/branches", {
         method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify(data),
-      }),
+      });
+      if (!response.ok) {
+        throw new Error("Failed to create branch");
+      }
+      return response.json();
+    },
     onSuccess: () => {
       toast({
         title: "Success",
@@ -69,10 +76,9 @@ export default function BranchModal({ isOpen, onClose }: BranchModalProps) {
     setFormData({
       name: "",
       location: "",
-      address: "",
-      contactPerson: "",
-      phone: "",
-      email: "",
+      managerName: "",
+      contactPhone: "",
+      contactEmail: "",
     });
     onClose();
   };
@@ -111,46 +117,35 @@ export default function BranchModal({ isOpen, onClose }: BranchModalProps) {
             </div>
           </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="address">Address</Label>
-            <Textarea
-              id="address"
-              placeholder="Complete branch address"
-              value={formData.address}
-              onChange={(e) => setFormData({ ...formData, address: e.target.value })}
-              rows={3}
-            />
-          </div>
-
           <div className="grid grid-cols-2 gap-4">
             <div className="space-y-2">
-              <Label htmlFor="contactPerson">Contact Person</Label>
+              <Label htmlFor="managerName">Manager Name</Label>
               <Input
-                id="contactPerson"
+                id="managerName"
                 placeholder="Branch Manager Name"
-                value={formData.contactPerson}
-                onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
+                value={formData.managerName}
+                onChange={(e) => setFormData({ ...formData, managerName: e.target.value })}
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="phone">Phone</Label>
+              <Label htmlFor="contactPhone">Phone</Label>
               <Input
-                id="phone"
+                id="contactPhone"
                 placeholder="+92-XXX-XXXXXXX"
-                value={formData.phone}
-                onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                value={formData.contactPhone}
+                onChange={(e) => setFormData({ ...formData, contactPhone: e.target.value })}
               />
             </div>
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="email">Email</Label>
+            <Label htmlFor="contactEmail">Email</Label>
             <Input
-              id="email"
+              id="contactEmail"
               type="email"
               placeholder="branch@dunyaconsultants.com"
-              value={formData.email}
-              onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+              value={formData.contactEmail}
+              onChange={(e) => setFormData({ ...formData, contactEmail: e.target.value })}
             />
           </div>
 
