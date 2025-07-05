@@ -371,6 +371,22 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
 
                   <FormField
                     control={form.control}
+                    name="course"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Course Name</FormLabel>
+                        <FormControl>
+                          <Input placeholder="Enter course name" {...field} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <FormField
+                    control={form.control}
                     name="studentId"
                     render={({ field }) => (
                       <FormItem>
