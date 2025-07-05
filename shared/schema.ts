@@ -20,6 +20,12 @@ export const universities = pgTable("universities", {
   city: text("city"),
   portal: text("portal"), // CRIZAC, ADVENTUS, DIRECT
   commissionRate: decimal("commission_rate", { precision: 5, scale: 2 }).default("0.00"),
+  commissionStructure: text("commission_structure").default("fixed"), // fixed, volume_based, tiered
+  volumeThreshold: integer("volume_threshold").default(0), // For volume-based bonuses
+  baseRate: decimal("base_rate", { precision: 5, scale: 2 }).default("0.00"), // Base commission rate
+  bonusRate: decimal("bonus_rate", { precision: 5, scale: 2 }).default("0.00"), // Bonus rate for volume-based
+  branchSplit: decimal("branch_split", { precision: 5, scale: 2 }).default("75.00"), // Branch percentage
+  headOfficeSplit: decimal("head_office_split", { precision: 5, scale: 2 }).default("25.00"), // Head Office percentage
   isActive: boolean("is_active").notNull().default(true),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -210,6 +216,17 @@ export const commissionLifecycle = pgTable("commission_lifecycle", {
   updatedAt: timestamp("updated_at").defaultNow().notNull(),
 });
 
+export const commissionTiers = pgTable("commission_tiers", {
+  id: serial("id").primaryKey(),
+  universityId: integer("university_id").references(() => universities.id),
+  minStudents: integer("min_students").notNull(),
+  maxStudents: integer("max_students").notNull(),
+  commissionRate: decimal("commission_rate", { precision: 5, scale: 2 }).notNull(),
+  branchSplit: decimal("branch_split", { precision: 5, scale: 2 }).default("75.00"),
+  headOfficeSplit: decimal("head_office_split", { precision: 5, scale: 2 }).default("25.00"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+});
+
 // Relations
 export const usersRelations = relations(users, ({ many }) => ({
   students: many(students),
@@ -219,6 +236,7 @@ export const universitiesRelations = relations(universities, ({ many }) => ({
   invoices: many(invoices),
   commissionPayments: many(commissionPayments),
   students: many(students),
+  commissionTiers: many(commissionTiers),
 }));
 
 export const banksRelations = relations(banks, ({ one, many }) => ({
@@ -317,6 +335,13 @@ export const commissionLifecycleRelations = relations(commissionLifecycle, ({ on
   }),
 }));
 
+export const commissionTiersRelations = relations(commissionTiers, ({ one }) => ({
+  university: one(universities, {
+    fields: [commissionTiers.universityId],
+    references: [universities.id],
+  }),
+}));
+
 // Insert schemas
 export const insertUserSchema = createInsertSchema(users).omit({
   id: true,
@@ -395,6 +420,11 @@ export const insertCommissionLifecycleSchema = createInsertSchema(commissionLife
   actualDate: z.coerce.date().optional(),
 });
 
+export const insertCommissionTierSchema = createInsertSchema(commissionTiers).omit({
+  id: true,
+  createdAt: true,
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -434,3 +464,6 @@ export type InsertLedgerEntry = z.infer<typeof insertLedgerEntrySchema>;
 
 export type CommissionLifecycle = typeof commissionLifecycle.$inferSelect;
 export type InsertCommissionLifecycle = z.infer<typeof insertCommissionLifecycleSchema>;
+
+export type CommissionTier = typeof commissionTiers.$inferSelect;
+export type InsertCommissionTier = z.infer<typeof insertCommissionTierSchema>;

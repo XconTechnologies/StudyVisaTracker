@@ -15,7 +15,8 @@ import {
   LogOut,
   Activity,
   Receipt,
-  User
+  User,
+  Calculator
 } from "lucide-react";
 
 const navigation = [
@@ -23,6 +24,7 @@ const navigation = [
   { name: "Reports & Analytics", href: "/reports", icon: TrendingUp },
   { name: "Entity Mapping", href: "/entity-mapping", icon: Users },
   { name: "Ledger", href: "/ledger", icon: BookOpen },
+  { name: "Commission Calculator", href: "/commission-calculator", icon: Calculator },
   { name: "Commission Lifecycle", href: "/commission-lifecycle", icon: Activity },
 ];
 

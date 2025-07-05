@@ -8,6 +8,7 @@ import Dashboard from "@/pages/dashboard";
 import Invoices from "@/pages/invoices";
 import CommissionPayments from "@/pages/commission-payments";
 import CommissionLifecycle from "@/pages/commission-lifecycle";
+import CommissionCalculator from "@/pages/commission-calculator";
 import Students from "@/pages/students";
 import Reports from "@/pages/reports";
 import EntityMapping from "@/pages/entity-mapping";
@@ -34,6 +35,7 @@ function Router() {
         <Route path="/invoices" component={Invoices} />
         <Route path="/commission-payments" component={CommissionPayments} />
         <Route path="/commission-lifecycle" component={CommissionLifecycle} />
+        <Route path="/commission-calculator" component={CommissionCalculator} />
         <Route path="/students" component={Students} />
         <Route path="/entity-mapping" component={EntityMapping} />
         <Route path="/ledger" component={Ledger} />

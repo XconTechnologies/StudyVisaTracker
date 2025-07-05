@@ -1,6 +1,6 @@
 import {
   users, universities, banks, branches, vendors, headOffice, students, invoices, commissionPayments,
-  studentCommissions, ledgerEntries, exchangeRates, commissionLifecycle,
+  studentCommissions, ledgerEntries, exchangeRates, commissionLifecycle, commissionTiers,
   type User, type InsertUser,
   type University, type InsertUniversity,
   type Bank, type InsertBank,
@@ -13,7 +13,8 @@ import {
   type StudentCommission, type InsertStudentCommission,
   type LedgerEntry, type InsertLedgerEntry,
   type ExchangeRate, type InsertExchangeRate,
-  type CommissionLifecycle, type InsertCommissionLifecycle
+  type CommissionLifecycle, type InsertCommissionLifecycle,
+  type CommissionTier, type InsertCommissionTier
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and, like, sql } from "drizzle-orm";
@@ -96,6 +97,21 @@ export interface IStorage {
   updateCommissionLifecycleStatus(id: number, status: string, actualDate?: Date): Promise<CommissionLifecycle>;
   updateInvoiceStatus(id: number, status: string, paymentStatus?: string): Promise<Invoice>;
   updatePaymentStatus(id: number, status: string, distributionStatus?: string): Promise<CommissionPayment>;
+
+  // Commission Tiers
+  getCommissionTiers(universityId?: number): Promise<CommissionTier[]>;
+  createCommissionTier(tier: InsertCommissionTier): Promise<CommissionTier>;
+  updateCommissionTier(id: number, tier: InsertCommissionTier): Promise<CommissionTier | undefined>;
+  deleteCommissionTier(id: number): Promise<void>;
+
+  // Commission Calculations
+  calculateCommission(universityId: number, studentCount: number, feePerStudent: number): Promise<{
+    scenario: 'fixed' | 'volume_based' | 'tiered';
+    totalCommission: number;
+    branchAmount: number;
+    headOfficeAmount: number;
+    breakdown: any[];
+  }>;
 
   // Dashboard Stats
   getDashboardStats(): Promise<{
@@ -713,6 +729,201 @@ export class DatabaseStorage implements IStorage {
       overdueInvoices: overdueInvoices.slice(0, 10),
       vendorConflicts: vendorConflicts.slice(0, 10)
     };
+  }
+
+  // Commission Tiers Management
+  async getCommissionTiers(universityId?: number): Promise<CommissionTier[]> {
+    let query = db.select().from(commissionTiers);
+    
+    if (universityId) {
+      query = query.where(eq(commissionTiers.universityId, universityId));
+    }
+    
+    return await query.orderBy(commissionTiers.minStudents);
+  }
+
+  async createCommissionTier(insertTier: InsertCommissionTier): Promise<CommissionTier> {
+    const [tier] = await db
+      .insert(commissionTiers)
+      .values(insertTier)
+      .returning();
+    
+    return tier;
+  }
+
+  async updateCommissionTier(id: number, insertTier: InsertCommissionTier): Promise<CommissionTier | undefined> {
+    const [tier] = await db
+      .update(commissionTiers)
+      .set(insertTier)
+      .where(eq(commissionTiers.id, id))
+      .returning();
+    
+    return tier || undefined;
+  }
+
+  async deleteCommissionTier(id: number): Promise<void> {
+    await db.delete(commissionTiers).where(eq(commissionTiers.id, id));
+  }
+
+  // Commission Calculation Logic
+  async calculateCommission(universityId: number, studentCount: number, feePerStudent: number): Promise<{
+    scenario: 'fixed' | 'volume_based' | 'tiered';
+    totalCommission: number;
+    branchAmount: number;
+    headOfficeAmount: number;
+    breakdown: any[];
+  }> {
+    // Get university commission structure
+    const [university] = await db
+      .select()
+      .from(universities)
+      .where(eq(universities.id, universityId));
+
+    if (!university) {
+      throw new Error('University not found');
+    }
+
+    const totalFeeAmount = studentCount * feePerStudent;
+    
+    // Scenario A: Fixed Commission (Default)
+    if (university.commissionStructure === 'fixed' || !university.commissionStructure) {
+      const commissionRate = parseFloat(university.baseRate || university.commissionRate || '10.00') / 100;
+      const totalCommission = totalFeeAmount * commissionRate;
+      
+      const branchSplit = parseFloat(university.branchSplit || '75.00') / 100;
+      const headOfficeSplit = parseFloat(university.headOfficeSplit || '25.00') / 100;
+      
+      const branchAmount = totalCommission * branchSplit;
+      const headOfficeAmount = totalCommission * headOfficeSplit;
+
+      return {
+        scenario: 'fixed',
+        totalCommission,
+        branchAmount,
+        headOfficeAmount,
+        breakdown: [{
+          description: `Fixed ${commissionRate * 100}% commission on ${studentCount} students`,
+          students: studentCount,
+          rate: commissionRate * 100,
+          commission: totalCommission,
+          branchShare: branchAmount,
+          headOfficeShare: headOfficeAmount
+        }]
+      };
+    }
+
+    // Scenario B: Volume-Based Bonus Commission
+    if (university.commissionStructure === 'volume_based') {
+      const volumeThreshold = university.volumeThreshold || 10;
+      const baseRate = parseFloat(university.baseRate || '10.00') / 100;
+      const bonusRate = parseFloat(university.bonusRate || '5.00') / 100;
+      
+      if (studentCount > volumeThreshold) {
+        // Apply bonus rate to all students
+        const totalRate = baseRate + bonusRate;
+        const totalCommission = totalFeeAmount * totalRate;
+        
+        // Base commission split normally
+        const baseCommission = totalFeeAmount * baseRate;
+        const branchSplit = parseFloat(university.branchSplit || '75.00') / 100;
+        const branchAmount = baseCommission * branchSplit;
+        
+        // Head office gets base split + all bonus
+        const bonusCommission = totalFeeAmount * bonusRate;
+        const baseHeadOfficeAmount = baseCommission * (1 - branchSplit);
+        const headOfficeAmount = baseHeadOfficeAmount + bonusCommission;
+
+        return {
+          scenario: 'volume_based',
+          totalCommission,
+          branchAmount,
+          headOfficeAmount,
+          breakdown: [
+            {
+              description: `Base ${baseRate * 100}% commission`,
+              students: studentCount,
+              rate: baseRate * 100,
+              commission: baseCommission,
+              branchShare: branchAmount,
+              headOfficeShare: baseHeadOfficeAmount
+            },
+            {
+              description: `Volume bonus ${bonusRate * 100}% (>${volumeThreshold} students)`,
+              students: studentCount,
+              rate: bonusRate * 100,
+              commission: bonusCommission,
+              branchShare: 0,
+              headOfficeShare: bonusCommission
+            }
+          ]
+        };
+      } else {
+        // Below threshold - use base rate only
+        return this.calculateCommission(universityId, studentCount, feePerStudent);
+      }
+    }
+
+    // Scenario C: Tiered Commission by Student Range
+    if (university.commissionStructure === 'tiered') {
+      const tiers = await this.getCommissionTiers(universityId);
+      
+      if (tiers.length === 0) {
+        // Fallback to fixed if no tiers defined
+        return this.calculateCommission(universityId, studentCount, feePerStudent);
+      }
+
+      let totalCommission = 0;
+      let totalBranchAmount = 0;
+      let totalHeadOfficeAmount = 0;
+      const breakdown: any[] = [];
+
+      let remainingStudents = studentCount;
+      
+      for (const tier of tiers) {
+        if (remainingStudents <= 0) break;
+        
+        const tierMin = tier.minStudents;
+        const tierMax = tier.maxStudents;
+        const studentsInTier = Math.min(remainingStudents, tierMax - tierMin + 1);
+        
+        if (studentCount >= tierMin) {
+          const tierCommissionRate = parseFloat(tier.commissionRate) / 100;
+          const tierCommission = studentsInTier * feePerStudent * tierCommissionRate;
+          
+          const tierBranchSplit = parseFloat(tier.branchSplit) / 100;
+          const tierHeadOfficeSplit = parseFloat(tier.headOfficeSplit) / 100;
+          
+          const tierBranchAmount = tierCommission * tierBranchSplit;
+          const tierHeadOfficeAmount = tierCommission * tierHeadOfficeSplit;
+          
+          totalCommission += tierCommission;
+          totalBranchAmount += tierBranchAmount;
+          totalHeadOfficeAmount += tierHeadOfficeAmount;
+          
+          breakdown.push({
+            description: `Tier ${tierMin}-${tierMax}: ${tierCommissionRate * 100}% rate`,
+            students: studentsInTier,
+            rate: tierCommissionRate * 100,
+            commission: tierCommission,
+            branchShare: tierBranchAmount,
+            headOfficeShare: tierHeadOfficeAmount
+          });
+          
+          remainingStudents -= studentsInTier;
+        }
+      }
+
+      return {
+        scenario: 'tiered',
+        totalCommission,
+        branchAmount: totalBranchAmount,
+        headOfficeAmount: totalHeadOfficeAmount,
+        breakdown
+      };
+    }
+
+    // Default fallback to fixed commission
+    return this.calculateCommission(universityId, studentCount, feePerStudent);
   }
 }
 

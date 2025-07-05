@@ -14,6 +14,7 @@ import {
   insertHeadOfficeSchema,
   insertExchangeRateSchema,
   insertCommissionLifecycleSchema,
+  insertCommissionTierSchema,
   insertStudentSchema,
   insertUserSchema
 } from "@shared/schema";
@@ -858,6 +859,75 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(reminders);
     } catch (error) {
       res.status(500).json({ message: "Failed to fetch reminders" });
+    }
+  });
+
+  // Commission Tiers API
+  app.get("/api/commission-tiers", async (req, res) => {
+    try {
+      const universityId = req.query.universityId ? parseInt(req.query.universityId as string) : undefined;
+      const tiers = await storage.getCommissionTiers(universityId);
+      res.json(tiers);
+    } catch (error) {
+      res.status(500).json({ message: "Failed to fetch commission tiers" });
+    }
+  });
+
+  app.post("/api/commission-tiers", async (req, res) => {
+    try {
+      const validatedData = insertCommissionTierSchema.parse(req.body);
+      const tier = await storage.createCommissionTier(validatedData);
+      res.status(201).json(tier);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid commission tier data" });
+    }
+  });
+
+  app.put("/api/commission-tiers/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const validatedData = insertCommissionTierSchema.parse(req.body);
+      const tier = await storage.updateCommissionTier(id, validatedData);
+      if (!tier) {
+        res.status(404).json({ message: "Commission tier not found" });
+        return;
+      }
+      res.json(tier);
+    } catch (error) {
+      res.status(400).json({ message: "Invalid commission tier data" });
+    }
+  });
+
+  app.delete("/api/commission-tiers/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      await storage.deleteCommissionTier(id);
+      res.status(204).send();
+    } catch (error) {
+      res.status(500).json({ message: "Failed to delete commission tier" });
+    }
+  });
+
+  // Commission Calculation API
+  app.post("/api/calculate-commission", async (req, res) => {
+    try {
+      const { universityId, studentCount, feePerStudent } = req.body;
+      
+      if (!universityId || !studentCount || !feePerStudent) {
+        res.status(400).json({ message: "Missing required parameters: universityId, studentCount, feePerStudent" });
+        return;
+      }
+
+      const calculation = await storage.calculateCommission(
+        parseInt(universityId), 
+        parseInt(studentCount), 
+        parseFloat(feePerStudent)
+      );
+      
+      res.json(calculation);
+    } catch (error) {
+      console.error('Commission calculation error:', error);
+      res.status(500).json({ message: error instanceof Error ? error.message : "Failed to calculate commission" });
     }
   });
 
