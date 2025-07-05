@@ -122,6 +122,9 @@ const studentSchema = z.object({
   secondCommissionReceivedPkr: z.string().optional(),
   secondDate: z.string().optional(),
   secondPending: z.string().optional(),
+  scholarshipAmount: z.string().optional(),
+  headOfficePercentage: z.string().optional(),
+  branchPercentage: z.string().optional(),
   remarks: z.string().optional(),
 });
 
@@ -577,12 +580,17 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
 
                   <FormField
                     control={form.control}
-                    name="applicationFee"
+                    name="scholarshipAmount"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Application Fee</FormLabel>
+                        <FormLabel>Scholarship Amount</FormLabel>
                         <FormControl>
-                          <Input placeholder="Enter amount in GBP" {...field} />
+                          <Input 
+                            type="number"
+                            step="0.01"
+                            placeholder="Enter scholarship amount" 
+                            {...field} 
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -591,113 +599,41 @@ export default function StudentModal({ isOpen, onClose }: StudentModalProps) {
 
                   <FormField
                     control={form.control}
-                    name="visaFee"
+                    name="headOfficePercentage"
                     render={({ field }) => (
                       <FormItem>
-                        <FormLabel>Visa Fee</FormLabel>
+                        <FormLabel>Head Office % Share</FormLabel>
                         <FormControl>
-                          <Input placeholder="Enter amount in GBP" {...field} />
+                          <Input 
+                            type="number"
+                            step="0.01"
+                            placeholder="Enter percentage (e.g., 25)" 
+                            {...field} 
+                          />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
                     )}
                   />
-                </div>
 
-                {/* Scholarship Section */}
-                <div className="mt-6">
-                  <h3 className="text-lg font-medium text-slate-900 mb-4 border-b border-slate-200 pb-2">
-                    🎓 Scholarship Information
-                  </h3>
-                  <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                      control={form.control}
-                      name="scholarshipType"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Scholarship Type</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select scholarship type" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="Merit">Merit-based</SelectItem>
-                              <SelectItem value="Need-based">Need-based</SelectItem>
-                              <SelectItem value="Sports">Sports Scholarship</SelectItem>
-                              <SelectItem value="Academic Excellence">Academic Excellence</SelectItem>
-                              <SelectItem value="Partial">Partial Scholarship</SelectItem>
-                              <SelectItem value="Full">Full Scholarship</SelectItem>
-                              <SelectItem value="Other">Other</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="scholarshipCurrency"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Currency</FormLabel>
-                          <Select onValueChange={field.onChange} defaultValue={field.value}>
-                            <FormControl>
-                              <SelectTrigger>
-                                <SelectValue placeholder="Select currency" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="GBP">GBP (£)</SelectItem>
-                              <SelectItem value="PKR">PKR (₨)</SelectItem>
-                              <SelectItem value="USD">USD ($)</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="scholarshipAmount"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Scholarship Amount</FormLabel>
-                          <FormControl>
-                            <Input 
-                              type="number"
-                              step="0.01"
-                              placeholder="Enter amount" 
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="scholarshipPercentage"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Scholarship % (Off Total Fees)</FormLabel>
-                          <FormControl>
-                            <Input 
-                              type="number"
-                              step="0.01"
-                              placeholder="Enter percentage (e.g., 10)" 
-                              {...field} 
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-                  </div>
+                  <FormField
+                    control={form.control}
+                    name="branchPercentage"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel>Branch % Share</FormLabel>
+                        <FormControl>
+                          <Input 
+                            type="number"
+                            step="0.01"
+                            placeholder="Enter percentage (e.g., 75)" 
+                            {...field} 
+                          />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
                 </div>
               </TabsContent>
 
