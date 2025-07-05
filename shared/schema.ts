@@ -376,6 +376,14 @@ export const insertHeadOfficeSchema = createInsertSchema(headOffice).omit({
 export const insertStudentSchema = createInsertSchema(students).omit({
   id: true,
   createdAt: true,
+}).extend({
+  universityId: z.union([z.number(), z.string().transform(val => parseInt(val))]).optional(),
+  courseFee: z.union([z.string(), z.null()]).optional(),
+  netFee: z.union([z.string(), z.null()]).optional(),
+  commissionPercentage: z.union([z.string(), z.null()]).optional(),
+  scholarshipAmount: z.union([z.string(), z.null()]).optional(),
+  headOfficePercentage: z.union([z.string(), z.null()]).optional(),
+  branchPercentage: z.union([z.string(), z.null()]).optional()
 });
 
 export const insertInvoiceSchema = createInsertSchema(invoices).omit({

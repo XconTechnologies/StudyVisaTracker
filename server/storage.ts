@@ -292,13 +292,62 @@ export class DatabaseStorage implements IStorage {
       const studentCount = await db.select({ count: sql<number>`count(*)` }).from(students);
       const srNo = `DC-${String(studentCount[0].count + 1).padStart(4, '0')}`;
       
-      const studentData = {
+      // Handle empty strings by converting them to null for numeric fields
+      // Also handle field name mapping from client (camelCase variations)
+      const cleanedData: any = {
         ...insertStudent,
-        srNo: srNo
+        srNo: srNo,
+        courseFee: (insertStudent.courseFee === '' || insertStudent.courseFee === undefined) ? null : insertStudent.courseFee,
+        netFee: (insertStudent.netFee === '' || insertStudent.netFee === undefined) ? null : insertStudent.netFee,
+        commissionPercentage: (insertStudent.commissionPercentage === '' || insertStudent.commissionPercentage === undefined) ? null : insertStudent.commissionPercentage,
+        scholarshipAmount: (insertStudent.scholarshipAmount === '' || insertStudent.scholarshipAmount === undefined) ? null : insertStudent.scholarshipAmount,
+        headOfficePercentage: (insertStudent.headOfficePercentage === '' || insertStudent.headOfficePercentage === undefined) ? null : insertStudent.headOfficePercentage,
+        branchPercentage: (insertStudent.branchPercentage === '' || insertStudent.branchPercentage === undefined) ? null : insertStudent.branchPercentage
       };
+
+      // Handle optional fields that might be missing or empty
+      if (insertStudent.totalCommissionGBP !== undefined) {
+        cleanedData.totalCommissionGBP = insertStudent.totalCommissionGBP === '' ? null : insertStudent.totalCommissionGBP;
+      }
+      if (insertStudent.commissionReceivedGBP !== undefined) {
+        cleanedData.commissionReceivedGBP = insertStudent.commissionReceivedGBP === '' ? null : insertStudent.commissionReceivedGBP;
+      }
+      if (insertStudent.firstPaymentPoundRate !== undefined) {
+        cleanedData.firstPaymentPoundRate = insertStudent.firstPaymentPoundRate === '' ? null : insertStudent.firstPaymentPoundRate;
+      }
+      if (insertStudent.firstPaymentCommissionPKR !== undefined) {
+        cleanedData.firstPaymentCommissionPKR = insertStudent.firstPaymentCommissionPKR === '' ? null : insertStudent.firstPaymentCommissionPKR;
+      }
+      if (insertStudent.firstPaymentPending !== undefined) {
+        cleanedData.firstPaymentPending = insertStudent.firstPaymentPending === '' ? null : insertStudent.firstPaymentPending;
+      }
+      if (insertStudent.secondPaymentReceivedGBP !== undefined) {
+        cleanedData.secondPaymentReceivedGBP = insertStudent.secondPaymentReceivedGBP === '' ? null : insertStudent.secondPaymentReceivedGBP;
+      }
+      if (insertStudent.secondPaymentPoundRate !== undefined) {
+        cleanedData.secondPaymentPoundRate = insertStudent.secondPaymentPoundRate === '' ? null : insertStudent.secondPaymentPoundRate;
+      }
+      if (insertStudent.secondPaymentCommissionPKR !== undefined) {
+        cleanedData.secondPaymentCommissionPKR = insertStudent.secondPaymentCommissionPKR === '' ? null : insertStudent.secondPaymentCommissionPKR;
+      }
+      if (insertStudent.secondPaymentPending !== undefined) {
+        cleanedData.secondPaymentPending = insertStudent.secondPaymentPending === '' ? null : insertStudent.secondPaymentPending;
+      }
+      if (insertStudent.thirdPaymentReceivedGBP !== undefined) {
+        cleanedData.thirdPaymentReceivedGBP = insertStudent.thirdPaymentReceivedGBP === '' ? null : insertStudent.thirdPaymentReceivedGBP;
+      }
+      if (insertStudent.thirdPaymentPoundRate !== undefined) {
+        cleanedData.thirdPaymentPoundRate = insertStudent.thirdPaymentPoundRate === '' ? null : insertStudent.thirdPaymentPoundRate;
+      }
+      if (insertStudent.thirdPaymentCommissionPKR !== undefined) {
+        cleanedData.thirdPaymentCommissionPKR = insertStudent.thirdPaymentCommissionPKR === '' ? null : insertStudent.thirdPaymentCommissionPKR;
+      }
+      if (insertStudent.thirdPaymentPending !== undefined) {
+        cleanedData.thirdPaymentPending = insertStudent.thirdPaymentPending === '' ? null : insertStudent.thirdPaymentPending;
+      }
       
-      console.log("Final student data for insert:", studentData);
-      const [student] = await db.insert(students).values(studentData).returning();
+      console.log("Final student data for insert:", cleanedData);
+      const [student] = await db.insert(students).values(cleanedData).returning();
       return student;
     } catch (error) {
       console.error("Error in createStudent:", error);
@@ -307,9 +356,33 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateStudent(id: number, insertStudent: InsertStudent): Promise<Student | undefined> {
+    // Handle empty strings by converting them to null for numeric fields
+    const cleanedData = {
+      ...insertStudent,
+      courseFee: insertStudent.courseFee === '' ? null : insertStudent.courseFee,
+      netFee: insertStudent.netFee === '' ? null : insertStudent.netFee,
+      commissionPercentage: insertStudent.commissionPercentage === '' ? null : insertStudent.commissionPercentage,
+      totalCommissionGBP: insertStudent.totalCommissionGBP === '' ? null : insertStudent.totalCommissionGBP,
+      commissionReceivedGBP: insertStudent.commissionReceivedGBP === '' ? null : insertStudent.commissionReceivedGBP,
+      firstPaymentPoundRate: insertStudent.firstPaymentPoundRate === '' ? null : insertStudent.firstPaymentPoundRate,
+      firstPaymentCommissionPKR: insertStudent.firstPaymentCommissionPKR === '' ? null : insertStudent.firstPaymentCommissionPKR,
+      firstPaymentPending: insertStudent.firstPaymentPending === '' ? null : insertStudent.firstPaymentPending,
+      secondPaymentReceivedGBP: insertStudent.secondPaymentReceivedGBP === '' ? null : insertStudent.secondPaymentReceivedGBP,
+      secondPaymentPoundRate: insertStudent.secondPaymentPoundRate === '' ? null : insertStudent.secondPaymentPoundRate,
+      secondPaymentCommissionPKR: insertStudent.secondPaymentCommissionPKR === '' ? null : insertStudent.secondPaymentCommissionPKR,
+      secondPaymentPending: insertStudent.secondPaymentPending === '' ? null : insertStudent.secondPaymentPending,
+      thirdPaymentReceivedGBP: insertStudent.thirdPaymentReceivedGBP === '' ? null : insertStudent.thirdPaymentReceivedGBP,
+      thirdPaymentPoundRate: insertStudent.thirdPaymentPoundRate === '' ? null : insertStudent.thirdPaymentPoundRate,
+      thirdPaymentCommissionPKR: insertStudent.thirdPaymentCommissionPKR === '' ? null : insertStudent.thirdPaymentCommissionPKR,
+      thirdPaymentPending: insertStudent.thirdPaymentPending === '' ? null : insertStudent.thirdPaymentPending,
+      scholarshipAmount: insertStudent.scholarshipAmount === '' ? null : insertStudent.scholarshipAmount,
+      headOfficePercentage: insertStudent.headOfficePercentage === '' ? null : insertStudent.headOfficePercentage,
+      branchPercentage: insertStudent.branchPercentage === '' ? null : insertStudent.branchPercentage
+    };
+
     const [student] = await db
       .update(students)
-      .set(insertStudent)
+      .set(cleanedData)
       .where(eq(students.id, id))
       .returning();
     return student;

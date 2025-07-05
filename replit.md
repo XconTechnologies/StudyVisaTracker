@@ -306,6 +306,7 @@ Changelog:
 - July 05, 2025. Simplified student registration form - removed Academic tab completely, moved Course field to Basic Info tab alongside other core student information, implemented auto-generated Sr No. system (DC-0001, DC-0002, etc.), and updated branch selection to use admin-added branches from database instead of hardcoded options
 - July 05, 2025. Removed all branch functionality from the system - deleted all 23 branches from database, updated related tables (banks, commission_payments, ledger_entries) to remove branch references, and cleaned up foreign key constraints
 - July 05, 2025. Restored branch selection field in student registration form - branch field is now required and will populate with any branches added through the branch management system
+- July 05, 2025. Fixed critical student registration validation errors - updated database schema to support auto-generated Sr No. format (DC-0001), enhanced form validation to handle empty strings in numeric fields, implemented proper string-to-number conversion for universityId, and restored full functionality of branch selection field with comprehensive error handling
 
 ## User Preferences
 

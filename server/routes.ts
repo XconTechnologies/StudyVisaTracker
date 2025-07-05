@@ -338,7 +338,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/students", async (req, res) => {
     try {
       console.log("Received student data:", req.body);
-      const validatedStudent = insertStudentSchema.parse(req.body);
+      console.log("Field names in request:", Object.keys(req.body));
+      
+      // Transform field names and handle empty strings before validation
+      const transformedData = {
+        ...req.body,
+        // Transform string IDs to numbers
+        universityId: req.body.universityId ? parseInt(req.body.universityId) : req.body.universityId,
+        // Handle empty string conversion - remove empty strings to prevent validation errors
+        netFee: req.body.netFee === '' ? undefined : req.body.netFee,
+        totalCommissionGbp: req.body.totalCommissionGbp === '' ? undefined : req.body.totalCommissionGbp,
+        commissionReceivedGbp: req.body.commissionReceivedGbp === '' ? undefined : req.body.commissionReceivedGbp,
+        poundRate: req.body.poundRate === '' ? undefined : req.body.poundRate,
+        commissionReceivedPkr: req.body.commissionReceivedPkr === '' ? undefined : req.body.commissionReceivedPkr,
+        pending: req.body.pending === '' ? undefined : req.body.pending,
+        secondPaymentReceivedGbp: req.body.secondPaymentReceivedGbp === '' ? undefined : req.body.secondPaymentReceivedGbp,
+        secondPoundRate: req.body.secondPoundRate === '' ? undefined : req.body.secondPoundRate,
+        secondCommissionReceivedPkr: req.body.secondCommissionReceivedPkr === '' ? undefined : req.body.secondCommissionReceivedPkr,
+        secondPending: req.body.secondPending === '' ? undefined : req.body.secondPending,
+        courseFee: req.body.courseFee === '' ? undefined : req.body.courseFee,
+        commissionPercentage: req.body.commissionPercentage === '' ? undefined : req.body.commissionPercentage,
+        scholarshipAmount: req.body.scholarshipAmount === '' ? undefined : req.body.scholarshipAmount,
+        headOfficePercentage: req.body.headOfficePercentage === '' ? undefined : req.body.headOfficePercentage,
+        branchPercentage: req.body.branchPercentage === '' ? undefined : req.body.branchPercentage
+      };
+      
+      console.log("Transformed data:", transformedData);
+      console.log("UniversityId after transformation:", transformedData.universityId, typeof transformedData.universityId);
+      
+      const validatedStudent = insertStudentSchema.parse(transformedData);
       console.log("Validated student data:", validatedStudent);
       const student = await storage.createStudent(validatedStudent);
       res.status(201).json(student);
