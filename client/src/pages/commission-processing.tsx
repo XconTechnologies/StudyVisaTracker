@@ -100,25 +100,50 @@ export default function CommissionProcessing() {
         if (!student) return null;
 
         const fee = parseFloat(student.courseFee || "0");
-        const baseRate = parseFloat(student.commissionPercentage || "10");
+        const university = universities.find(u => u.id === student.universityId);
         
-        // Apply volume-based logic
+        // Get commission structure from university or use defaults
+        const commissionStructure = university?.commissionStructure || 'fixed';
+        const baseRate = parseFloat(university?.baseRate || university?.commissionRate || student.commissionPercentage || "10");
+        const branchSplit = parseFloat(university?.branchSplit || "75") / 100;
+        const headOfficeSplit = parseFloat(university?.headOfficeSplit || "25") / 100;
+        
         let rate = baseRate;
         let bonusHO = 0;
-        
-        if (selectedStudents.length > 10) {
-          rate = 15; // Upgrade to 15% for volume
-          bonusHO = (fee * 5) / 100; // 5% bonus to head office
+        let totalCommission = 0;
+        let branchShare = 0;
+        let headOfficeShare = 0;
+
+        // Apply commission structure logic
+        if (commissionStructure === 'volume_based') {
+          const volumeThreshold = university?.volumeThreshold || 10;
+          const bonusRate = parseFloat(university?.bonusRate || "5");
+          
+          if (selectedStudents.length > volumeThreshold) {
+            rate = baseRate + bonusRate; // Upgrade rate for volume
+            bonusHO = (fee * bonusRate) / 100; // Bonus to head office
+          }
+          
+          totalCommission = (fee * rate) / 100;
+          const baseCommission = (fee * baseRate) / 100;
+          branchShare = baseCommission * branchSplit;
+          headOfficeShare = (baseCommission * headOfficeSplit) + bonusHO;
+        } else if (commissionStructure === 'tiered') {
+          // For tiered, use base calculation for now (would need tier lookup)
+          totalCommission = (fee * rate) / 100;
+          branchShare = totalCommission * branchSplit;
+          headOfficeShare = totalCommission * headOfficeSplit;
+        } else {
+          // Fixed commission structure
+          totalCommission = (fee * rate) / 100;
+          branchShare = totalCommission * branchSplit;
+          headOfficeShare = totalCommission * headOfficeSplit;
         }
-        
-        const totalCommission = (fee * rate) / 100;
-        const branchShare = (fee * 10) / 100 * 0.75; // Base 10% split 75/25
-        const headOfficeShare = (fee * 10) / 100 * 0.25 + bonusHO;
 
         return {
           studentId: student.id,
           studentName: student.name,
-          university: student.university?.name || "Unknown",
+          university: university?.name || "Unknown",
           fee,
           rate,
           totalCommission,
@@ -137,7 +162,7 @@ export default function CommissionProcessing() {
       setCommissionPreviews([]);
       setStep(1);
     }
-  }, [selectedStudents, students]);
+  }, [selectedStudents, students, universities]);
 
   // Filter students
   const filteredStudents = students.filter(student => {

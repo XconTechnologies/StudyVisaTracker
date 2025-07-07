@@ -32,6 +32,7 @@ import BranchPaymentModal from "@/components/modals/branch-payment-modal";
 import StudentModal from "@/components/modals/student-modal";
 import BankModal from "@/components/modals/bank-modal";
 import BranchModal from "@/components/modals/branch-modal";
+import CommissionStructureModal from "@/components/modals/commission-structure-modal";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -49,6 +50,7 @@ export default function Dashboard() {
   const [isStudentModalOpen, setIsStudentModalOpen] = useState(false);
   const [isBankModalOpen, setIsBankModalOpen] = useState(false);
   const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
+  const [isCommissionStructureModalOpen, setIsCommissionStructureModalOpen] = useState(false);
 
   const { data: reminders = {} } = useQuery({
     queryKey: ["/api/reminders"],
@@ -395,6 +397,23 @@ export default function Dashboard() {
                   </div>
                 </button>
               </Link>
+
+              {/* Commission Structure */}
+              <button
+                onClick={() => setIsCommissionStructureModalOpen(true)}
+                className="group relative bg-gradient-to-br from-rose-50 to-rose-100 hover:from-rose-500 hover:to-rose-600 
+                         border border-rose-200 hover:border-rose-500 rounded-xl p-4 transition-all duration-300 
+                         hover:shadow-lg hover:scale-105 active:scale-95"
+              >
+                <div className="flex flex-col items-center space-y-2">
+                  <div className="w-8 h-8 flex items-center justify-center">
+                    <Settings className="text-rose-600 group-hover:text-white transition-colors" size={20} />
+                  </div>
+                  <span className="text-sm font-medium text-rose-700 group-hover:text-white transition-colors">
+                    Commission Setup
+                  </span>
+                </div>
+              </button>
             </div>
           </div>
         </div>
@@ -438,6 +457,11 @@ export default function Dashboard() {
       <BranchModal
         isOpen={isBranchModalOpen}
         onClose={() => setIsBranchModalOpen(false)}
+      />
+
+      <CommissionStructureModal
+        isOpen={isCommissionStructureModalOpen}
+        onClose={() => setIsCommissionStructureModalOpen(false)}
       />
     </>
   );
